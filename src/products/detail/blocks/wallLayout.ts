@@ -37,7 +37,7 @@ export const inSight = (s: number, r: number, curve: number) => (Math.abs(s) / r
 
 /** Cards dealt into `rows` rows in turn, each row repeated until it holds at least `min` cards. Repeats are `copy`. */
 export function deal<T>(cards: T[], rows: number, min: number) {
-  const dealt = Array.from({ length: Math.min(rows, cards.length) }, (_, r) => cards.filter((_, i) => i % rows === r));
+  const dealt = Array.from({ length: Math.min(rows, cards.length) }, (_, r) => cards.filter((__, i) => i % rows === r));
   return dealt.map((row) => Array.from({ length: Math.ceil(min / row.length) }, (_, c) => row.map((card) => ({ card, copy: c > 0 }))).flat());
 }
 
@@ -59,6 +59,6 @@ export function withLanding<T, L>(rows: T[][], landings: { row: number; at: numb
       out[i] = l.land;
     }
     let k = 0;
-    return out.map((x) => (x === undefined ? row[k++] : x)) as (T | L)[];
+    return out.map((x) => (x === undefined ? row[k++] : x));
   });
 }

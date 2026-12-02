@@ -176,8 +176,8 @@ void test('picking an accent gives the plugin’s chart colours', () => {
 });
 
 void test('a part on its own card leads with a number taken from its own data', () => {
-  const sales = DASHES['dash:sales'].parts.find((p) => p.id === 't')!;
-  const l = lead(sales)!;
+  const trend = DASHES['dash:sales'].parts.find((p) => p.id === 't')!;
+  const l = lead(trend)!;
   assert.equal(fmt(l.value, l.fmt), '$22.5K');
   assert.match(l.note, /^\+[\d.]+% vs Nov 2$/);
   const f = lead(part('dash:orders', 'funnel'))!;
