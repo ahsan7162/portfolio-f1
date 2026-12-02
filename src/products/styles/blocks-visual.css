@@ -599,18 +599,10 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-wall-head { margin-top: var(--sp-18); max-width: 24ch; font-size: var(--pp-head); text-wrap: balance; }
 .bv-wall-rows {
   --w: clamp(196px, 21vw, 380px);
-  --frost: clamp(72px, 15vw, 300px);
   position: relative; display: grid; gap: calc(var(--w) * 0.08); margin-top: var(--flow-head-b); padding-block: calc(var(--w) * 0.14);
+  /* the ends fade into the page, as on the reference: a mask, not a blur (a blur over moving cards flickers) */
+  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
 }
-/* the wall's ends frost over: the cards blur and sink into the page as they reach the edge of the screen */
-.bv-wall-rows::before, .bv-wall-rows::after {
-  content: ''; position: absolute; top: 0; bottom: 0; z-index: 2; width: var(--frost); pointer-events: none;
-  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
-  background: linear-gradient(to right, var(--ground) 0%, color-mix(in srgb, var(--ground) 55%, transparent) 35%, transparent 100%);
-  mask: linear-gradient(to right, black 25%, transparent 100%);
-}
-.bv-wall-rows::before { left: 0; }
-.bv-wall-rows::after { right: 0; transform: scaleX(-1); }
 /* cards share the orbit card's shape (16 : 10.6, a title band a tenth of the width), so one can land on the other */
 .bv-wall-row { position: relative; height: calc(var(--w) * 10.6 / 16); transform-style: preserve-3d; }
 .bv-wall-card {
