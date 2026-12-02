@@ -391,17 +391,16 @@ function pricingDash(): Dash {
 }
 
 export const DASHES: Record<DashName, Dash> = {
+  // the demo's first dashboard with its orders chart added, as it stands after the Change scene
+  'dash:sales': salesDash('all', { ...FIRST, orders: true }),
   'dash:branch': branchDash(),
   'dash:bench': benchDash(),
   'dash:orders': ordersDash(),
   'dash:pricing': pricingDash(),
 };
 
-/** The dashboards a single part can be drawn from, by key: the four, and the demo's weekly sales with its orders chart. */
-export const PART_SOURCES: Record<string, Dash> = {
-  sales: salesDash('all', { ...FIRST, orders: true }),
-  branch: DASHES['dash:branch'], bench: DASHES['dash:bench'], orders: DASHES['dash:orders'], pricing: DASHES['dash:pricing'],
-};
+/** The dashboards a single part can be drawn from, by key: `sales` is `dash:sales`. */
+export const PART_SOURCES: Record<string, Dash> = Object.fromEntries(Object.entries(DASHES).map(([k, d]) => [k.slice('dash:'.length), d]));
 /** One part of a dashboard by `<dash>.<part id>`, as a dashboard of its own with no header. */
 export function partDash(key: string): Dash | undefined {
   const [d, id] = key.split('.');
