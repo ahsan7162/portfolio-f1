@@ -73,29 +73,36 @@ export const products: Product[] = [
     ],
     blocks: [
       {
-        type: 'cases',
+        type: 'orbit',
         label: 'Ask for it',
-        cases: [
+        head: 'Ask for a dashboard of',
+        examples: [
           {
-            tab: 'This branch',
+            word: 'this week’s sales', title: 'Harbor Coffee, weekly sales',
+            ask: 'Build me a dashboard of this week’s sales.',
+            media: { live: 'dash:sales', alt: 'A weekly sales dashboard: tiles for revenue, orders, average order value and new customers, revenue and orders by week as lines, and revenue by product as bars' },
+            caption: 'A prompt becomes a checked, saved dashboard that refreshes itself. A second ask added the orders chart.',
+          },
+          {
+            word: 'this branch', title: 'This branch',
             ask: 'Make a dashboard for this branch: its commits since main and the changed files. Keep it refreshing.',
             media: { live: 'dash:branch', alt: 'A branch dashboard that refreshes itself: tiles for commits, checks passed as a strip of status dots, files reviewed as a progress bar and lines added, the list of commits, and a treemap of lines changed by file' },
             caption: 'Reads the branch’s commits and changed files, and refreshes itself while you work.',
           },
           {
-            tab: 'Benchmark',
+            word: 'a benchmark', title: 'Latency benchmark',
             ask: 'Read bench/results.json and compare p50 and p95 latency per endpoint with the previous run, worst regressions first.',
             media: { live: 'dash:bench', alt: 'A benchmark dashboard: p95 per endpoint as dumbbells from the previous run to this one, a heatmap of p95 over the last eight runs, and a table of the worst regressions' },
             caption: 'Reads a results file and shows p50 and p95 per endpoint against the previous run, worst regressions first.',
           },
           {
-            tab: 'Open orders',
+            word: 'open orders', title: 'Open orders',
             ask: 'Using the shop connection, build a board of open orders, with a list I can click for details.',
             media: { live: 'dash:orders', alt: 'A board of open orders: tabs with counts, a warning about orders on hold, the order list with one order picked and its details in a drawer, and a funnel of how far today’s orders got' },
             caption: 'Reads a read-only tool of an MCP connection, refreshes on a timer with no model call, and gives a list you can click.',
           },
           {
-            tab: 'What-if',
+            word: 'a what-if', title: 'Café pricing, what-if',
             ask: 'Build a small pricing tool for a café: sliders for the price of a coffee, cups sold per day and monthly rent, showing monthly profit and how many cups a day it takes to break even.',
             media: { live: 'dash:pricing', alt: 'A café pricing tool: sliders for price, cups a day and rent with the profit and break-even they give, a waterfall from revenue to profit, and goals for cups a day and the day the rent is paid off' },
             caption: 'Sliders set the numbers and the program computes the profit, with no data source at all.',
