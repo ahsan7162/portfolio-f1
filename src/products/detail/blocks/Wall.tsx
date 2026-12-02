@@ -55,6 +55,8 @@ export function WallRows({ rows, product, landing }: { rows: WallEntry[][]; prod
   return (
     <div className="bv-wall-rows" aria-hidden="true">
       {rows.map((row, ri) => (
+        // three rows that never move or reorder: the position is the key
+        // oxlint-disable-next-line react/no-array-index-key
         <div className="bv-wall-row" key={ri}>
           {row.map((entry, i) => {
             const card = 'card' in entry ? entry.card : landing?.(entry.land);
@@ -90,12 +92,13 @@ export function WallRows({ rows, product, landing }: { rows: WallEntry[][]; prod
 export const TURNS = new WeakMap<Element, number>();
 
 /** Lays the cards out from `state` each time the returned function runs, and again on every resize. */
-export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown, state: RefObject<WallState>) {
+export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown[][], state: RefObject<WallState>) {
   const place = useRef(() => {});
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const rowEls = [...el.querySelectorAll<HTMLElement>('.bv-wall-row')];
+    // laid out again whenever the rows change
+    const rowEls = [...el.querySelectorAll<HTMLElement>('.bv-wall-row')].slice(0, rows.length);
     let geo: { cards: HTMLElement[]; pitch: number; span: number }[] = [];
     let [r, half] = [1, 1];
     place.current = () => {
@@ -207,7 +210,7 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
   const rows = useMemo(() => deal(block.cards, ROWS, MIN), [block.cards]);
   const [paused, setPaused] = useState(false);
   const stop = useRef(false);
-  stop.current = paused;
+  useEffect(() => { stop.current = paused; }, [paused]);
   const state = useRef<WallState>({ at: 0, curve: 1, arrive: 1 });
   const place = useWallPlace(root, rows, state);
 
@@ -237,7 +240,7 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
         <Label id={id}>{block.label}</Label>
         {block.head && <p className="bv-wall-head pp-lede">{block.head}</p>}
       </div>
-      <ul className="pp-sr">{block.cards.map((c, i) => <li key={i}>{c.title}</li>)}</ul>
+      <ul className="pp-sr">{block.cards.map((c) => <li key={cardKey(c.title, c.media)}>{c.title}</li>)}</ul>
       <WallRows rows={rows} product={product} />
       <div className="bv-wall-bar pp-wrap">
         <WallPause paused={paused} set={setPaused} />

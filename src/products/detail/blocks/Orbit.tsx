@@ -3,14 +3,14 @@
 // the next example's in, while the window builds the next example. With a wall, scrolling on carries the window and
 // the cards down into it: they hang on screen while the page moves under them, the window shrinking to a card, and land
 // on landing places on the wall as the rest of it rises from the depth. Then the wall bends and drifts.
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
-import { landed, startDrift, TURNS, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
+import { cardKey, landed, startDrift, TURNS, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
 import { deal, withLanding } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
@@ -41,7 +41,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
   const ex = block.examples;
   const r = useRotate(root, { count: ex.length, hold: HOLD });
   const rot = useRef(r);
-  rot.current = r;
+  useEffect(() => { rot.current = r; });
   useCaseMotion(root, r);
   useShowcaseFit(root, { stage: '.bv-orb-stage', top: '.bv-orb-head', end: '.bv-orb-bar' });
   /** The example on the stage: it follows the tabs once the cards that were there have gone. */
@@ -64,30 +64,37 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
   const place = useWallPlace(root, rows, state);
   const [paused, setPaused] = useState(false);
   const userPaused = useRef(false);
-  userPaused.current = paused;
   /** How far the cards have gone down to the wall, 0 to 1: 0 is the orbit as it stands. */
   const down = useRef(0);
   /** True where the cards fly down to the wall; the wall then holds still until they have landed. */
   const flies = useRef(false);
   const stop = useRef(false);
-  stop.current = paused || (flies.current && down.current < 1);
+  useEffect(() => {
+    userPaused.current = paused;
+    stop.current = paused || (flies.current && down.current < 1);
+  }, [paused]);
 
   // A new example: its cards go, then the next example's come (the window builds the new screen as it mounts).
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || r.index === shown) return;
     swap.current?.progress(1);
-    if (reducedMotion() || matchMedia(NARROW).matches) { setShown(r.index); return; }
-    swap.current = gsap.timeline({ onComplete: () => setShown(r.index) })
-      .to(el.querySelectorAll('.bv-orb-item:not([data-slot="c"]) .bv-orb-body'), { autoAlpha: 0, scale: 0.92, y: '-0.6cqi', duration: 0.3, stagger: 0.04, ease: 'power2.in' }, 0)
-      .to(el.querySelector('.bv-orb-item[data-slot="c"] .bv-orb-screen'), { autoAlpha: 0, duration: 0.25, ease: 'power1.in' }, 0);
+    // with nothing to animate (a phone, reduced motion) the empty timeline completes on the next tick
+    swap.current = gsap.timeline({ onComplete: () => setShown(r.index) });
+    if (!reducedMotion() && !matchMedia(NARROW).matches) {
+      swap.current
+        .to(el.querySelectorAll('.bv-orb-item:not([data-slot="c"]) .bv-orb-body'), { autoAlpha: 0, scale: 0.92, y: '-0.6cqi', duration: 0.3, stagger: 0.04, ease: 'power2.in' }, 0)
+        .to(el.querySelector('.bv-orb-item[data-slot="c"] .bv-orb-screen'), { autoAlpha: 0, duration: 0.25, ease: 'power1.in' }, 0);
+    }
     // a swap must never be left half done
     return () => { swap.current?.progress(1); };
-  }, [r.index]);
-  const first = useRef(true);
+  }, [r.index, shown]);
+  // the next example's cards come in, each time the example on the stage changes (not on the first show)
+  const lastShown = useRef(shown);
   useLayoutEffect(() => {
     const el = root.current;
-    if (first.current || !el) { first.current = false; return; }
+    if (lastShown.current === shown || !el) return;
+    lastShown.current = shown;
     if (reducedMotion()) return;
     gsap.timeline()
       .fromTo(el.querySelectorAll('.bv-orb-item:not([data-slot="c"]) .bv-orb-body'), { autoAlpha: 0, scale: 0.9, y: '0.8cqi' }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, stagger: 0.07, ease: 'back.out(1.5)', clearProps: 'all' }, 0)
@@ -256,7 +263,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       {wall && (
         <div className="bv-orb-wall">
           {wall.head && <p className="bv-wall-head pp-lede">{wall.head}</p>}
-          <ul className="pp-sr">{wall.cards.map((c, i) => <li key={i}>{c.title}</li>)}</ul>
+          <ul className="pp-sr">{wall.cards.map((c) => <li key={cardKey(c.title, c.media)}>{c.title}</li>)}</ul>
           <WallRows rows={rows} product={product} landing={landing} />
           <div className="bv-wall-bar">
             <WallPause paused={paused} set={setPaused} />
