@@ -41,7 +41,7 @@ const DASH_WALL = (() => {
   const each = Object.entries(PART_SOURCES).map(([key, d]) => d.parts.filter((p) => p.kind !== 'tabs' && p.kind !== 'callout').map((p) => ({ key, d, p })));
   return Array.from({ length: Math.max(...each.map((e) => e.length)) }, (_, i) => each.map((e) => e[i])).flat().filter(Boolean).map(({ key, d, p }) => ({
     title: d.title,
-    media: { live: `dash-part:${key}.${p.id}` as LiveName, alt: `${'title' in p && p.title ? p.title : 'Tiles'}, a ${p.kind} panel from the ${d.title} dashboard` },
+    media: { live: `dash-part:${key}.${p.id}` as LiveName, alt: `${'title' in p && p.title ? p.title : 'The headline numbers'}, a panel from the ${d.title} dashboard` },
   }));
 })();
 
