@@ -5,7 +5,7 @@ import { brandVars } from '../brand';
 import { gsap, ScrollTrigger, useGSAP } from '../motion';
 import { pad } from '../format';
 import { Link, productPath } from '../router';
-import { isJumping, setWheelGate, stepToY } from '../scroll';
+import { isJumping, setWheelGate, stepToY, wheelHand } from '../scroll';
 import { Stage, tallyWords } from '../stage/Stage';
 import { FILM_ID, findBlock, KINDS, type Product } from '../types';
 import { toAll } from './Header';
@@ -104,11 +104,12 @@ export function Featured({ items, total }: { items: Product[]; total: number }) 
       // One gesture, one product. While the section is on screen it takes the wheel: each push glides to
       // the next product in a fixed time and nothing can interrupt it, so a hard flick or a trackpad's
       // momentum cannot skip one. At the first and last product the page scrolls on as usual.
-      let busy = false, endedAt = 0, lastAt = 0, lastSize = 0, hand = 0;
+      let busy = false, endedAt = 0;
+      const wheel = wheelHand();
       /** The push that caused the last move is still going (no pause since). */
       let carried = false;
       /** Only wheel scrolling is caught and stepped; the keys, the scrollbar and touch scroll freely. */
-      const wheeling = () => performance.now() - lastAt < 500;
+      const wheeling = () => wheel.wheeling();
       const nearest = () => {
         const st = trigger.current;
         return st ? Math.round(((window.scrollY - st.start) / (st.end - st.start)) * last) : 0;
@@ -117,29 +118,17 @@ export function Featured({ items, total }: { items: Product[]; total: number }) 
         const st = trigger.current;
         if (!st || busy) return;
         busy = true;
-        const free = () => { busy = false; endedAt = performance.now(); hand = 0; };
+        const free = () => { busy = false; endedAt = performance.now(); wheel.reset(); };
         const guard = window.setTimeout(free, 1200);
         stepToY(st.start + (st.end - st.start) * (Math.max(0, Math.min(last, i)) / Math.max(1, last)), () => { window.clearTimeout(guard); free(); });
       };
       stepTo.current = step;
-      /**
-       * Is this wheel event a hand pushing, or momentum fading out after one? Momentum arrives without a
-       * pause and only ever shrinks. A hand starts after a pause, or grows, or holds steady: any of those
-       * counts, however gentle, so a slow two-finger drag works as well as a flick or a wheel notch.
-       */
-      const pushing = (size: number, now: number) => {
-        if (now - lastAt > 110) { hand = 2; carried = false; }
-        else if (size > lastSize * 1.15 + 1) hand += 2;
-        else if (size >= lastSize) hand += 1;
-        else hand = Math.max(0, hand - 1);
-        lastAt = now; lastSize = size;
-        return hand >= 2;
-      };
       setWheelGate(({ deltaY, event }) => {
         const st = trigger.current;
         if (!st || last < 1 || !(event instanceof WheelEvent) || event.ctrlKey || isJumping()) return true;
         const now = performance.now();
-        const byHand = pushing(Math.abs(deltaY), now);
+        const { byHand, fresh } = wheel.push(Math.abs(deltaY), now);
+        if (fresh) carried = false;
         const y = window.scrollY;
         if (y < st.start - 1 || y > st.end + 1) return true;
         // One push moves one product. A push that is still going after its move has to keep going a

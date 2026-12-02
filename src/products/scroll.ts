@@ -53,10 +53,34 @@ export function scrollToEl(el: Element | null | undefined, gap = 0, immediate = 
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** Glide to a position in a fixed time, and do not let further scrolling interrupt it. */
-export function stepToY(y: number, done: () => void) {
-  if (lenis) lenis.scrollTo(y, { lock: true, duration: 0.65, easing: easeInOut, onComplete: done });
-  else { window.scrollTo({ top: y, behavior: 'smooth' }); window.setTimeout(done, 700); }
+/** Glide to a position in a fixed time (`duration`, seconds), and do not let further scrolling interrupt it. */
+export function stepToY(y: number, done: () => void, duration = 0.65) {
+  if (lenis) lenis.scrollTo(y, { lock: true, duration, easing: easeInOut, onComplete: done });
+  else { window.scrollTo({ top: y, behavior: 'smooth' }); window.setTimeout(done, duration * 1000 + 50); }
+}
+
+/**
+ * Tells a hand pushing the wheel from the momentum fading out after a push. Momentum arrives without a pause and only
+ * ever shrinks. A hand starts after a pause, or grows, or holds steady: any of those counts, however gentle, so a slow
+ * two-finger drag works as well as a flick or a wheel notch. `fresh` is true for an event that came after a pause.
+ */
+export function wheelHand() {
+  let lastAt = 0, lastSize = 0, hand = 0;
+  return {
+    push(size: number, now: number) {
+      const fresh = now - lastAt > 110;
+      if (fresh) hand = 2;
+      else if (size > lastSize * 1.15 + 1) hand += 2;
+      else if (size >= lastSize) hand += 1;
+      else hand = Math.max(0, hand - 1);
+      lastAt = now; lastSize = size;
+      return { byHand: hand >= 2, fresh };
+    },
+    /** A move has ended: whatever comes next has to be a hand again. */
+    reset() { hand = 0; },
+    /** Wheel events have been arriving lately. */
+    wheeling: (now = performance.now()) => now - lastAt < 500,
+  };
 }
 
 /** What a section sees of a wheel gesture. */
