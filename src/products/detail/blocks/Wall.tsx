@@ -52,7 +52,11 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
         const pitch = (cards[0]?.offsetWidth ?? 0) * (1 + GAP);
         return { cards, pitch, span: pitch * cards.length };
       });
-      r = radius(el.clientWidth, Math.max(...geo.map((g) => g.span)));
+      const span = Math.max(...geo.map((g) => g.span));
+      r = radius(el.clientWidth, span);
+      // the camera stays well behind the nearest a row's end ever comes, or that card would pass through it
+      const rowsEl = el.querySelector<HTMLElement>('.bv-wall-rows');
+      if (rowsEl) rowsEl.style.perspective = `${Math.max(el.clientWidth * 0.9 + 400, bow(span / 2, r).z * 1.5)}px`;
       place.current();
     };
     measure();
@@ -85,7 +89,8 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
       },
     });
     run(st.isActive);
-    // a mouse resting on the wall slows it to a stop, to read a card; touch never does
+    // a mouse resting on the wall slows it to a stop, to read a card; touch never does. The rows are inert, not the
+    // wall, so the pointer still reaches it.
     const wall = el.querySelector<HTMLElement>('.bv-wall-rows');
     const slow = (e: PointerEvent) => { if (e.pointerType === 'mouse') gsap.to(hover, { v: 0, duration: 0.9, ease: 'power2.out', overwrite: true }); };
     const go = () => gsap.to(hover, { v: 1, duration: 0.9, ease: 'power2.in', overwrite: true });
@@ -106,9 +111,9 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
         {block.head && <p className="bv-wall-head pp-lede">{block.head}</p>}
       </div>
       <ul className="pp-sr">{block.cards.map((c, i) => <li key={i}>{c.title}</li>)}</ul>
-      <div className="bv-wall-rows" aria-hidden="true" inert>
+      <div className="bv-wall-rows" aria-hidden="true">
         {rows.map((row, ri) => (
-          <div className="bv-wall-row" key={ri}>
+          <div className="bv-wall-row" key={ri} inert>
             {row.map(({ card }, i) => {
               const n = ri * 7 + i;
               const look: Vars = { '--hx': `${(n * 37) % 100}%`, '--hy': `${(n * 53) % 60}%`, '--mix': `${34 + ((n * 23) % 36)}%` };
