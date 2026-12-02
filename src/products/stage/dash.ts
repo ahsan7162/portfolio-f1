@@ -96,7 +96,8 @@ export interface Lead { value: number; fmt: Fmt; unit?: string; note: string; to
 
 /**
  * A part's headline, from its own data. None where the part already says it: tiles, a list or table (their rows are the
- * point), sliders (their results), a heatmap, a drawer, a strip.
+ * point), sliders (their results), a donut (its total sits in its middle), a goal (its number is its own), a heatmap, a
+ * drawer, a strip.
  */
 export function lead(p: Part): Lead | null {
   const sum = (v: readonly number[]) => v.reduce((a, b) => a + b, 0);
@@ -115,14 +116,12 @@ export function lead(p: Part): Lead | null {
       }
       return { value: p.series[0].values[0], fmt: p.fmt, note: `${p.labels[0]}, top of ${p.labels.length}` };
     }
-    case 'donut': return { value: sum(p.values), fmt: 'int', note: p.total };
     case 'treemap': return { value: sum(p.values), fmt: p.fmt, note: `across ${p.labels.length} files` };
     case 'funnel': {
       const [first, last] = [p.values[0], p.values[p.values.length - 1]];
       return { value: Math.round((last / first) * 100), fmt: 'int', unit: '%', note: `${p.labels[p.labels.length - 1].toLowerCase()}, ${last} of ${first}` };
     }
     case 'waterfall': { const v = sum(p.values); return { value: v, fmt: p.fmt, note: p.end.toLowerCase(), tone: v >= 0 ? 'good' : 'bad' }; }
-    case 'goal': { const g = p.goals[0]; return { value: g.value, fmt: g.fmt, unit: g.unit && g.label.toLowerCase(), note: g.unit ?? '' }; }
     default: return null;
   }
 }
@@ -435,12 +434,79 @@ export const DASHES: Record<DashName, Dash> = {
   'dash:pricing': pricingDash(),
 };
 
+/**
+ * Other parts each kind of dashboard could hold, drawn with the same kit: what floats around a dashboard on the
+ * orbit, four each, keyed like PART_SOURCES. Invented, like every number here, but drawn from each dashboard's own data
+ * where it has some (the sales by channel, the benchmark's history, the order counts, the café's maths).
+ */
+export const AROUND: Record<string, Part[]> = (() => {
+  const week = (ch: Channel) => sales(ch).revenue[WEEKS.length - 1];
+  const [price, cups, rent] = [4.5, 140, 6800];
+  return {
+    sales: [
+      { kind: 'donut', id: 'a1', title: 'Revenue by channel', sub: 'Week of Nov 9', labels: ['Online', 'Shop', 'Wholesale'], values: [week('online'), week('shop'), week('wholesale')], total: 'this week' },
+      {
+        kind: 'heatmap', id: 'a2', title: 'Busiest hours', sub: 'Orders by day and hour', rows: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cols: ['7', '9', '11', '13', '15', '17'],
+        values: [[14, 22, 9, 12, 8, 5], [15, 24, 10, 13, 9, 6], [13, 21, 11, 12, 8, 6], [16, 25, 10, 14, 10, 7], [18, 27, 13, 15, 12, 9], [9, 19, 24, 22, 17, 11], [6, 14, 21, 18, 12, 7]],
+      },
+      { kind: 'goal', id: 'a3', title: 'Weekly target', sub: 'Week of Nov 9', goals: [{ label: 'Revenue', value: week('all'), target: 24000, fmt: 'usd', unit: 'of $24,000', note: 'Two days left in the week' }] },
+      {
+        kind: 'list', id: 'a4', title: 'Running low', sub: 'Days of stock left', rows: [
+          { title: 'Ethiopia Guji, whole bean', badge: { text: '2 days', tone: 'bad' }, meta: ['Reorder 12 kg', 'Field & Co'] },
+          { title: 'Oat milk', badge: { text: '3 days', tone: 'warn' }, meta: ['Reorder 40 cartons', 'Daily Dairy'] },
+          { title: '12 oz cups', badge: { text: '5 days', tone: 'warn' }, meta: ['Reorder 2,000', 'Paperline'] },
+          { title: 'Dockside Espresso', badge: { text: '9 days', tone: 'muted' }, meta: ['On order', 'Field & Co'] },
+        ],
+      },
+    ],
+    branch: [
+      { kind: 'line', id: 'a1', title: 'Tests in the suite', sub: 'Last 8 runs', x: ['1', '2', '3', '4', '5', '6', '7', '8'], fmt: 'int', series: [{ name: 'Tests', values: [182, 186, 186, 193, 198, 204, 209, 214] }] },
+      { kind: 'goal', id: 'a2', title: 'Test coverage', sub: 'Changed files', goals: [{ label: 'Lines covered', value: 81, target: 85, fmt: 'int', unit: '% of 85%', note: 'Stamps.tsx is the gap' }] },
+      {
+        kind: 'heatmap', id: 'a3', title: 'Commits by day', sub: 'Last 4 weeks', rows: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], cols: ['W1', 'W2', 'W3', 'W4'],
+        values: [[2, 3, 1, 4], [5, 2, 3, 6], [3, 4, 2, 5], [1, 3, 4, 3], [0, 1, 2, 1]],
+      },
+      {
+        kind: 'table', id: 'a4', title: 'Slowest tests', sub: 'This run', cols: ['Test', 'Time'],
+        rows: [['stamps checkout', { v: 4210, f: 'ms' }], ['account page', { v: 2870, f: 'ms' }], ['refund keeps stamps', { v: 1940, f: 'ms' }], ['stamp card API', { v: 1320, f: 'ms' }]],
+      },
+    ],
+    bench: [
+      { kind: 'line', id: 'a1', title: `p95 of ${BENCH[0].endpoint}`, sub: 'Last 8 runs', x: RUNS, fmt: 'ms', series: [{ name: 'p95', values: history(BENCH[0], 0) }] },
+      { kind: 'donut', id: 'a2', title: 'Where its time goes', sub: `${BENCH[0].endpoint}, p95`, labels: ['Database', 'App', 'Network'], values: [218, 141, BENCH[0].p95 - 218 - 141], total: 'ms at p95' },
+      { kind: 'kpis', id: 'a3', tiles: [{ label: 'Requests a second', value: 1240, prev: 1310, fmt: 'int' }, { label: 'Errors per 1,000', value: 4, prev: 3, good: 'down', fmt: 'int' }] },
+      { kind: 'goal', id: 'a4', title: 'Error budget', sub: 'This month', goals: [{ label: 'Budget left', value: 62, target: 100, fmt: 'int', unit: '% left', note: 'At this rate it lasts 19 days' }] },
+    ],
+    orders: [
+      { kind: 'donut', id: 'a1', title: 'Open orders by status', sub: 'Right now', labels: Object.keys(ORDER_COUNTS), values: Object.values(ORDER_COUNTS), total: 'open' },
+      { kind: 'line', id: 'a2', title: 'Orders a day', sub: 'Last 7 days', x: ['Nov 3', 'Nov 4', 'Nov 5', 'Nov 6', 'Nov 7', 'Nov 8', 'Nov 9'], fmt: 'int', series: [{ name: 'Orders', values: [31, 36, 29, 40, 44, 38, 42] }] },
+      { kind: 'bars', id: 'a3', title: 'Top customers', sub: 'This month', labels: ORDER_ROWS.slice(0, 4).map((r) => r.meta[0]), series: [{ name: 'Spent', values: [8420, 6310, 4980, 3740] }], fmt: 'usd' },
+      { kind: 'goal', id: 'a4', title: 'Shipped on time', sub: 'Last 30 days', goals: [{ label: 'On time', value: 92, target: 95, fmt: 'int', unit: '% of 95%', note: 'Holds cost most of the gap' }] },
+    ],
+    pricing: [
+      {
+        kind: 'line', id: 'a1', title: 'Profit by cups a day', sub: `At ${fmt(price, 'usd2')} a cup`, x: ['60', '90', '120', '150', '180', '210'], fmt: 'usdk',
+        series: [{ name: 'Profit', values: [60, 90, 120, 150, 180, 210].map((c) => profit(price, c, rent)) }],
+      },
+      { kind: 'donut', id: 'a2', title: 'Where a cup goes', sub: `Of ${fmt(price, 'usd2')}`, labels: ['Beans', 'Milk', 'Cup and lid', 'Left over'], values: [55, 35, 20, Math.round((price - COST_PER_CUP) * 100)], total: 'cents' },
+      { kind: 'kpis', id: 'a3', tiles: [{ label: 'Margin per cup', value: price - COST_PER_CUP, fmt: 'usd2' }, { label: 'Cups to pay the rent', value: breakEven(price, rent) ?? 0, fmt: 'int' }] },
+      { kind: 'bars', id: 'a4', title: 'Profit at each price', sub: `${cups} cups a day`, labels: ['$3.50', '$4.00', '$4.50', '$5.00'], series: [{ name: 'Profit', values: [3.5, 4, 4.5, 5].map((p) => profit(p, cups, rent)) }], fmt: 'usd' },
+    ],
+  };
+})();
+
+/** A part's kind in plain words, for the frame of a card that shows one. */
+export const KIND_NAMES: Record<Part['kind'], string> = {
+  kpis: 'Tiles', line: 'Trend', bars: 'Bars', donut: 'Donut', list: 'List', sliders: 'Sliders', treemap: 'Treemap', heatmap: 'Heatmap',
+  table: 'Table', tabs: 'Tabs', callout: 'Callout', funnel: 'Funnel', drawer: 'Details', waterfall: 'Waterfall', goal: 'Goal',
+};
+
 /** The dashboards a single part can be drawn from, by key: `sales` is `dash:sales`. */
 export const PART_SOURCES: Record<string, Dash> = Object.fromEntries(Object.entries(DASHES).map(([k, d]) => [k.slice('dash:'.length), d]));
 /** One part of a dashboard by `<dash>.<part id>`, as a dashboard of its own with no header. */
 export function partDash(key: string): Dash | undefined {
   const [d, id] = key.split('.');
-  const p = PART_SOURCES[d]?.parts.find((x) => x.id === id);
+  const p = PART_SOURCES[d]?.parts.find((x) => x.id === id) ?? AROUND[d]?.find((x) => x.id === id);
   return p && { title: '', areas: [p.id], rows: '1fr', parts: [p] };
 }
 

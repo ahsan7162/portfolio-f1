@@ -35,6 +35,8 @@
 .dsd-live[data-bare] .dsd-tile { justify-content: center; padding: 0.8em 1.05em; }
 .dsd-live[data-bare] .dsd-tile-value { font-size: 2em; }
 .dsd-live[data-bare] :is(.dsd-spark, .dsd-tile-row > .dsd-track) { max-width: none; height: 2.4em; }
+/* a goal on a card leads with its own number, set large */
+.dsd-live[data-bare] .dsd-goal b { font-size: 2.2em; }
 .dsd-lead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.15em; margin-bottom: 0.6em; flex: none; line-height: 1.1; }
 .dsd-lead-value { font-size: 1.9em; font-weight: 650; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
 .dsd-lead-unit { font-size: 0.95em; font-weight: 600; }
@@ -282,7 +284,7 @@
   .dsd-sl-list { gap: 0.8em; }
   /* the table keeps the name, p95 and its change; cells and steps keep their shape and drop their numbers */
   .dsd-tr { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
-  .dsd-tr > :nth-child(2), .dsd-tr > :nth-child(3), .dsd-cell b, .dsd-callout span, .dsd-fun-val small, .dsd-goal-note { display: none; }
+  .dsd-tr:has(> :nth-child(4)) > :is(:nth-child(2), :nth-child(3)), .dsd-cell b, .dsd-callout span, .dsd-fun-val small, .dsd-goal-note { display: none; }
   .dsd-heat-x[data-minor] { visibility: hidden; }
   .dsd-heat, .dsd-heat[data-hot] { color: transparent; }
   .dsd-goals { gap: 1em; }

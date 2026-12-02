@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DASH_NAMES } from './names';
 import {
   ACCENTS, BENCH, CHANNELS, COST_PER_CUP, DASHES, HAND, breakEven, change, contrast, fmt, forMarks, funnel, month, palette, parseHex, profit,
-  rentDay, sales, salesDash, send, shown, split, ticks, toHex, treemap, waterfall, lead, type Kpi, type Part, WEEKS,
+  rentDay, sales, salesDash, send, shown, split, ticks, toHex, treemap, waterfall, lead, AROUND, KIND_NAMES, PART_SOURCES, partDash, type Kpi, type Part, WEEKS,
 } from './dash';
 import type { DashName } from './names';
 
@@ -192,4 +192,28 @@ void test('a part on its own card leads with a number taken from its own data', 
     const x = lead(p);
     if (x) assert.ok(Number.isFinite(x.value) && x.note.length > 0, `${name}/${p.id}`);
   }
+});
+
+void test('each dashboard has four other parts to float around it, each well formed and drawable on its own', () => {
+  assert.deepEqual(Object.keys(AROUND).sort(), Object.keys(PART_SOURCES).sort());
+  for (const [key, parts] of Object.entries(AROUND)) {
+    assert.equal(parts.length, 4, key);
+    assert.equal(new Set(parts.map((p) => p.id)).size, 4, `${key}: unique ids`);
+    for (const p of parts) {
+      const at = `${key}.${p.id}`;
+      assert.ok(partDash(at), at);
+      assert.ok(KIND_NAMES[p.kind], at);
+      if (p.kind === 'line') assert.ok(p.series.every((x) => x.values.length === p.x.length && x.values.every(Number.isFinite)), at);
+      if (p.kind === 'bars') assert.ok(p.series.every((x) => x.values.length === p.labels.length), at);
+      if (p.kind === 'donut') assert.ok(p.values.length === p.labels.length && p.values.every((v) => v > 0), at);
+      if (p.kind === 'heatmap') assert.ok(p.values.length === p.rows.length && p.values.every((r) => r.length === p.cols.length), at);
+      if (p.kind === 'table') assert.ok(p.rows.every((r) => r.length === p.cols.length), at);
+      if (p.kind === 'kpis') assert.ok(p.tiles.length >= 1 && p.tiles.length <= 4, at);
+      const l = lead(p);
+      if (l) assert.ok(Number.isFinite(l.value) && l.note.length > 0, at);
+    }
+  }
+  // the café's profit curve crosses zero where its break-even says it does
+  const curve = AROUND.pricing[0] as Extract<Part, { kind: 'line' }>;
+  assert.ok(curve.series[0].values[0] < 0 && curve.series[0].values.at(-1)! > 0);
 });
