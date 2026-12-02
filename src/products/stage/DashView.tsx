@@ -539,7 +539,7 @@ export function useSeen(ref: RefObject<Element | null>) {
   return seen;
 }
 
-/** A live screen: a dashboard that fills its box and builds itself in each time it is shown. */
+/** A live screen: a dashboard that fills its box and builds itself in each time it is shown. With no title, one part drawn bare. */
 export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
   const root = useRef<HTMLDivElement>(null);
   const seen = useSeen(root);
@@ -556,16 +556,20 @@ export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
     }
     was.current = active;
     if (active && seen) tl.current?.play();
+    // reverted (unmounted, or React's dev double mount): the next mount builds afresh, or numbers stay at the 0 it wrote
+    return () => { was.current = false; };
   }, { scope: root, dependencies: [active, seen] });
 
   return (
-    <div className="dsd dsd-live" ref={root} role="img" aria-label={alt}>
+    <div className="dsd dsd-live" ref={root} role="img" aria-label={alt} data-bare={dash.title ? undefined : ''}>
       <div className="dsd-screen" aria-hidden="true">
-        <Head title={dash.title} mode={dash.mode}>
-          <span className="dsd-ctl">Edit</span>
-          <span className="dsd-ctl">Colours</span>
-          <span className="dsd-ctl">Latest: version 1<Chevron /></span>
-        </Head>
+        {dash.title && (
+          <Head title={dash.title} mode={dash.mode}>
+            <span className="dsd-ctl">Edit</span>
+            <span className="dsd-ctl">Colours</span>
+            <span className="dsd-ctl">Latest: version 1<Chevron /></span>
+          </Head>
+        )}
         {dash.note && <p className="dsd-note"><i className="dsd-live-dot" />{dash.note}</p>}
         <DashBody dash={dash} />
       </div>
