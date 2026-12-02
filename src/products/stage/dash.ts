@@ -397,6 +397,18 @@ export const DASHES: Record<DashName, Dash> = {
   'dash:pricing': pricingDash(),
 };
 
+/** The dashboards a single part can be drawn from, by key: the four, and the demo's weekly sales with its orders chart. */
+export const PART_SOURCES: Record<string, Dash> = {
+  sales: salesDash('all', { ...FIRST, orders: true }),
+  branch: DASHES['dash:branch'], bench: DASHES['dash:bench'], orders: DASHES['dash:orders'], pricing: DASHES['dash:pricing'],
+};
+/** One part of a dashboard by `<dash>.<part id>`, as a dashboard of its own with no header. */
+export function partDash(key: string): Dash | undefined {
+  const [d, id] = key.split('.');
+  const p = PART_SOURCES[d]?.parts.find((x) => x.id === id);
+  return p && { title: '', areas: [p.id], rows: '1fr', parts: [p] };
+}
+
 // Colours: copied from the plugin's ui/colours.tsx (MIT), dark mode only.
 
 type Rgb = { r: number; g: number; b: number };

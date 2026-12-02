@@ -19,8 +19,12 @@ export const ACME_VIEWS = ['panel', 'search', 'links', 'branches', 'history', 'p
 export type AcmeView = (typeof ACME_VIEWS)[number];
 export type AcmeName = `acme:${AcmeView}`;
 export const ACME_NAMES = ACME_VIEWS.map((v): AcmeName => `acme:${v}`);
-/** A live screen by name; `oui:spec-<Component>` draws that OpenUI Live Replies component's own example program. */
-export type LiveName = (typeof LIVE_NAMES)[number] | `oui:spec-${string}` | AcmeName;
+/**
+ * A live screen by name; `oui:spec-<Component>` draws that OpenUI Live Replies component's own example program, and
+ * `dash-part:<dash>.<part id>` one part of a bb Dashboards dashboard on its own (PART_SOURCES in stage/dash.ts).
+ */
+export type LiveName = (typeof LIVE_NAMES)[number] | `oui:spec-${string}` | `dash-part:${string}` | AcmeName;
+export type DashPartName = Extract<LiveName, `dash-part:${string}`>;
 export type OuiName = Extract<LiveName, `oui:${string}`>;
 /** The live screens that are bb Dashboards dashboards. */
 export type DashName = Extract<(typeof LIVE_NAMES)[number], `dash:${string}`>;
