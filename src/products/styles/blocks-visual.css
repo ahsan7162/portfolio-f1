@@ -601,34 +601,46 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
   --w: clamp(196px, 21vw, 380px);
   display: grid; gap: calc(var(--w) * 0.08); margin-top: var(--flow-head-b); padding-block: calc(var(--w) * 0.14);
 }
-.bv-wall-row { position: relative; height: calc(var(--w) * 0.8); transform-style: preserve-3d; }
+/* cards share the orbit card's shape (16 : 10.6, a title band a tenth of the width), so one can land on the other */
+.bv-wall-row { position: relative; height: calc(var(--w) * 10.6 / 16); transform-style: preserve-3d; }
 .bv-wall-card {
+  --b: 1;
   position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2);
-  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--w) * 0.035); padding: calc(var(--w) * 0.045);
-  border-radius: calc(var(--w) * 0.05); overflow: hidden; isolation: isolate; container-type: inline-size; backface-visibility: hidden;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--w) * 0.06) calc(var(--w) * 0.14) var(--shadow-deep);
+  display: grid; grid-template-rows: calc(var(--w) * 0.1) minmax(0, 1fr); padding: 0 calc(var(--w) * 0.035) calc(var(--w) * 0.035);
+  isolation: isolate; container-type: inline-size; backface-visibility: hidden; will-change: transform, opacity;
 }
-/* a card frame in the product's colour, lighter or darker per card (--mix), lit at --hx --hy (wall and orbit) */
+/* the frame behind the screen: it blooms out from the screen's edge as the card arrives (--b, 0 to 1) */
+.bv-wall-frame {
+  position: absolute; inset: 0; z-index: -1; border-radius: calc(var(--w) * 0.045); overflow: hidden;
+  opacity: var(--b); transform: scale(calc(0.9 + 0.1 * var(--b)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 12%, transparent), 0 calc(var(--w) * 0.06) calc(var(--w) * 0.14) var(--shadow-deep);
+}
+/* a card frame in the product's own colour, at full strength under the title and deepening below it (--mix), lit
+   at --hx --hy: the same hue on every card, only its light changes (wall and orbit) */
 .bv-tint {
   background:
-    radial-gradient(75% 85% at var(--hx) var(--hy), color-mix(in oklch, var(--acc) 62%, transparent) 0%, transparent 70%),
-    linear-gradient(165deg, color-mix(in oklch, var(--acc) var(--mix), var(--black)) 0%, color-mix(in oklch, var(--acc) 12%, var(--black)) 100%);
+    radial-gradient(70% 80% at var(--hx) var(--hy), color-mix(in oklch, var(--acc) 60%, var(--white)) 0%, transparent 70%),
+    linear-gradient(170deg, var(--acc) 0%, var(--acc) 18%, color-mix(in oklch, var(--acc) var(--mix), var(--black)) 100%);
 }
 /* a fine dot screen over the colour, like print, strongest where the light falls */
 .bv-tint::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(circle, color-mix(in srgb, var(--white) 34%, transparent) 0.7px, transparent 1.3px) 0 0 / 5px 5px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--white) 38%, transparent) 0.7px, transparent 1.3px) 0 0 / 5px 5px;
   mask: radial-gradient(90% 100% at var(--hx) var(--hy), black, transparent 80%);
 }
 .bv-wall-title {
-  margin: 0; color: var(--white); font-size: 5.6cqi; font-weight: var(--w-medium); line-height: var(--lh-snug); letter-spacing: var(--tr-display);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 10px var(--shadow);
+  align-self: center; margin: 0; opacity: var(--b); color: var(--on-acc); font-size: 4.6cqi; font-weight: var(--w-medium); line-height: var(--lh-none);
+  letter-spacing: var(--tr-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.bv-wall-screen { position: relative; min-height: 0; overflow: hidden; border-radius: calc(var(--w) * 0.028); background: var(--ground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 12%, transparent); }
+.bv-wall-screen { position: relative; min-height: 0; overflow: hidden; border-radius: 2cqi; background: var(--ground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 14%, transparent), 0 calc(var(--w) * 0.03) calc(var(--w) * 0.08) var(--shadow); }
 .bv-wall-bar { display: flex; align-items: center; gap: var(--sp-16); margin-top: var(--flow-head-b); }
 .bv-wall-note { max-width: 62ch; margin: 0; }
-/* a card is a picture: the OpenUI screen's own Program switch has no place on it */
-.bv-wall-screen .oul-toggle { display: none; }
+/* an OpenUI reply on a card is drawn at its own size, not shrunk to fit: it reads, and the card crops it with a fade.
+   A card is a picture, so the reply's own Program switch has no place on it. */
+.bv-card-oui .oul { background: var(--raise); font-size: clamp(10.5px, 3.3cqw, 14px); }
+.bv-card-oui .oul-fit { transform: none; padding: 1.1em 1.25em; }
+.bv-card-oui .oul { mask: linear-gradient(black 72%, transparent 97%); }
+.bv-card-oui .oul-toggle { display: none; }
 @media (prefers-reduced-motion: reduce) { .bv-wall-bar .bv-wall-pause { display: none; } }
 
 /* orbit: one example in a window, the rest as cards around it. Orbit.tsx moves cards between slots with Flip. */
@@ -643,7 +655,8 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-orb-word .bv-rot-fill { inset: auto 0 0 0; height: 0.06em; background: var(--acc); }
 [data-rot-state='off'] .bv-orb-word[data-on] .bv-rot-fill { transform: scaleX(1); }
 
-.bv-orb-stage { position: relative; width: 100%; max-width: 1280px; margin: var(--flow-head-b) auto 0; aspect-ratio: 100 / 45; container-type: inline-size; }
+.bv-orb { overflow-x: clip; }
+.bv-orb-stage { position: relative; z-index: 2; width: 100%; max-width: 1280px; margin: var(--flow-head-b) auto 0; aspect-ratio: 100 / 45; container-type: inline-size; }
 .bv-orb-item {
   /* --iw: the card's width; everything inside the card is a share of it, so a card is the same at every size */
   --iw: 22.5cqi;
@@ -651,25 +664,30 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
   display: grid; grid-template-rows: calc(var(--iw) * 0.1) minmax(0, 1fr); padding: 0 calc(var(--iw) * 0.035) calc(var(--iw) * 0.035);
   border-radius: calc(var(--iw) * 0.045); overflow: hidden; cursor: pointer;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--iw) * 0.05) calc(var(--iw) * 0.14) var(--shadow-deep);
-  transition: translate var(--t-180) var(--ease);
+  transform: rotate(var(--tilt, 0deg));
 }
-.bv-orb-item:hover { translate: 0 -0.5cqi; }
 .bv-orb-item[data-slot='c'] { --iw: 58cqi; left: 21cqi; z-index: 1; cursor: default; background: var(--raise); translate: none; }
-.bv-orb-item[data-slot='l1'] { left: 0; top: 4cqi; transform: rotate(-3deg); }
-.bv-orb-item[data-slot='l2'] { --iw: 21cqi; left: 1.5cqi; top: 23.5cqi; transform: rotate(2deg); }
-.bv-orb-item[data-slot='r1'] { left: 77.5cqi; top: 2cqi; transform: rotate(2.5deg); }
-.bv-orb-item[data-slot='r2'] { --iw: 21.5cqi; left: 77cqi; top: 22.5cqi; transform: rotate(-2deg); }
+/* --tilt: a card's lean, read by the flight down to the wall to straighten it */
+.bv-orb-item[data-slot='l1'] { --tilt: -3deg; left: 0; top: 4cqi; }
+.bv-orb-item[data-slot='l2'] { --tilt: 2deg; --iw: 21cqi; left: 1.5cqi; top: 23.5cqi; }
+.bv-orb-item[data-slot='r1'] { --tilt: 2.5deg; left: 77.5cqi; top: 2cqi; }
+.bv-orb-item[data-slot='r2'] { --tilt: -2deg; --iw: 21.5cqi; left: 77cqi; top: 22.5cqi; }
 .bv-orb-tint { position: absolute; inset: 0; z-index: -1; transition: opacity var(--t-700) var(--ease); }
 .bv-orb-item[data-slot='c'] .bv-orb-tint { opacity: 0; }
-.bv-orb-top { position: relative; display: flex; align-items: center; min-width: 0; font-size: 4.6cqi; color: var(--white); }
+.bv-orb-top { position: relative; display: flex; align-items: center; min-width: 0; font-size: 4.6cqi; color: var(--on-acc); }
 .bv-orb-dots { display: flex; gap: 1.4cqi; opacity: 0; }
 .bv-orb-dots i { width: 1.4cqi; height: 1.4cqi; border-radius: var(--r-round); background: var(--line); }
 .bv-orb-name, .bv-orb-title { position: absolute; transition: opacity var(--t-700) var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bv-orb-title { left: 0; right: 0; font-weight: var(--w-medium); letter-spacing: var(--tr-display); text-shadow: 0 1px 10px var(--shadow); }
+.bv-orb-title { left: 0; right: 0; font-weight: var(--w-medium); letter-spacing: var(--tr-display); }
 .bv-orb-name { left: 0; right: 0; text-align: center; font-size: 0.42em; color: var(--dim); opacity: 0; }
 .bv-orb-item[data-slot='c'] :is(.bv-orb-dots, .bv-orb-name) { opacity: 1; }
 .bv-orb-item[data-slot='c'] .bv-orb-title { opacity: 0; }
 .bv-orb-screen { position: relative; min-height: 0; overflow: hidden; border-radius: 2cqi; background: var(--ground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 12%, transparent); }
+/* a floating card shows its card view; in the window the full screen. Both stay drawn, so a swap cross-fades. */
+.bv-orb-full, .bv-orb-card { position: absolute; inset: 0; transition: opacity var(--t-500) var(--ease); }
+.bv-orb-item:has(.bv-orb-card) .bv-orb-full { opacity: 0; }
+.bv-orb-item[data-slot='c'] .bv-orb-full { opacity: 1; }
+.bv-orb-item[data-slot='c'] .bv-orb-card { opacity: 0; }
 .bv-orb-ask {
   position: absolute; left: 27cqi; width: 46cqi; top: 39.5cqi; z-index: 2; display: flex; align-items: center; gap: 1.4cqi;
   padding: 1.2cqi 1.2cqi 1.2cqi 2cqi; border-radius: 1.4cqi; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line), 0 1.4cqi 4cqi var(--shadow-deep);
@@ -679,6 +697,14 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-orb-send { flex: none; width: 2.6cqi; height: 2.6cqi; min-width: 26px; min-height: 26px; border-radius: 0.7cqi; background: var(--acc); }
 .bv-orb-bar { display: flex; align-items: center; gap: var(--sp-16); margin-top: clamp(28px, 3vw, 40px); }
 .bv-orb-cap { margin: 0; max-width: 62ch; min-height: calc(2 * var(--lh-body) * 1em); }
+/* on the way down to the wall (--down, 0 to 1): the window becomes a card, its ask and caption go */
+.bv-orb-item[data-slot='c'] .bv-orb-full { opacity: calc(1 - var(--down, 0) * 3); }
+.bv-orb-item[data-slot='c'] :is(.bv-orb-card, .bv-orb-tint, .bv-orb-title) { opacity: calc(var(--down, 0) * 3); }
+.bv-orb-item[data-slot='c'] :is(.bv-orb-dots, .bv-orb-name) { opacity: calc(1 - var(--down, 0) * 3); }
+.bv-orb-ask, .bv-orb-bar { opacity: calc(1 - var(--down, 0) * 4); }
+.bv-orb-wall { margin-top: clamp(72px, 10vw, 160px); }
+.bv-orb-wall .bv-wall-rows { width: 100vw; margin-left: calc(50% - 50vw); }
+.bv-orb-wall .bv-wall-head { margin-top: 0; opacity: calc((var(--down, 1) - 0.7) * 3.4); }
 @media (max-width: 760px) {
   .bv-orb-stage { aspect-ratio: auto; display: grid; gap: var(--sp-12); }
   .bv-orb-item { display: none; }

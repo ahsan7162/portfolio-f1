@@ -146,7 +146,16 @@ export type Block =
    * cards in the product's colour. `head` starts the headline and each example's `word` ends it ("Ask for a dashboard
    * of this branch, a benchmark or open orders."): the words are the tabs. A clock, a word or a card brings one to the middle.
    */
-  | { type: 'orbit'; label: string; head: string; note?: string; examples: { word: string; title: string; ask?: string; media: Media; caption?: string }[] }
+  /**
+   * `card` is what an example shows while it floats as a card, made for that size (one panel of a dashboard, say); its
+   * `media` shows in the window. With a `wall` (a wall block's content) the orbit opens into it: scrolling on, the cards
+   * glide down into their places on the wall, which needs each example's `card` and `title` among the wall's cards.
+   */
+  | {
+      type: 'orbit'; label: string; head: string; note?: string;
+      examples: { word: string; title: string; ask?: string; media: Media; card?: Media; caption?: string }[];
+      wall?: { head?: string; note?: string; cards: { title: string; media: Media }[] };
+    }
   /**
    * A wall of the product's parts, each drawn on a card framed in the product's colour, in rows that drift sideways
    * along a wall bowed toward the viewer. For many small screens at once (components, panels, templates); 12 or more.

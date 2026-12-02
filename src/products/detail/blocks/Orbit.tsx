@@ -1,33 +1,78 @@
 // One example large, in a window with what was asked typed under it; the others float around it as cards in the
 // product's colour. The headline's words are the tabs: picking one (a word, or a card), or the clock, flies its card
-// into the middle and the one there out to the card's place.
-import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react';
+// into the middle and the one there out to the card's place. With a wall, scrolling on carries the cards down into
+// it: they hang on screen while the page moves under them, the window shrinking to a card, and land on their own
+// places on the wall as the rest of it rises from the depth. Then the wall bends and drifts, as a wall block does.
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
-import { Flip, reducedMotion } from '../../motion';
+import { Flip, gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
-import { Coded, Label, useShowcaseFit, type BlockProps } from './shared';
+import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
+import { cardKey, lookVars, startDrift, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
+import { deal, withLanding } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
 /** Where the cards float, in the order they are filled: left top, right top, left low, right low. */
 const SLOTS = ['l1', 'r1', 'l2', 'r2'];
+/**
+ * Where each place around the window lands on the wall: the top cards in the top row either side of the middle, the
+ * window in the middle of the middle row, the low cards in the bottom row. In card widths from the middle.
+ */
+const LANDINGS = [
+  { row: 0, at: -1.5, slot: 'l1' }, { row: 0, at: 1.5, slot: 'r1' }, { row: 1, at: 0, slot: 'c' },
+  { row: 2, at: -1.5, slot: 'l2' }, { row: 2, at: 1.5, slot: 'r2' },
+];
 /** A phone has room for the middle only: no cards around it, so nothing to fly. */
 const NARROW = '(max-width: 760px)';
 
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
+/** One card on its way down to the wall: how far it goes, how much it grows or shrinks, how far it untilts. */
+type Flight = { it: HTMLElement; target: HTMLElement; dx: number; dy: number; k: number; tilt: number };
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export function Orbit({ block, product }: BlockProps<'orbit'>) {
   const root = useRef<HTMLElement>(null);
   const id = useId();
   const ex = block.examples;
   const r = useRotate(root, { count: ex.length, hold: HOLD });
+  const rot = useRef(r);
+  rot.current = r;
   useCaseMotion(root, r);
   useShowcaseFit(root, { stage: '.bv-orb-stage', top: '.bv-orb-head', end: '.bv-orb-bar' });
   /** Each example's place: `c` is the middle. Changed by hand below, so the move can be measured from where it was. */
   const where = useRef(ex.map((_, i) => (i ? SLOTS[i - 1] : 'c')));
+  /** The same places as state, for the wall's landing places to show whichever card each place holds. */
+  const [slots, setSlots] = useState(where.current);
   const shown = useRef(r.index);
   const flight = useRef<ReturnType<typeof Flip.from> | null>(null);
+
+  // the wall it opens into
+  const wall = block.wall;
+  const rows = useMemo<WallEntry[][]>(() => {
+    if (!wall) return [];
+    // the landing places always show the examples' cards, so the wall does not deal those again
+    const landed = new Set(ex.flatMap((e) => (e.card ? [cardKey(e.title, e.card)] : [])));
+    const rest = wall.cards.filter((c) => !landed.has(cardKey(c.title, c.media)));
+    const lands = LANDINGS.slice(0, ex.length).map((l) => ({ row: l.row, at: l.at, land: { land: l.slot } }));
+    return withLanding<WallEntry, WallEntry>(deal(rest, 3, 8).map((row) => row.map(({ card }) => ({ card }))), lands);
+  }, [wall, ex]);
+  const landing = (slot: string) => {
+    const e = ex[slots.indexOf(slot)];
+    return e?.card ? { title: e.title, media: e.card } : null;
+  };
+  const state = useRef<WallState>({ at: 0, curve: 1, arrive: 1, land: 1 });
+  const place = useWallPlace(root, rows, state);
+  const [paused, setPaused] = useState(false);
+  const userPaused = useRef(false);
+  userPaused.current = paused;
+  /** How far the cards have gone down to the wall, 0 to 1: 0 is the orbit as it stands. */
+  const down = useRef(0);
+  /** True where the cards fly down to the wall; the wall then holds still until they have landed. */
+  const flies = useRef(false);
+  const stop = useRef(false);
+  stop.current = paused || (flies.current && down.current < 1);
 
   useLayoutEffect(() => {
     const [was, to] = [shown.current, r.index];
@@ -40,6 +85,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
     flight.current?.progress(1);
     const state = Flip.getState(items);
     items.forEach((it, i) => { it.dataset.slot = w[i]; });
+    setSlots([...w]);
     if (reducedMotion() || matchMedia(NARROW).matches) return;
     const incoming = items[to];
     incoming.style.zIndex = '6';
@@ -48,6 +94,91 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       onComplete: () => { incoming.style.zIndex = ''; },
     });
   }, [r.index]);
+
+  useBlockMotion(root, ({ pin }) => {
+    const el = root.current;
+    const part = el?.querySelector<HTMLElement>('.bv-orb-wall');
+    const rowsEl = el?.querySelector<HTMLElement>('.bv-wall-rows');
+    const stage = el?.querySelector<HTMLElement>('.bv-orb-stage');
+    if (!el || !part || !rowsEl || !stage) return;
+    const s = state.current;
+    const bend = (p: number) => gsap.to(s, { curve: p, duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => place.current() });
+    const triggers: ScrollTrigger[] = [];
+    // only where there is room for the cards around the window (and a pin would be allowed) do they fly down
+    const fly = pin && !matchMedia(NARROW).matches;
+    flies.current = fly;
+
+    if (!fly) {
+      // the wall comes in on its own, as a wall block does
+      const set = (p: number) => gsap.to(s, { arrive: p, curve: Math.max(0, (p - 0.5) / 0.5), duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => place.current() });
+      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'top 95%', end: 'center 52%', onUpdate: (self) => set(self.progress) }));
+      stop.current = userPaused.current;
+      Object.assign(s, { arrive: triggers[0].progress, curve: Math.max(0, (triggers[0].progress - 0.5) / 0.5) });
+    } else {
+      let flights: Flight[] = [];
+      const items = [...el.querySelectorAll<HTMLElement>('.bv-orb-item')];
+      const clear = () => {
+        for (const f of flights) { delete f.target.dataset.held; f.it.style.translate = f.it.style.scale = f.it.style.rotate = f.it.style.opacity = ''; }
+        flights = [];
+      };
+      // Where each card lands: the wall card showing the same thing nearest the middle, with the wall laid out flat
+      // and undrifted, as it stands when they land. Both scroll with the page, so the distance holds while scrolling.
+      const measure = () => {
+        clear();
+        const saved = { ...s };
+        Object.assign(s, { at: 0, curve: 0, arrive: 1, land: 1 });
+        place.current();
+        flights = items.flatMap((it, i) => {
+          const target = rowsEl.querySelector<HTMLElement>(`[data-landing="${where.current[i]}"]`);
+          if (!target) return [];
+          const [from, to] = [centre(it), centre(target)];
+          target.dataset.held = '';
+          return [{ it, target, dx: to.x - from.x, dy: to.y - from.y, k: target.offsetWidth / it.offsetWidth, tilt: parseFloat(getComputedStyle(it).getPropertyValue('--tilt')) || 0 }];
+        });
+        Object.assign(s, saved);
+      };
+      const apply = (p: number) => {
+        if (p > 0 && down.current === 0) measure();
+        down.current = p;
+        // across the page they glide; down it they keep pace with the scroll, so they seem to hang where they are
+        const [e, land] = [smooth(p), Math.min(1, Math.max(0, (p - 0.86) / 0.12))];
+        for (const f of flights) {
+          f.it.style.translate = `${(f.dx * e).toFixed(1)}px ${(f.dy * p).toFixed(1)}px`;
+          f.it.style.scale = (1 + (f.k - 1) * e).toFixed(4);
+          f.it.style.rotate = `${(-f.tilt * e).toFixed(2)}deg`;
+          f.it.style.opacity = (1 - land).toFixed(3);
+        }
+        el.style.setProperty('--down', p.toFixed(3));
+        Object.assign(s, { arrive: p, land });
+        stop.current = userPaused.current || p < 1;
+        rot.current.hold(p > 0);
+        place.current();
+        if (p === 0) clear();
+      };
+      Object.assign(s, { at: 0, curve: 0, arrive: 0, land: 0 });
+      triggers.push(ScrollTrigger.create({
+        trigger: stage, start: 'center 50%', endTrigger: rowsEl, end: 'center 55%',
+        onUpdate: (self) => apply(self.progress),
+        onRefresh: (self) => { if (self.progress > 0) { measure(); apply(self.progress); } },
+      }));
+      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'center 55%', end: 'center 25%', onUpdate: (self) => bend(self.progress) }));
+      apply(triggers[0].progress);
+      s.curve = triggers[1].progress;
+    }
+    place.current();
+    const undo = startDrift(part, state, place, stop);
+    return () => {
+      undo();
+      for (const t of triggers) t.kill();
+      for (const it of el.querySelectorAll<HTMLElement>('.bv-orb-item')) it.style.translate = it.style.scale = it.style.rotate = it.style.opacity = '';
+      for (const c of el.querySelectorAll<HTMLElement>('[data-held]')) delete c.dataset.held;
+      el.style.removeProperty('--down');
+      flies.current = false;
+      rot.current.hold(false);
+      Object.assign(s, { at: 0, curve: 1, arrive: 1, land: 1 });
+      place.current();
+    };
+  });
 
   const at = ex[r.index];
   const sentence = `${block.head} ${ex.map((e) => e.word).join(', ').replace(/, ([^,]*)$/, ' or $1')}.`;
@@ -74,12 +205,11 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       <div className="bv-orb-stage" role="tabpanel" id={`${id}-p`} aria-labelledby={`${id}-t${r.index}`}>
         {ex.map((e, i) => {
           const on = i === r.index;
-          const look: Vars = { '--hx': `${(i * 37 + 20) % 100}%`, '--hy': `${40 + ((i * 53) % 60)}%`, '--mix': `${34 + ((i * 23) % 36)}%` };
           return (
             // a card is a picture to click; the words above are the way in for a keyboard
             <div
-              key={e.word} className="bv-orb-item" data-slot={where.current[i]} style={look}
-              aria-hidden={on ? undefined : true} onClick={on ? undefined : () => r.go(i)}
+              key={e.word} className="bv-orb-item" data-slot={where.current[i]} style={lookVars(e.card ? cardKey(e.title, e.card) : e.title)}
+              aria-hidden={on ? undefined : true} onClick={on ? undefined : () => { if (down.current === 0) r.go(i); }}
             >
               <div className="bv-orb-tint bv-tint" aria-hidden="true" />
               <div className="bv-orb-top" aria-hidden="true">
@@ -87,7 +217,10 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
                 <span className="bv-orb-name">{product.name}</span>
                 <span className="bv-orb-title">{e.title}</span>
               </div>
-              <div className="bv-orb-screen"><Shot media={e.media} kind={product.kind} active={on && r.inView} /></div>
+              <div className="bv-orb-screen">
+                <div className="bv-orb-full"><Shot media={e.media} kind={product.kind} active={on && r.inView} /></div>
+                {e.card && <div className="bv-orb-card bv-card-oui"><Shot media={e.card} kind={product.kind} /></div>}
+              </div>
             </div>
           );
         })}
@@ -105,6 +238,23 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         <PauseButton r={r} />
         <p className="bv-orb-cap pp-cap" aria-live="polite">{at.caption && <Coded text={at.caption} />}</p>
       </div>
+      {wall && (
+        <div className="bv-orb-wall">
+          {wall.head && <p className="bv-wall-head pp-lede">{wall.head}</p>}
+          <ul className="pp-sr">{wall.cards.map((c, i) => <li key={i}>{c.title}</li>)}</ul>
+          <WallRows rows={rows} product={product} landing={landing} />
+          <div className="bv-wall-bar">
+            <WallPause paused={paused} set={setPaused} />
+            {wall.note && <p className="bv-wall-note pp-cap">{wall.note}</p>}
+          </div>
+        </div>
+      )}
     </RotRoot>
   );
+}
+
+/** An element's centre on screen. */
+function centre(el: Element) {
+  const b = el.getBoundingClientRect();
+  return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
 }

@@ -31,7 +31,7 @@ export function useRotate(
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
   const tween = useRef<gsap.core.Tween | null>(null);
-  const holds = useRef({ paused: false, out: true, focus: false });
+  const holds = useRef({ paused: false, out: true, focus: false, held: false });
   const tick = useRef(onTick);
   useEffect(() => { tick.current = onTick; });
   const rotating = live && count > 1 && !stopped;
@@ -45,7 +45,7 @@ export function useRotate(
     const t = tween.current;
     if (!t) return;
     const h = holds.current;
-    if (h.paused || h.out || h.focus) t.pause(); else t.play();
+    if (h.paused || h.out || h.focus || h.held) t.pause(); else t.play();
   }, []);
 
   useEffect(() => {
@@ -104,6 +104,8 @@ export function useRotate(
     /** Back to the first item with the clock running. */
     restart: () => { setIndex(0); setStopped(false); setPaused(false); },
     toggle: () => setPaused(p => !p),
+    /** Hold the clock where it is while the block moves something else (it does not touch the reader's Pause). */
+    hold: (on: boolean) => { if (holds.current.held !== on) { holds.current.held = on; apply(); } },
   };
 }
 

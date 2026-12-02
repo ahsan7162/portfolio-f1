@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bow, deal, MAX_TURN, radius, wrap } from './wallLayout';
+import { arrival, bent, bow, deal, look, MAX_TURN, radius, withLanding, wrap } from './wallLayout';
 
 test('wrap keeps a position on the row and loops it', () => {
   assert.equal(wrap(0, 100), 0);
@@ -30,4 +30,41 @@ test('deal shares cards out in turn and repeats short rows', () => {
   assert.deepEqual(rows.map((r) => r.map((c) => c.card)), [[1, 4, 1, 4], [2, 5, 2, 5], [3, 3, 3, 3]]);
   assert.deepEqual(rows[0].map((c) => c.copy), [false, false, true, true]);
   assert.equal(deal([1], 3, 2).length, 1);
+});
+
+test('bent goes from a straight row to the bow, keeping cards in order', () => {
+  assert.deepEqual(bent(300, 500, 0), { x: 300, z: 0, turn: -0 });
+  assert.deepEqual(bent(300, 500, 1), bow(300, 500));
+  const half = bent(300, 500, 0.5);
+  assert.ok(half.x < 300 && half.x > bow(300, 500).x && half.z > 0);
+  for (const c of [0, 0.3, 1]) assert.ok(bent(-200, 500, c).x < bent(-100, 500, c).x);
+});
+
+test('arrival brings the middle in first and every card in by the end', () => {
+  assert.equal(arrival(0, 0), 0);
+  for (const d of [0, 0.5, 1]) assert.equal(arrival(1, d), 1);
+  assert.ok(arrival(0.4, 0) > arrival(0.4, 1));
+  let last = -1;
+  for (let p = 0; p <= 1; p += 0.05) { const a = arrival(p, 0.7); assert.ok(a >= last); last = a; }
+});
+
+test('look is the same for the same card and stays in range', () => {
+  assert.deepEqual(look('Open orders dash-part:orders.f'), look('Open orders dash-part:orders.f'));
+  assert.notDeepEqual(look('a'), look('b'));
+  for (const seed of ['', 'x', 'Latency benchmark dash-part:bench.d', 'Gauge oui:spec-Gauge']) {
+    const l = look(seed);
+    assert.ok(l.hx >= 0 && l.hx < 100 && l.hy >= 40 && l.hy < 100 && l.mix >= 30 && l.mix < 70, seed);
+  }
+});
+
+test('withLanding puts landing places where they were asked for and keeps every card', () => {
+  const rows = [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [11, 12, 13, 14, 15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]];
+  const out = withLanding(rows, [{ row: 0, at: -1.5, land: 'a' }, { row: 0, at: 1.5, land: 'b' }, { row: 1, at: 0, land: 'c' }, { row: 2, at: -1.5, land: 'd' }]);
+  const at = (ri: number, x: string) => { const r = out[ri]; return r.indexOf(x) + 0.5 - r.length / 2 + (ri % 2 ? 0.5 : 0); };
+  assert.equal(at(0, 'a'), -1.5);
+  assert.equal(at(0, 'b'), 1.5);
+  assert.ok(Math.abs(at(1, 'c')) <= 0.5);
+  assert.ok(Math.abs(at(2, 'd') + 1.5) <= 0.5);
+  assert.deepEqual(out.flat().filter((x) => typeof x === 'number'), rows.flat());
+  assert.deepEqual(withLanding(rows, [{ row: 5, at: 0, land: 'z' }]), rows);
 });
