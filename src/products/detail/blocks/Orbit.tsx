@@ -6,6 +6,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
+import { isJumping, setWheelGate, stepToY, wheelHand } from '../../scroll';
 import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
@@ -34,6 +35,8 @@ const NARROW = '(max-width: 760px)';
 type Flight = { it: HTMLElement; target: HTMLElement; dx: number; dy: number; k: number; tilt: number; turn: number; eye: number };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
+/** How long the hand-over between the orbit and the wall takes, in seconds: it always plays whole. */
+const GLIDE = 1.1;
 
 export function Orbit({ block, product }: BlockProps<'orbit'>) {
   const root = useRef<HTMLElement>(null);
@@ -109,6 +112,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
     if (!el || !part || !rowsEl || !stage) return;
     const s = state.current;
     const triggers: ScrollTrigger[] = [];
+    let undoGate = () => {};
     // only where there is room for the cards around the window (and a pin would be allowed) do they fly down
     const fly = pin && !matchMedia(NARROW).matches;
     flies.current = fly;
@@ -173,18 +177,57 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         place.current();
         if (p === 0) clear();
       };
+      // One push, one move. Between the orbit in frame and the wall in frame there is nowhere to rest: a push down
+      // from the orbit plays the whole hand-over and lands with the wall in frame, a push up plays it back, and the
+      // momentum after a push is swallowed. Stopped part way by the keys or the scrollbar, the page is carried on to
+      // the end it was heading for. Past either end the page scrolls as usual.
+      const wheel = wheelHand();
+      let [busy, endedAt, carried, dir] = [false, 0, false, 1];
+      const glide = (toWall: boolean) => {
+        const st = triggers[0];
+        if (busy || !st) return;
+        busy = true;
+        const free = () => { busy = false; endedAt = performance.now(); wheel.reset(); };
+        const guard = window.setTimeout(free, (GLIDE + 1) * 1000);
+        stepToY(toWall ? st.end : st.start, () => { window.clearTimeout(guard); free(); }, GLIDE);
+      };
+      const settle = gsap.delayedCall(0.2, () => {
+        const p = triggers[0]?.progress ?? 0;
+        if (busy || isJumping() || p <= 0.002 || p >= 0.998) return;
+        glide(dir > 0 ? p > 0.08 : p > 0.92);
+      }).pause();
+      setWheelGate(({ deltaY, event }) => {
+        const st = triggers[0];
+        if (!st || !(event instanceof WheelEvent) || event.ctrlKey || isJumping()) return true;
+        const now = performance.now();
+        const { byHand, fresh } = wheel.push(Math.abs(deltaY), now);
+        if (fresh) carried = false;
+        const y = window.scrollY;
+        if (y < st.start - 1 || y > st.end + 1) return true;
+        const onward = deltaY > 0;
+        // a push that is still going after its move has to keep going a good while before it counts again
+        const push = byHand && !busy && now - endedAt > (carried ? 600 : 120);
+        // a push on out past either end hands the wheel back to the page
+        if (push && (onward ? y >= st.end - 1 : y <= st.start + 1)) return true;
+        if (push) { carried = true; glide(onward); }
+        if (event.cancelable) event.preventDefault();
+        return false;
+      });
       Object.assign(s, { at: 0, curve: 0, arrive: 0, land: 0 });
       triggers.push(ScrollTrigger.create({
-        trigger: stage, start: 'center 50%', endTrigger: rowsEl, end: () => landed(rowsEl).land,
-        onUpdate: (self) => apply(self.progress),
+        // from the orbit in frame to the wall in frame
+        start: () => orbitInFrame(el), endTrigger: rowsEl, end: () => landed(rowsEl).land,
+        onUpdate: (self) => { dir = self.direction; apply(self.progress); settle.restart(true); },
         onRefresh: (self) => { if (self.progress > 0) { measure(); apply(self.progress); } },
       }));
       apply(triggers[0].progress);
+      undoGate = () => { settle.kill(); setWheelGate(null); };
     }
     place.current();
     const undo = startDrift(part, state, place, stop);
     return () => {
       undo();
+      undoGate();
       gsap.killTweensOf(s);
       for (const t of triggers) t.kill();
       for (const it of el.querySelectorAll<HTMLElement>('.bv-orb-item')) it.style.translate = it.style.scale = it.style.rotate = it.style.opacity = it.style.transform = '';
@@ -273,6 +316,18 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       )}
     </RotRoot>
   );
+}
+
+/**
+ * Where the page rests with the orbit in frame: its caption at the foot of the screen, unless that would push its
+ * headline (the tabs) up under the top bar, and then its headline just below the bar.
+ */
+function orbitInFrame(el: HTMLElement) {
+  const at = (s: string) => el.querySelector<HTMLElement>(s)?.getBoundingClientRect();
+  const [head, bar] = [at('.bv-orb-head'), at('.bv-orb-bar')];
+  if (!head || !bar) return 0;
+  const nav = document.querySelector<HTMLElement>('[data-sticky]')?.offsetHeight ?? 0;
+  return Math.max(0, Math.min(bar.bottom + scrollY - innerHeight + 16, head.top + scrollY - nav - 12));
 }
 
 /** An element's centre on screen. */
