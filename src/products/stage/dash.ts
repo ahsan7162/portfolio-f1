@@ -91,6 +91,42 @@ export const change = (v: number, prev: number) => {
   return `${p < 0 ? MINUS : '+'}${Math.abs(p).toFixed(1)}%`;
 };
 
+/** What a part says in one line when it stands alone on a card: one number, and what it means. */
+export interface Lead { value: number; fmt: Fmt; unit?: string; note: string; tone?: Tone }
+
+/**
+ * A part's headline, from its own data. None where the part already says it: tiles, a list or table (their rows are the
+ * point), sliders (their results), a heatmap, a drawer, a strip.
+ */
+export function lead(p: Part): Lead | null {
+  const sum = (v: readonly number[]) => v.reduce((a, b) => a + b, 0);
+  switch (p.kind) {
+    case 'line': {
+      const v = p.series[0].values;
+      const [now, was] = [v[v.length - 1], v[v.length - 2]];
+      return { value: now, fmt: p.fmt, note: `${change(now, was)} vs ${p.x[p.x.length - 2]}`, tone: now >= was ? 'good' : 'bad' };
+    }
+    case 'bars': {
+      if (p.as === 'dumbbell') {
+        // the muted series is the run compared against
+        const [now, was] = [p.series.find((x) => !x.muted)!.values[0], p.series.find((x) => x.muted)!.values[0]];
+        const worse = (now > was) === ((p.good ?? 'up') === 'down');
+        return { value: now, fmt: p.fmt, note: `${p.labels[0]}, ${change(now, was)}`, tone: worse ? 'bad' : 'good' };
+      }
+      return { value: p.series[0].values[0], fmt: p.fmt, note: `${p.labels[0]}, top of ${p.labels.length}` };
+    }
+    case 'donut': return { value: sum(p.values), fmt: 'int', note: p.total };
+    case 'treemap': return { value: sum(p.values), fmt: p.fmt, note: `across ${p.labels.length} files` };
+    case 'funnel': {
+      const [first, last] = [p.values[0], p.values[p.values.length - 1]];
+      return { value: Math.round((last / first) * 100), fmt: 'int', unit: '%', note: `${p.labels[p.labels.length - 1].toLowerCase()}, ${last} of ${first}` };
+    }
+    case 'waterfall': { const v = sum(p.values); return { value: v, fmt: p.fmt, note: p.end.toLowerCase(), tone: v >= 0 ? 'good' : 'bad' }; }
+    case 'goal': { const g = p.goals[0]; return { value: g.value, fmt: g.fmt, unit: g.unit && g.label.toLowerCase(), note: g.unit ?? '' }; }
+    default: return null;
+  }
+}
+
 export interface Rect { x: number; y: number; w: number; h: number }
 /** A treemap's rectangles in a w x h box: split the values in two by sum, cut the longer side, repeat. */
 export function treemap(values: readonly number[], x = 0, y = 0, w = 100, h = 100): Rect[] {

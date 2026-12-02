@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNo
 import { onReveal } from '../arrive';
 import { gsap, reducedMotion, useGSAP } from '../motion';
 import type { LiveProps } from '../types';
-import { change, fmt, funnel, ticks, treemap, waterfall, type Cell, type Dash, type Fmt, type Kpi, type Part, type Series } from './dash';
+import { change, fmt, funnel, lead, ticks, treemap, waterfall, type Cell, type Dash, type Fmt, type Kpi, type Part, type Series } from './dash';
 import '../styles/dash-demo.css';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
@@ -422,7 +422,22 @@ function Body({ p }: { p: Part }) {
   }
 }
 
-function Card({ part: p, order, slot }: { part: Part; order: number; slot?: (p: Part) => ReactNode }) {
+/** A part's headline on a card of its own: one number that counts, its unit, and what it means. */
+function Lead({ p }: { p: Part }) {
+  const l = lead(p);
+  if (!l) return null;
+  return (
+    <div className="dsd-lead">
+      <Num k={`${p.id}:lead`} v={l.value} f={l.fmt} className="dsd-lead-value" />
+      {l.unit && <span className="dsd-lead-unit">{l.unit}</span>}
+      <em className="dsd-lead-note" data-tone={l.tone}>{l.note}</em>
+    </div>
+  );
+}
+
+function Card({ part, order, slot, card }: { part: Part; order: number; slot?: (p: Part) => ReactNode; card?: boolean }) {
+  // on a card of its own a row of tiles keeps its first two: four would be too narrow to read
+  const p = card && part.kind === 'kpis' ? { ...part, tiles: part.tiles.slice(0, 2) } : part;
   const series = legend(p);
   return (
     <section className={`dsd-card dsd-card--${p.kind}`} data-flip-id={p.id} data-sig={sig(p)} style={{ gridArea: p.id, '--o': order, ...(p.kind === 'kpis' && { '--n': p.tiles.length }) } as Vars}>
@@ -433,6 +448,7 @@ function Card({ part: p, order, slot }: { part: Part; order: number; slot?: (p: 
           {p.kind === 'drawer' && <svg className="dsd-x" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2L2 8" /></svg>}
         </header>
       )}
+      {card && <Lead p={p} />}
       <Body p={p} />
       {slot?.(p)}
     </section>
@@ -440,10 +456,10 @@ function Card({ part: p, order, slot }: { part: Part; order: number; slot?: (p: 
 }
 
 /** The dashboard's parts in its grid. `slot` adds something inside a card (the demo's Edit target). */
-export function DashBody({ dash, slot }: { dash: Dash; slot?: (p: Part) => ReactNode }) {
+export function DashBody({ dash, slot, card }: { dash: Dash; slot?: (p: Part) => ReactNode; card?: boolean }) {
   const style: Vars = { '--dsd-areas': quoted(dash.areas), '--dsd-cols': dash.areas[0].split(' ').length, '--dsd-rows': dash.rows ?? 'auto' };
   if (dash.narrow) Object.assign(style, { '--dsd-narrow': quoted(dash.narrow), '--dsd-ncols': dash.narrow[0].split(' ').length });
-  return <div className="dsd-grid" style={style}>{dash.parts.map((p, i) => <Card key={p.id} part={p} order={i} slot={slot} />)}</div>;
+  return <div className="dsd-grid" style={style}>{dash.parts.map((p, i) => <Card key={p.id} part={p} order={i} slot={slot} card={card} />)}</div>;
 }
 
 /** The panel's header: the title, its refresh mode, and the controls (drawn, or the demo's real buttons). */
@@ -571,7 +587,7 @@ export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
           </Head>
         )}
         {dash.note && <p className="dsd-note"><i className="dsd-live-dot" />{dash.note}</p>}
-        <DashBody dash={dash} />
+        <DashBody dash={dash} card={!dash.title} />
       </div>
     </div>
   );

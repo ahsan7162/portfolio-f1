@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DASH_NAMES } from './names';
 import {
   ACCENTS, BENCH, CHANNELS, COST_PER_CUP, DASHES, HAND, breakEven, change, contrast, fmt, forMarks, funnel, month, palette, parseHex, profit,
-  rentDay, sales, salesDash, send, shown, split, ticks, toHex, treemap, waterfall, type Kpi, type Part, WEEKS,
+  rentDay, sales, salesDash, send, shown, split, ticks, toHex, treemap, waterfall, lead, type Kpi, type Part, WEEKS,
 } from './dash';
 import type { DashName } from './names';
 
@@ -173,4 +173,23 @@ void test('picking an accent gives the plugin’s chart colours', () => {
     assert.ok(p.every((c) => contrast(parseHex(c), { r: 30, g: 30, b: 30 }) >= 3));
   }
   assert.equal(toHex(forMarks(parseHex('#2f6fde'))), '#2f6fde'); // as the plugin's own test has it
+});
+
+void test('a part on its own card leads with a number taken from its own data', () => {
+  const sales = DASHES['dash:sales'].parts.find((p) => p.id === 't')!;
+  const l = lead(sales)!;
+  assert.equal(fmt(l.value, l.fmt), '$22.5K');
+  assert.match(l.note, /^\+[\d.]+% vs Nov 2$/);
+  const f = lead(part('dash:orders', 'funnel'))!;
+  assert.deepEqual([f.value, f.unit, f.note], [40, '%', 'shipped, 17 of 42']);
+  const w = lead(part('dash:pricing', 'waterfall'))!;
+  assert.equal(fmt(w.value, w.fmt), '$7.5K');
+  const d = lead(part('dash:bench', 'bars'))!;
+  assert.equal(d.tone, 'bad');
+  assert.equal(lead(part('dash:bench', 'heatmap')), null);
+  // every part a card can show leads with something, or deliberately shows only its drawing
+  for (const name of DASH_NAMES) for (const p of DASHES[name].parts) {
+    const x = lead(p);
+    if (x) assert.ok(Number.isFinite(x.value) && x.note.length > 0, `${name}/${p.id}`);
+  }
 });
