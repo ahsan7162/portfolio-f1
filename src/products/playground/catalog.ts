@@ -52,6 +52,7 @@ export const CATALOG: Entry[] = [
   { type: 'deck', name: 'Deck', use: 'A hand of cards: templates, themes, presets', group: 'Show it', glyph: [R(4, 6, 12, 17), R(14, 4, 12, 17), F(24, 6, 12, 17)] },
   { type: 'anatomy', name: 'Anatomy', use: 'One screen taken apart, part by part', group: 'Show it', glyph: [F(4, 12, 32, 10), L(8, 5, 2, 6), L(19, 5, 2, 6), L(30, 5, 2, 6)] },
   { type: 'morph', name: 'Morph', use: 'Plain text turning into the product’s UI', group: 'Show it', glyph: [L(4, 6, 12, 2), L(4, 11, 10, 2), L(4, 16, 12, 2), L(18, 13, 4, 2), F(24, 4, 12, 20)] },
+  { type: 'wall', name: 'Wall', use: 'Many small screens drifting on a bowed wall', group: 'Show it', glyph: [R(1, 2, 11, 7), F(14, 2, 12, 7), R(28, 2, 11, 7), F(7, 11, 12, 7), R(21, 11, 12, 7), R(1, 20, 11, 7), F(14, 20, 12, 7), R(28, 20, 11, 7)] },
   { type: 'specimens', name: 'Specimens', use: 'Every named part, beside an inspector', group: 'Show it', glyph: [L(4, 5, 10, 3), L(4, 11, 14, 3), L(4, 17, 8, 3), R(23, 4, 13, 20)] },
   { type: 'chips', name: 'Chips', use: 'A wall of names as pills', group: 'Show it', glyph: [R(3, 5, 12, 6), R(17, 5, 10, 6), R(29, 5, 8, 6), R(3, 15, 9, 6), R(14, 15, 14, 6)] },
   { type: 'rules', name: 'Rules', use: 'A product’s own rules, as switches', group: 'Let them try', glyph: [R(4, 5, 10, 6), R(4, 15, 10, 6), F(20, 4, 16, 20)] },
@@ -178,6 +179,10 @@ const SAMPLES: Partial<Record<BlockType, Block>> = {
     { chip: 'Where is it', ask: 'Show me the line my review points at.', reply: 'src/cart/total.ts, line 42: the return that rounds the sum. It has moved three times since you linked it.', media: SHOT.links },
     { chip: 'What changed', ask: 'What changed in this note since Sam looked?', reply: 'Three boxes ticked and a paragraph added, 40 minutes ago.', media: SHOT.history },
     { chip: 'Which branch', ask: 'Which branches have notes?', reply: 'Five of six. feat/checkout-v2 has the most: three.', media: SHOT.branches },
+  ] },
+  wall: { type: 'wall', label: 'Every view', head: 'Six views, one note. Always the one you need.', note: 'Sample screens of Acme Notes.', cards: [
+    { title: 'The panel', media: SHOT.panel }, { title: 'Search', media: SHOT.search }, { title: 'Linked lines', media: SHOT.links },
+    { title: 'Branches', media: SHOT.branches }, { title: 'History', media: SHOT.history }, { title: 'Light theme', media: SHOT.light },
   ] },
   specimens: { type: 'specimens', label: 'Every command', head: 'Point at a command. Pick one to keep it.', note: 'Every command Acme Notes adds, in its three groups.', groups: [
     { name: 'Notes', items: [

@@ -41,6 +41,7 @@ import { Stats } from './Stats';
 import { Steps } from './Steps';
 import { Text } from './Text';
 import { Tour } from './Tour';
+import { Wall } from './Wall';
 
 const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   stage: StageBlock,
@@ -81,6 +82,7 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   morph: Morph,
   prompts: Prompts,
   specimens: Specimens,
+  wall: Wall,
   custom: Custom,
 };
 

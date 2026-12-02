@@ -593,3 +593,38 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-rep-cmd button:hover { background: var(--raise-2); color: var(--ink); }
 @media (max-width: 1099px) { .bv-rep { grid-template-columns: minmax(0, 1fr) auto; } .bv-rep-reach { grid-column: 1 / -1; } }
 @media (max-width: 639px) { .bv-rep { grid-template-columns: minmax(0, 1fr); } .bv-rep-clock { order: -1; padding-top: 0; } }
+
+/* wall: rows of live cards on a bow, each framed in the product's colour. Wall.tsx sets every card's transform. */
+.bv-wall { overflow-x: clip; }
+.bv-wall-head { margin-top: var(--sp-18); max-width: 24ch; font-size: var(--pp-head); text-wrap: balance; }
+.bv-wall-rows {
+  --w: clamp(196px, 21vw, 380px);
+  display: grid; gap: calc(var(--w) * 0.08); margin-top: var(--flow-head-b); padding-block: calc(var(--w) * 0.14);
+  perspective: calc(90vw + 400px);
+}
+.bv-wall-row { position: relative; height: calc(var(--w) * 0.8); transform-style: preserve-3d; }
+.bv-wall-card {
+  position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2);
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--w) * 0.035); padding: calc(var(--w) * 0.045);
+  border-radius: calc(var(--w) * 0.05); overflow: hidden; isolation: isolate; container-type: inline-size; backface-visibility: hidden;
+  background:
+    radial-gradient(75% 85% at var(--hx) var(--hy), color-mix(in oklch, var(--acc) 62%, transparent) 0%, transparent 70%),
+    linear-gradient(165deg, color-mix(in oklch, var(--acc) var(--mix), var(--black)) 0%, color-mix(in oklch, var(--acc) 12%, var(--black)) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--w) * 0.06) calc(var(--w) * 0.14) var(--shadow-deep);
+}
+/* a fine dot screen over the colour, like print, strongest where the light falls */
+.bv-wall-card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--white) 34%, transparent) 0.7px, transparent 1.3px) 0 0 / 5px 5px;
+  mask: radial-gradient(90% 100% at var(--hx) var(--hy), black, transparent 80%);
+}
+.bv-wall-title {
+  margin: 0; color: var(--white); font-size: 5.6cqi; font-weight: var(--w-medium); line-height: var(--lh-snug); letter-spacing: var(--tr-display);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 10px var(--shadow);
+}
+.bv-wall-screen { position: relative; min-height: 0; overflow: hidden; border-radius: calc(var(--w) * 0.028); background: var(--ground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 12%, transparent); }
+.bv-wall-bar { display: flex; align-items: center; gap: var(--sp-16); margin-top: var(--flow-head-b); }
+.bv-wall-note { max-width: 62ch; margin: 0; }
+/* a card is a picture: the OpenUI screen's own Program switch has no place on it */
+.bv-wall-screen .oul-toggle { display: none; }
+@media (prefers-reduced-motion: reduce) { .bv-wall-bar .bv-wall-pause { display: none; } }

@@ -141,6 +141,11 @@ export type Block =
       groups: { name: string; items: { name: string; line: string; sig?: string; code?: string; media?: Media }[] }[];
       also?: { note: string; names: string[] };
     }
+  /**
+   * A wall of the product's parts, each drawn on a card framed in the product's colour, in rows that drift sideways
+   * along a wall bowed toward the viewer. For many small screens at once (components, panels, templates); 12 or more.
+   */
+  | { type: 'wall'; label: string; head?: string; note?: string; cards: { title: string; media: Media }[] }
   /** A hand of cards that fans out; pick one and it opens full size. `source` is the text behind a card, shown by the second of `views`. */
   | { type: 'deck'; label: string; head?: string; note?: string; views?: [string, string]; cards: { title: string; body: string; media: Media; source?: string }[] }
   /**
