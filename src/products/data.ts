@@ -5,7 +5,7 @@ import { ASK_COPY, CI_TEXT } from './stage/oui/copy';
 import { DOCUMENT_TEMPLATES, fillTemplate } from './stage/mdTemplates';
 import { PR_MENU, PR_PROMPTS, PR_RUNS } from './stage/prData.gen';
 import { FINDINGS, MORNING, OPEN, PR } from './stage/prSample';
-import { PART_SOURCES } from './stage/dash';
+import { AROUND, KIND_NAMES, PART_SOURCES } from './stage/dash';
 import { OUI_UNDRAWN, type LiveName } from './stage/names';
 import type { Product } from './types';
 import { pages } from './pages';
@@ -36,6 +36,12 @@ const cfg = (key: string) => `bb plugin config bb-github-pr-dashboard set ${key}
 /** OpenUI Live Replies components for its wall: the ones that read at card size, each drawn from its own example. */
 const OUI_WALL = ['Decision', 'Pipeline', 'Gauge', 'Board', 'Quiz', 'Heatmap', 'Roadmap', 'Diff', 'Estimate', 'Calendar', 'Funnel', 'Tests',
   'Flashcards', 'Treemap', 'Timer', 'Benchmark', 'CalendarHeatmap', 'Plan', 'Coverage', 'Swatches', 'Waterfall', 'PullRequest', 'Rating', 'Timeline'];
+/** What floats around a dashboard on the orbit: four other parts that kind of dashboard could hold, named by their kind. */
+const around = (key: string) => AROUND[key].map((p) => ({
+  title: KIND_NAMES[p.kind],
+  media: { live: `dash-part:${key}.${p.id}` as LiveName, alt: `${'title' in p && p.title ? p.title : 'Tiles'}, a ${KIND_NAMES[p.kind].toLowerCase()} the same dashboard could also hold` },
+}));
+
 /** Each dashboard's signature panel: what its orbit card shows, and where on the wall that card lands. */
 const SIGNATURE: Record<string, string> = { sales: 't', branch: 'k', bench: 'd', orders: 'f', pricing: 'w' };
 /**
@@ -89,6 +95,7 @@ export const products: Product[] = [
             ask: 'Build me a dashboard of this week’s sales.',
             media: { live: 'dash:sales', alt: 'A weekly sales dashboard: tiles for revenue, orders, average order value and new customers, revenue and orders by week as lines, and revenue by product as bars' },
             card: { live: 'dash-part:sales.t', alt: '' },
+            around: around('sales'),
             caption: 'A prompt becomes a checked, saved dashboard that refreshes itself. A second ask added the orders chart.',
           },
           {
@@ -96,6 +103,7 @@ export const products: Product[] = [
             ask: 'Make a dashboard for this branch: its commits since main and the changed files. Keep it refreshing.',
             media: { live: 'dash:branch', alt: 'A branch dashboard that refreshes itself: tiles for commits, checks passed as a strip of status dots, files reviewed as a progress bar and lines added, the list of commits, and a treemap of lines changed by file' },
             card: { live: 'dash-part:branch.k', alt: '' },
+            around: around('branch'),
             caption: 'Reads the branch’s commits and changed files, and refreshes itself while you work.',
           },
           {
@@ -103,6 +111,7 @@ export const products: Product[] = [
             ask: 'Read bench/results.json and compare p50 and p95 latency per endpoint with the previous run, worst regressions first.',
             media: { live: 'dash:bench', alt: 'A benchmark dashboard: p95 per endpoint as dumbbells from the previous run to this one, a heatmap of p95 over the last eight runs, and a table of the worst regressions' },
             card: { live: 'dash-part:bench.d', alt: '' },
+            around: around('bench'),
             caption: 'Reads a results file and shows p50 and p95 per endpoint against the previous run, worst regressions first.',
           },
           {
@@ -110,6 +119,7 @@ export const products: Product[] = [
             ask: 'Using the shop connection, build a board of open orders, with a list I can click for details.',
             media: { live: 'dash:orders', alt: 'A board of open orders: tabs with counts, a warning about orders on hold, the order list with one order picked and its details in a drawer, and a funnel of how far today’s orders got' },
             card: { live: 'dash-part:orders.f', alt: '' },
+            around: around('orders'),
             caption: 'Reads a read-only tool of an MCP connection, refreshes on a timer with no model call, and gives a list you can click.',
           },
           {
@@ -117,11 +127,12 @@ export const products: Product[] = [
             ask: 'Build a small pricing tool for a café: sliders for the price of a coffee, cups sold per day and monthly rent, showing monthly profit and how many cups a day it takes to break even.',
             media: { live: 'dash:pricing', alt: 'A café pricing tool: sliders for price, cups a day and rent with the profit and break-even they give, a waterfall from revenue to profit, and goals for cups a day and the day the rent is paid off' },
             card: { live: 'dash-part:pricing.w', alt: '' },
+            around: around('pricing'),
             caption: 'Sliders set the numbers and the program computes the profit, with no data source at all.',
           },
         ],
         wall: {
-          head: 'Tiles, trends, funnels, heatmaps. Sixteen panels from five dashboards.',
+          head: 'Tiles, trends, funnels, heatmaps and goals: the parts a dashboard is built from.',
           note: 'Every panel is drawn live by the same kit as the demo further down, one per card.',
           cards: DASH_WALL,
         },
