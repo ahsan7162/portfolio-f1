@@ -5,6 +5,7 @@ import { ASK_COPY, CI_TEXT } from './stage/oui/copy';
 import { DOCUMENT_TEMPLATES, fillTemplate } from './stage/mdTemplates';
 import { PR_MENU, PR_PROMPTS, PR_RUNS } from './stage/prData.gen';
 import { FINDINGS, MORNING, OPEN, PR } from './stage/prSample';
+import { PART_SOURCES } from './stage/dash';
 import { OUI_UNDRAWN, type LiveName } from './stage/names';
 import type { Product } from './types';
 import { pages } from './pages';
@@ -31,6 +32,18 @@ const prRuns = Object.fromEntries(Object.entries(PR_RUNS).map(([key, checks]) =>
   return [[onOff(flags[0]), onOff(flags[1]), ignore, every].join('|'), { checks, skipped }];
 }));
 const cfg = (key: string) => `bb plugin config bb-github-pr-dashboard set ${key} {}`;
+
+/** OpenUI Live Replies components for its wall: the ones that read at card size, each drawn from its own example. */
+const OUI_WALL = ['Decision', 'Pipeline', 'Gauge', 'Board', 'Quiz', 'Heatmap', 'Roadmap', 'Diff', 'Estimate', 'Calendar', 'Funnel', 'Tests',
+  'Flashcards', 'Treemap', 'Timer', 'Benchmark', 'CalendarHeatmap', 'Plan', 'Coverage', 'Swatches', 'Waterfall', 'PullRequest', 'Rating', 'Timeline'];
+/** bb Dashboards panels for its wall, taken from each dashboard in turn so one dashboard's never sit side by side. Tabs and callouts are strips, not panels. */
+const DASH_WALL = (() => {
+  const each = Object.entries(PART_SOURCES).map(([key, d]) => d.parts.filter((p) => p.kind !== 'tabs' && p.kind !== 'callout').map((p) => ({ key, d, p })));
+  return Array.from({ length: Math.max(...each.map((e) => e.length)) }, (_, i) => each.map((e) => e[i])).flat().filter(Boolean).map(({ key, d, p }) => ({
+    title: d.title,
+    media: { live: `dash-part:${key}.${p.id}` as LiveName, alt: `${'title' in p && p.title ? p.title : 'Tiles'}, a ${p.kind} panel from the ${d.title} dashboard` },
+  }));
+})();
 
 export const products: Product[] = [
   {
@@ -137,6 +150,13 @@ export const products: Product[] = [
             focus: { x: 0.25, y: 0.8, zoom: 1.3 },
           },
         ],
+      },
+      {
+        type: 'wall',
+        label: 'Panels',
+        head: 'Tiles, trends, funnels, heatmaps. Sixteen panels from five dashboards.',
+        note: 'Every panel is drawn live by the same kit as the demo above, one per card.',
+        cards: DASH_WALL,
       },
       {
         type: 'compare',
@@ -976,6 +996,13 @@ export const products: Product[] = [
         head: 'An agent’s reply should be something you use, and your answer should be *one click*.',
         body: 'OpenUI Live Replies is a bb plugin that brings generative UI to agent replies. AI agents put OpenUI Lang programs in what they write, bb draws them inline as live UI, and a button, a pick or a form sends your answer back into the thread as your next message. No gateway, no API key.',
         points: ['Dashboards and reports', 'Plans you approve', 'Decisions you tune', 'Quizzes and flashcards', 'Forms', 'Maps and small apps'],
+      },
+      {
+        type: 'wall',
+        label: 'What a reply can be',
+        head: 'Plans, quizzes, diffs and charts. A reply can be any of them.',
+        note: 'Each card is one of the plugin’s components, drawn live from its own example.',
+        cards: OUI_WALL.map((name) => ({ title: name, media: { live: `oui:spec-${name}` as LiveName, alt: `${name}, drawn from the plugin’s own example` } })),
       },
       {
         type: 'prompts',
