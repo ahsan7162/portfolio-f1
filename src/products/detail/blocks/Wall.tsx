@@ -111,7 +111,7 @@ export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown,
           const e = a * (2 - a);
           const back = (1 - e) * DEPTH * g.pitch;
           c.style.transform = `translate3d(${x.toFixed(1)}px,${((1 - e) * 0.25 * g.pitch).toFixed(1)}px,${(z - back).toFixed(1)}px) rotateY(${turn.toFixed(2)}deg) rotateX(${((1 - e) * 14).toFixed(2)}deg)`;
-          c.style.opacity = (c.dataset.held ? (state.current.land ?? 1) : Math.min(1, e * 1.6)).toFixed(3);
+          c.style.opacity = (c.dataset.held !== undefined ? (state.current.land ?? 1) : Math.min(1, e * 1.6)).toFixed(3);
           c.style.setProperty('--b', Math.max(0, (e - 0.45) / 0.55).toFixed(3));
           // a card turned past the side of the ring is out of sight, as on a drum
           const sight = inSight(s, r, curve) ? '' : 'hidden';
