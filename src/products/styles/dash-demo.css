@@ -35,6 +35,8 @@
 .dsd-live[data-bare] .dsd-tile { justify-content: center; padding: 0.8em 1.05em; }
 .dsd-live[data-bare] .dsd-tile-value { font-size: 2em; }
 .dsd-live[data-bare] :is(.dsd-spark, .dsd-tile-row > .dsd-track) { max-width: none; height: 2.4em; }
+/* a list or a table on a card keeps the rows that fit it */
+.dsd-live[data-bare] .dsd-list > .dsd-row:nth-child(n + 4), .dsd-live[data-bare] .dsd-table > .dsd-row:nth-child(n + 5) { display: none; }
 /* a goal on a card leads with its own number, set large */
 .dsd-live[data-bare] .dsd-goal b { font-size: 2.2em; }
 .dsd-lead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.15em; margin-bottom: 0.6em; flex: none; line-height: 1.1; }

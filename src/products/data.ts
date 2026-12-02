@@ -132,7 +132,7 @@ export const products: Product[] = [
           },
         ],
         wall: {
-          head: 'Tiles, trends, funnels, heatmaps and goals: the parts a dashboard is built from.',
+          head: 'Tiles, trends, funnels and goals: the parts of a dashboard.',
           note: 'Every panel is drawn live by the same kit as the demo further down, one per card.',
           cards: DASH_WALL,
         },

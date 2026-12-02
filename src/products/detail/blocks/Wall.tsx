@@ -182,10 +182,14 @@ export function startDrift(el: HTMLElement, state: RefObject<WallState>, place: 
 
 /**
  * Where on the screen the wall must be for it to have come together, bent, with any cards flown in landed: as soon as
- * all of it is in view, or, for a wall taller than the screen, once its middle is a little above the screen's.
+ * all of it and the note under it are in view, or, for a wall taller than the screen, once its middle is a little above
+ * the screen's.
  */
 export function landed(rows: HTMLElement) {
-  return { land: rows.offsetHeight < innerHeight * 0.92 ? 'bottom 98%' : 'center 55%' };
+  // the note and Pause under the rows are in view too
+  const bar = rows.nextElementSibling instanceof HTMLElement ? rows.nextElementSibling : null;
+  const below = bar ? bar.offsetHeight + parseFloat(getComputedStyle(bar).marginTop) : 0;
+  return { land: rows.offsetHeight + below < innerHeight * 0.95 ? `bottom bottom-=${Math.round(below + 12)}` : 'center 55%' };
 }
 
 /** The Pause toggle under a wall. */
