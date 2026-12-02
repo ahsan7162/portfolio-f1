@@ -2,14 +2,14 @@
 // along a wall bowed toward the viewer. Scrolling in brings it together: cards rise from the depth as bare screens,
 // the middle first, their frames bloom around them, and the rows bend into the bow. Then scrolling speeds the drift,
 // pointing at the wall slows it to a stop, and Pause stops it. Decorative and inert: screen readers get the titles once.
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { gsap, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import type { Media, Product } from '../../types';
 import { IconPlayPause } from './icons';
 import { Label, useBlockMotion, type BlockProps } from './shared';
-import { arrival, bent, bow, deal, look, radius, wrap } from './wallLayout';
+import { arrival, bent, bow, deal, radius, wrap } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
 const ROWS = 3;
@@ -22,17 +22,10 @@ const GAP = 0.07;
 /** How far back a card starts before it arrives, in card widths. */
 const DEPTH = 2.6;
 
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
 export type WallCard = { title: string; media: Media };
 
-/** What a card shows, as a key: an orbit card finds the wall card it lands on by it, and both take their look from it. */
+/** What a card shows, as a key. */
 export const cardKey = (title: string, m: Media) => `${title} ${'live' in m ? m.live : 'src' in m ? m.src : `sample-${m.sample}`}`;
-
-/** A card frame's look as CSS properties. */
-export function lookVars(key: string): Vars {
-  const l = look(key);
-  return { '--hx': `${l.hx}%`, '--hy': `${l.hy}%`, '--mix': `${l.mix}%` };
-}
 
 /**
  * The wall's moving state, read on every frame: `at` how far the rows have drifted (card widths), `curve` how bent
@@ -60,7 +53,7 @@ export function WallRows({ rows, product, landing }: { rows: WallEntry[][]; prod
             const land = 'land' in entry ? entry.land : undefined;
             return (
               // a landing place keeps its element when its card changes: the layout holds on to the elements it places
-              <div className="bv-wall-card" key={land ?? i} style={lookVars(key)} data-card={key} data-landing={land}>
+              <div className="bv-wall-card" key={land ?? i} data-card={key} data-landing={land}>
                 <i className="bv-wall-frame bv-tint" />
                 <p className="bv-wall-title">{card.title}</p>
                 <div className="bv-wall-screen bv-card-oui"><Shot media={card.media} kind={product.kind} /></div>

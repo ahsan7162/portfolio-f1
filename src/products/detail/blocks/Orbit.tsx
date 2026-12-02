@@ -10,7 +10,7 @@ import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
-import { cardKey, lookVars, startDrift, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
+import { cardKey, startDrift, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
 import { deal, withLanding } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
@@ -216,7 +216,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
           return (
             // a card is a picture to click; the words above are the way in for a keyboard
             <div
-              key={e.word} className="bv-orb-item" data-slot={where.current[i]} style={lookVars(e.card ? cardKey(e.title, e.card) : e.title)}
+              key={e.word} className="bv-orb-item" data-slot={where.current[i]}
               aria-hidden={on ? undefined : true} onClick={on ? undefined : () => { if (down.current === 0) r.go(i); }}
             >
               <div className="bv-orb-tint bv-tint" aria-hidden="true" />

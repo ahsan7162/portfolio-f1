@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrival, bent, bow, deal, look, MAX_TURN, radius, withLanding, wrap } from './wallLayout';
+import { arrival, bent, bow, deal, MAX_TURN, radius, withLanding, wrap } from './wallLayout';
 
 test('wrap keeps a position on the row and loops it', () => {
   assert.equal(wrap(0, 100), 0);
@@ -46,15 +46,6 @@ test('arrival brings the middle in first and every card in by the end', () => {
   assert.ok(arrival(0.4, 0) > arrival(0.4, 1));
   let last = -1;
   for (let p = 0; p <= 1; p += 0.05) { const a = arrival(p, 0.7); assert.ok(a >= last); last = a; }
-});
-
-test('look is the same for the same card and stays in range', () => {
-  assert.deepEqual(look('Open orders dash-part:orders.f'), look('Open orders dash-part:orders.f'));
-  assert.notDeepEqual(look('a'), look('b'));
-  for (const seed of ['', 'x', 'Latency benchmark dash-part:bench.d', 'Gauge oui:spec-Gauge']) {
-    const l = look(seed);
-    assert.ok(l.hx >= 0 && l.hx < 100 && l.hy >= 40 && l.hy < 100 && l.mix >= 30 && l.mix < 70, seed);
-  }
 });
 
 test('withLanding puts landing places where they were asked for and keeps every card', () => {

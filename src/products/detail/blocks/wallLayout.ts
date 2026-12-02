@@ -37,16 +37,6 @@ export function deal<T>(cards: T[], rows: number, min: number) {
 }
 
 /**
- * A card frame's light, from what the card shows, so the same card looks the same wherever it is drawn (an orbit
- * card and the wall card it lands on): where the light falls (`hx`, `hy`, percent) and how deep the colour goes (`mix`).
- */
-export function look(seed: string) {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619) >>> 0;
-  return { hx: h % 100, hy: 40 + ((h >>> 8) % 60), mix: 30 + ((h >>> 16) % 40) };
-}
-
-/**
  * Rows with landing places added: each `{ row, at }` puts a `land` entry into that row where it sits `at` card widths
  * from the middle of the wall when it has not drifted (every other row sits half a card over). Out-of-range rows are
  * skipped. Landing places are where cards flown in from elsewhere settle, keeping the shape they flew in.
