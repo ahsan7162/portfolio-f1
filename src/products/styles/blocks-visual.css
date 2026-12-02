@@ -677,7 +677,7 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 }
 .bv-orb-ask p { flex: 1; margin: 0; min-width: 0; }
 .bv-orb-send { flex: none; width: 2.6cqi; height: 2.6cqi; min-width: 26px; min-height: 26px; border-radius: 0.7cqi; background: var(--acc); }
-.bv-orb-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-16); margin-top: clamp(28px, 3vw, 40px); }
+.bv-orb-bar { display: flex; align-items: center; gap: var(--sp-16); margin-top: clamp(28px, 3vw, 40px); }
 .bv-orb-cap { margin: 0; max-width: 62ch; min-height: calc(2 * var(--lh-body) * 1em); }
 @media (max-width: 760px) {
   .bv-orb-stage { aspect-ratio: auto; display: grid; gap: var(--sp-12); }

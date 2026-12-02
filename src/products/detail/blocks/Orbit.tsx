@@ -102,8 +102,8 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         )}
       </div>
       <div className="bv-orb-bar">
-        <p className="bv-orb-cap pp-cap" aria-live="polite">{at.caption && <Coded text={at.caption} />}</p>
         <PauseButton r={r} />
+        <p className="bv-orb-cap pp-cap" aria-live="polite">{at.caption && <Coded text={at.caption} />}</p>
       </div>
     </RotRoot>
   );
