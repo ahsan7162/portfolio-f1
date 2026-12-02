@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrival, bent, bow, deal, MAX_TURN, radius, withLanding, wrap } from './wallLayout';
+import { arrival, bent, bow, deal, EYE, inSight, OUT_OF_SIGHT, withLanding, wrap } from './wallLayout';
 
 test('wrap keeps a position on the row and loops it', () => {
   assert.equal(wrap(0, 100), 0);
@@ -14,15 +14,14 @@ test('the bow is flat in the middle, symmetric, and only ever moves a card furth
   assert.deepEqual(bow(0, 500), { x: 0, z: 0, turn: -0 });
   const [l, r] = [bow(-300, 500), bow(300, 500)];
   assert.ok(Math.abs(l.x + r.x) < 1e-9 && Math.abs(l.z - r.z) < 1e-9 && Math.abs(l.turn + r.turn) < 1e-9);
-  // across a whole row at the tightest radius it allows, x keeps growing and z never goes behind the middle
-  const span = 3000, rad = radius(400, span);
+  // across the part of the ring in sight, x keeps growing, and no card in sight comes as near as the eye
+  const rad = 500;
   let last = -Infinity;
-  for (let s = -span / 2; s < span / 2; s += 10) {
+  for (let s = -OUT_OF_SIGHT * rad; s <= OUT_OF_SIGHT * rad; s += 10) {
     const b = bow(s, rad);
-    assert.ok(b.x > last && b.z >= 0);
+    assert.ok(b.x > last && b.z >= 0 && b.z < EYE * rad);
     last = b.x;
   }
-  assert.ok(span / 2 / rad <= MAX_TURN + 1e-9);
 });
 
 test('deal shares cards out in turn and repeats short rows', () => {
@@ -58,4 +57,16 @@ test('withLanding puts landing places where they were asked for and keeps every 
   assert.ok(Math.abs(at(2, 'd') + 1.5) <= 0.5);
   assert.deepEqual(out.flat().filter((x) => typeof x === 'number'), rows.flat());
   assert.deepEqual(withLanding(rows, [{ row: 5, at: 0, land: 'z' }]), rows);
+});
+
+test('a card goes out of sight once it turns past the side, and only when the wall is bent', () => {
+  assert.ok(inSight(0, 500, 1));
+  assert.ok(inSight(700, 500, 1));
+  assert.ok(!inSight(800, 500, 1));
+  assert.ok(!inSight(-800, 500, 1));
+  assert.ok(inSight(5000, 500, 0));
+  // part bent, any card still in sight is no nearer than the eye
+  for (const curve of [0.2, 0.5, 0.7, 0.9, 1]) for (let s = 0; s < 4000; s += 25) {
+    if (inSight(s, 500, curve)) assert.ok(bent(s, 500, curve).z < EYE * 500, `${curve} ${s}`);
+  }
 });

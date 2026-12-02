@@ -164,7 +164,8 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         onUpdate: (self) => apply(self.progress),
         onRefresh: (self) => { if (self.progress > 0) { measure(); apply(self.progress); } },
       }));
-      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'center 55%', end: 'center 25%', onUpdate: (self) => bend(self.progress) }));
+      // the wall bends as soon as the cards have landed, and is a full ring by the time it is in the middle of the screen
+      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'center 55%', end: 'center 44%', onUpdate: (self) => bend(self.progress) }));
       apply(triggers[0].progress);
       s.curve = triggers[1].progress;
     }

@@ -1,10 +1,15 @@
-// Where the wall block's cards sit: rows of cards drifting sideways along a wall bowed toward the viewer.
+// Where the wall block's cards sit: rows of cards turning on a ring seen from outside, like a drum: the near half of
+// the ring is the wall, bowed toward the viewer, and a card that turns past the side goes out of sight.
 
 /** `p` wrapped into [-span / 2, span / 2): a card that drifts off one end comes back in at the other. */
 export const wrap = (p: number, span: number) => ((((p + span / 2) % span) + span) % span) - span / 2;
 
-/** The furthest a row's end turns, in radians: past a right angle a card would swing back toward the middle. */
-export const MAX_TURN = 1.2;
+/** The furthest a card turns before it goes out of sight, in radians: just short of side-on. */
+export const OUT_OF_SIGHT = 1.5;
+/** The ring's radius, as a share of the screen's width: small enough that the ends of the wall turn well round. */
+export const RING = 0.66;
+/** How far the eye is from the ring's front, in radii (the CSS perspective): close, so the ends loom as they turn. */
+export const EYE = 1.29;
 
 /**
  * A card `s` px along the wall from its middle, on a bow of radius `r`: how far across the screen it sits, how far it
@@ -27,8 +32,8 @@ export function bent(s: number, r: number, curve: number) {
  */
 export const arrival = (p: number, d: number, lag = 0.45) => Math.min(1, Math.max(0, (p - d * lag) / (1 - lag)));
 
-/** The bow's radius: `k` screen widths, but never so tight that a row `span` px long turns past MAX_TURN at its ends. */
-export const radius = (width: number, span: number, k = 0.8) => Math.max(width * k, span / 2 / MAX_TURN);
+/** Whether a card `s` px from the middle is in sight on a ring of radius `r` bent `curve` of the way: not turned past the side. */
+export const inSight = (s: number, r: number, curve: number) => (Math.abs(s) / r) * curve <= OUT_OF_SIGHT;
 
 /** Cards dealt into `rows` rows in turn, each row repeated until it holds at least `min` cards. Repeats are `copy`. */
 export function deal<T>(cards: T[], rows: number, min: number) {

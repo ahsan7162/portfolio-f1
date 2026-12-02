@@ -9,7 +9,7 @@ import { Shot } from '../../stage/Frames';
 import type { Media, Product } from '../../types';
 import { IconPlayPause } from './icons';
 import { Label, useBlockMotion, type BlockProps } from './shared';
-import { arrival, bent, bow, deal, radius, wrap } from './wallLayout';
+import { arrival, bent, deal, EYE, inSight, RING, wrap } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
 const ROWS = 3;
@@ -90,6 +90,9 @@ export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown,
           c.style.transform = `translate3d(${x.toFixed(1)}px,${((1 - e) * 0.25 * g.pitch).toFixed(1)}px,${(z - back).toFixed(1)}px) rotateY(${turn.toFixed(2)}deg) rotateX(${((1 - e) * 14).toFixed(2)}deg)`;
           c.style.opacity = (c.dataset.held ? (state.current.land ?? 1) : Math.min(1, e * 1.6)).toFixed(3);
           c.style.setProperty('--b', Math.max(0, (e - 0.45) / 0.55).toFixed(3));
+          // a card turned past the side of the ring is out of sight, as on a drum
+          const sight = inSight(s, r, curve) ? '' : 'hidden';
+          if (c.style.visibility !== sight) c.style.visibility = sight;
         });
       });
     };
@@ -99,12 +102,11 @@ export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown,
         const pitch = (cards[0]?.offsetWidth ?? 0) * (1 + GAP);
         return { cards, pitch, span: pitch * cards.length };
       });
-      const span = Math.max(...geo.map((g) => g.span));
       const rowsEl = el.querySelector<HTMLElement>('.bv-wall-rows');
       const width = rowsEl?.clientWidth ?? el.clientWidth;
-      [r, half] = [radius(width, span), width / 2];
-      // the camera stays well behind the nearest a row's end ever comes, or that card would pass through it
-      if (rowsEl) rowsEl.style.perspective = `${Math.max(width * 0.9 + 400, bow(span / 2, r).z * 1.5)}px`;
+      // a ring sized to the screen, seen from close by, as on the reference
+      [r, half] = [RING * width, width / 2];
+      if (rowsEl) rowsEl.style.perspective = `${(EYE * r).toFixed(0)}px`;
       place.current();
     };
     measure();
