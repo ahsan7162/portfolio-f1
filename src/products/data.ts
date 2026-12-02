@@ -122,7 +122,7 @@ export const products: Product[] = [
         ],
         wall: {
           head: 'Tiles, trends, funnels, heatmaps. Sixteen panels from five dashboards.',
-          note: 'Every panel is drawn live by the same kit as the demo above, one per card.',
+          note: 'Every panel is drawn live by the same kit as the demo further down, one per card.',
           cards: DASH_WALL,
         },
       },
