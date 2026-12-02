@@ -38,10 +38,10 @@ function useFit(box: React.RefObject<HTMLElement | null>, measure: React.RefObje
   return k;
 }
 
-export default function OuiLive({ name, active, alt }: LiveProps & { name: OuiName }) {
+export default function OuiLive({ name, active, alt, build }: LiveProps & { name: OuiName }) {
   const found = programOf(name);
   const program = found?.program ?? '';
-  const { text, streaming } = useStream(program, active && !!found?.stream);
+  const { text, streaming } = useStream(program, active && (!!found?.stream || !!build));
   const [sent, setSent] = useState<string | null>(null);
   const [code, setCode] = useState(false);
   const box = useRef<HTMLDivElement>(null);

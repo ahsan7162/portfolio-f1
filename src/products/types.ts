@@ -35,6 +35,8 @@ export interface LiveProps {
   active: boolean;
   /** What the screen shows, for a screen reader: the drawing itself is decorative. */
   alt: string;
+  /** True to build the screen in again even where it would otherwise be drawn whole (an OpenUI reply streams in). */
+  build?: boolean;
   /** For a screen taken apart (the anatomy block): the part to show, and which of its states. */
   part?: string;
   state?: number;

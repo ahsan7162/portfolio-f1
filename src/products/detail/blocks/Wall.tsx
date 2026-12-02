@@ -2,9 +2,9 @@
 // along a wall bowed toward the viewer. Scrolling in brings it together: cards rise from the depth as bare screens,
 // the middle first, their frames bloom around them, and the rows bend into the bow. Then scrolling speeds the drift,
 // pointing at the wall slows it to a stop, and Pause stops it. Decorative and inert: screen readers get the titles once.
-import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
-import { gsap, ScrollTrigger } from '../../motion';
+import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import type { Media, Product } from '../../types';
 import { IconPlayPause } from './icons';
@@ -21,6 +21,8 @@ const SPEED = 0.09;
 const GAP = 0.07;
 /** How far back a card starts before it arrives, in card widths. */
 const DEPTH = 2.6;
+/** While a card is pointed at, its screen builds itself again this often, in ms. */
+const LOOP = 2800;
 
 export type WallCard = { title: string; media: Media };
 
@@ -39,25 +41,42 @@ export type WallEntry = { card: WallCard } | { land: string };
 
 /**
  * The rows, dealt. Each card is its screen with a frame behind it, which blooms out as the card arrives. A landing
- * place draws the card `landing` gives it, and is marked `data-landing` with its name.
+ * place draws the card `landing` gives it, and is marked `data-landing` with its name. A card a mouse rests on builds
+ * its screen again and again (a dashboard part draws itself in, an OpenUI reply streams in) until the mouse leaves.
  */
 export function WallRows({ rows, product, landing }: { rows: WallEntry[][]; product: Product; landing?: (name: string) => WallCard | null }) {
+  const [hot, setHot] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (!hot || reducedMotion()) return;
+    const t = setInterval(() => setRound((n) => n + 1), LOOP);
+    return () => clearInterval(t);
+  }, [hot]);
   return (
     <div className="bv-wall-rows" aria-hidden="true">
       {rows.map((row, ri) => (
-        <div className="bv-wall-row" key={ri} inert>
+        <div className="bv-wall-row" key={ri}>
           {row.map((entry, i) => {
             const card = 'card' in entry ? entry.card : landing?.(entry.land);
             if (!card) return null;
             const key = cardKey(card.title, card.media);
             const land = 'land' in entry ? entry.land : undefined;
+            const id = `${ri}-${i}`;
+            const on = hot === id && !reducedMotion();
             return (
               // a landing place keeps its element when its card changes: the layout holds on to the elements it places
-              <div className="bv-wall-card" key={land ?? i} data-card={key} data-landing={land}>
+              <div
+                className="bv-wall-card" key={land ?? i} data-card={key} data-landing={land} data-hot={on || undefined}
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setHot(id); setRound((n) => n + 1); } }}
+                onPointerLeave={() => setHot((h) => (h === id ? null : h))}
+              >
                 <i className="bv-wall-frame bv-tint" />
                 <p className="bv-wall-title">{card.title}</p>
-                {/* the screen is remade when a landing place changes card, so a drawing is never left half built */}
-                <div className="bv-wall-screen bv-card-oui" key={key}><Shot media={card.media} kind={product.kind} /></div>
+                {/* Remade when a landing place changes card, so a drawing is never left half built, and on each round
+                    while pointed at, so it builds again. Inert: a card is a picture, never a control. */}
+                <div className="bv-wall-screen bv-card-oui" key={on ? `${key} ${round}` : key} inert>
+                  <Shot media={card.media} kind={product.kind} build={on} />
+                </div>
               </div>
             );
           })}
