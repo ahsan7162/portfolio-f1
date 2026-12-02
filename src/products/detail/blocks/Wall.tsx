@@ -86,6 +86,9 @@ export function WallRows({ rows, product, landing }: { rows: WallEntry[][]; prod
   );
 }
 
+/** How far each card is turned (degrees) where it was last laid out: a card flown onto one turns to match it. */
+export const TURNS = new WeakMap<Element, number>();
+
 /** Lays the cards out from `state` each time the returned function runs, and again on every resize. */
 export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown, state: RefObject<WallState>) {
   const place = useRef(() => {});
@@ -103,6 +106,7 @@ export function useWallPlace(root: RefObject<HTMLElement | null>, rows: unknown,
         g.cards.forEach((c, i) => {
           const s = wrap((i + 0.5) * g.pitch - g.span / 2 + moved, g.span);
           const { x, z, turn } = bent(s, r, curve);
+          TURNS.set(c, turn);
           const a = arrival(arrive, Math.min(1, Math.abs(s) / half) * 0.8 + ri * 0.1);
           const e = a * (2 - a);
           const back = (1 - e) * DEPTH * g.pitch;
@@ -176,6 +180,14 @@ export function startDrift(el: HTMLElement, state: RefObject<WallState>, place: 
   };
 }
 
+/**
+ * Where on the screen the wall must be for it to have come together, bent, with any cards flown in landed: as soon as
+ * all of it is in view, or, for a wall taller than the screen, once its middle is a little above the screen's.
+ */
+export function landed(rows: HTMLElement) {
+  return { land: rows.offsetHeight < innerHeight * 0.92 ? 'bottom 98%' : 'center 55%' };
+}
+
 /** The Pause toggle under a wall. */
 export function WallPause({ paused, set }: { paused: boolean; set: (v: boolean) => void }) {
   return (
@@ -202,7 +214,8 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
     const s = state.current;
     // scrolling in brings the wall together, eased a little behind the scroll
     const set = (p: number) => gsap.to(s, { arrive: p, curve: Math.max(0, (p - 0.5) / 0.5), duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => place.current() });
-    const enter = ScrollTrigger.create({ trigger: rowsEl, start: 'top 95%', end: 'center 52%', onUpdate: (self) => set(self.progress) });
+    // together, and bent, as soon as all of it is in view
+    const enter = ScrollTrigger.create({ trigger: rowsEl, start: 'top 95%', end: () => landed(rowsEl).land, onUpdate: (self) => set(self.progress) });
     Object.assign(s, { arrive: enter.progress, curve: Math.max(0, (enter.progress - 0.5) / 0.5) });
     place.current();
     const undo = startDrift(el, state, place, stop);

@@ -10,7 +10,7 @@ import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
-import { startDrift, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
+import { landed, startDrift, TURNS, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
 import { deal, withLanding } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
@@ -27,8 +27,11 @@ const LANDINGS = [
 /** A phone has room for the middle only: no cards around it, so nothing to fly. */
 const NARROW = '(max-width: 760px)';
 
-/** One card on its way down to the wall: how far it goes, how much it grows or shrinks, how far it untilts. */
-type Flight = { it: HTMLElement; target: HTMLElement; dx: number; dy: number; k: number; tilt: number };
+/**
+ * One card on its way down to the wall: how far it goes, how much it grows or shrinks, how far it untilts, and how far
+ * it turns (seen from `eye` away) to sit like the card it lands on, which is on the bent wall.
+ */
+type Flight = { it: HTMLElement; target: HTMLElement; dx: number; dy: number; k: number; tilt: number; turn: number; eye: number };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -98,7 +101,6 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
     const stage = el?.querySelector<HTMLElement>('.bv-orb-stage');
     if (!el || !part || !rowsEl || !stage) return;
     const s = state.current;
-    const bend = (p: number) => gsap.to(s, { curve: p, duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => place.current() });
     const triggers: ScrollTrigger[] = [];
     // only where there is room for the cards around the window (and a pin would be allowed) do they fly down
     const fly = pin && !matchMedia(NARROW).matches;
@@ -107,30 +109,33 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
     if (!fly) {
       // the wall comes in on its own, as a wall block does
       const set = (p: number) => gsap.to(s, { arrive: p, curve: Math.max(0, (p - 0.5) / 0.5), duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => place.current() });
-      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'top 95%', end: 'center 52%', onUpdate: (self) => set(self.progress) }));
+      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'top 95%', end: () => landed(rowsEl).land, onUpdate: (self) => set(self.progress) }));
       stop.current = userPaused.current;
       Object.assign(s, { arrive: triggers[0].progress, curve: Math.max(0, (triggers[0].progress - 0.5) / 0.5) });
     } else {
       let flights: Flight[] = [];
       const items = [...el.querySelectorAll<HTMLElement>('.bv-orb-item')];
       const clear = () => {
-        for (const f of flights) { delete f.target.dataset.held; f.it.style.translate = f.it.style.scale = f.it.style.rotate = f.it.style.opacity = ''; }
+        for (const f of flights) { delete f.target.dataset.held; f.it.style.translate = f.it.style.scale = f.it.style.rotate = f.it.style.opacity = f.it.style.transform = ''; }
         flights = [];
       };
-      // Where each card lands: the wall card showing the same thing nearest the middle, with the wall laid out flat
-      // and undrifted, as it stands when they land. Both scroll with the page, so the distance holds while scrolling.
+      // Where each card lands: its landing place, with the wall undrifted and bent, as it stands when they land. Both
+      // scroll with the page, so the distance holds while scrolling. Its size comes from its height, which a turn
+      // leaves alone.
       const measure = () => {
         clear();
         swap.current?.progress(1);
         const saved = { ...s };
-        Object.assign(s, { at: 0, curve: 0, arrive: 1, land: 1 });
+        Object.assign(s, { at: 0, curve: 1, arrive: 1, land: 1 });
         place.current();
+        const eye = parseFloat(rowsEl.style.perspective) || 1000;
         flights = items.flatMap((it) => {
           const target = rowsEl.querySelector<HTMLElement>(`[data-landing="${it.dataset.slot}"]`);
           if (!target) return [];
           const [from, to] = [centre(it), centre(target)];
           target.dataset.held = '';
-          return [{ it, target, dx: to.x - from.x, dy: to.y - from.y, k: target.offsetWidth / it.offsetWidth, tilt: parseFloat(getComputedStyle(it).getPropertyValue('--tilt')) || 0 }];
+          const k = target.getBoundingClientRect().height / it.offsetHeight;
+          return [{ it, target, dx: to.x - from.x, dy: to.y - from.y, k, tilt: parseFloat(getComputedStyle(it).getPropertyValue('--tilt')) || 0, turn: TURNS.get(target) ?? 0, eye }];
         });
         Object.assign(s, saved);
       };
@@ -144,15 +149,18 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
           home = gsap.to(s, { at: 0, duration: Math.min(1.2, 0.35 + Math.abs(s.at) * 0.1), ease: 'power2.inOut', onUpdate: () => place.current(), onComplete: () => { home = null; apply(down.current); } });
         }
         // across the page they glide; down it they keep pace with the scroll, so they seem to hang where they are
-        const [e, land] = [smooth(p), home ? 1 : Math.min(1, Math.max(0, (p - 0.86) / 0.12))];
+        // each hands over to its landing place only as it touches down, so the two are never seen apart
+        const [e, land] = [smooth(p), home ? 1 : Math.min(1, Math.max(0, (p - 0.95) / 0.05))];
         for (const f of flights) {
           f.it.style.translate = `${(f.dx * e).toFixed(1)}px ${(f.dy * p).toFixed(1)}px`;
           f.it.style.scale = (1 + (f.k - 1) * e).toFixed(4);
           f.it.style.rotate = `${(-f.tilt * e).toFixed(2)}deg`;
+          f.it.style.transform = `perspective(${f.eye.toFixed(0)}px) rotateY(${(f.turn * e).toFixed(2)}deg) rotate(var(--tilt, 0deg))`;
           f.it.style.opacity = (1 - land).toFixed(3);
         }
         el.style.setProperty('--down', p.toFixed(3));
-        Object.assign(s, { arrive: p, land });
+        // the wall rises and bends while they fly, so it is a ring by the time it is all in view and they land on it
+        Object.assign(s, { arrive: p, land, curve: smooth(Math.min(1, Math.max(0, (p - 0.35) / 0.65))) });
         stop.current = userPaused.current || p < 1;
         rot.current.hold(p > 0);
         place.current();
@@ -160,14 +168,11 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       };
       Object.assign(s, { at: 0, curve: 0, arrive: 0, land: 0 });
       triggers.push(ScrollTrigger.create({
-        trigger: stage, start: 'center 50%', endTrigger: rowsEl, end: 'center 55%',
+        trigger: stage, start: 'center 50%', endTrigger: rowsEl, end: () => landed(rowsEl).land,
         onUpdate: (self) => apply(self.progress),
         onRefresh: (self) => { if (self.progress > 0) { measure(); apply(self.progress); } },
       }));
-      // the wall bends as soon as the cards have landed, and is a full ring by the time it is in the middle of the screen
-      triggers.push(ScrollTrigger.create({ trigger: rowsEl, start: 'center 55%', end: 'center 44%', onUpdate: (self) => bend(self.progress) }));
       apply(triggers[0].progress);
-      s.curve = triggers[1].progress;
     }
     place.current();
     const undo = startDrift(part, state, place, stop);
@@ -175,7 +180,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       undo();
       gsap.killTweensOf(s);
       for (const t of triggers) t.kill();
-      for (const it of el.querySelectorAll<HTMLElement>('.bv-orb-item')) it.style.translate = it.style.scale = it.style.rotate = it.style.opacity = '';
+      for (const it of el.querySelectorAll<HTMLElement>('.bv-orb-item')) it.style.translate = it.style.scale = it.style.rotate = it.style.opacity = it.style.transform = '';
       for (const c of el.querySelectorAll<HTMLElement>('[data-held]')) delete c.dataset.held;
       el.style.removeProperty('--down');
       flies.current = false;
