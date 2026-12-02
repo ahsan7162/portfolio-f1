@@ -124,6 +124,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       // Where each card lands: the wall card showing the same thing nearest the middle, with the wall laid out flat
       // and undrifted, as it stands when they land. Both scroll with the page, so the distance holds while scrolling.
       const measure = () => {
+        flight.current?.progress(1);
         clear();
         const saved = { ...s };
         Object.assign(s, { at: 0, curve: 0, arrive: 1, land: 1 });
@@ -137,11 +138,17 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         });
         Object.assign(s, saved);
       };
+      let home: gsap.core.Tween | null = null;
       const apply = (p: number) => {
         if (p > 0 && down.current === 0) measure();
         down.current = p;
+        // Leaving a wall that has drifted: its rows slide home first, where the cards were measured to land, and the
+        // landed cards hold until they are there, so none takes off from where its twin is not.
+        if (p < 1 && s.at !== 0 && !home) {
+          home = gsap.to(s, { at: 0, duration: Math.min(1.2, 0.35 + Math.abs(s.at) * 0.1), ease: 'power2.inOut', onUpdate: () => place.current(), onComplete: () => { home = null; apply(down.current); } });
+        }
         // across the page they glide; down it they keep pace with the scroll, so they seem to hang where they are
-        const [e, land] = [smooth(p), Math.min(1, Math.max(0, (p - 0.86) / 0.12))];
+        const [e, land] = [smooth(p), home ? 1 : Math.min(1, Math.max(0, (p - 0.86) / 0.12))];
         for (const f of flights) {
           f.it.style.translate = `${(f.dx * e).toFixed(1)}px ${(f.dy * p).toFixed(1)}px`;
           f.it.style.scale = (1 + (f.k - 1) * e).toFixed(4);
@@ -169,6 +176,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
     const undo = startDrift(part, state, place, stop);
     return () => {
       undo();
+      gsap.killTweensOf(s);
       for (const t of triggers) t.kill();
       for (const it of el.querySelectorAll<HTMLElement>('.bv-orb-item')) it.style.translate = it.style.scale = it.style.rotate = it.style.opacity = '';
       for (const c of el.querySelectorAll<HTMLElement>('[data-held]')) delete c.dataset.held;
