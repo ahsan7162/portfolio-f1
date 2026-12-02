@@ -118,7 +118,7 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
               const n = ri * 7 + i;
               const look: Vars = { '--hx': `${(n * 37) % 100}%`, '--hy': `${(n * 53) % 60}%`, '--mix': `${34 + ((n * 23) % 36)}%` };
               return (
-                <div className="bv-wall-card" key={i} style={look}>
+                <div className="bv-wall-card bv-tint" key={i} style={look}>
                   <p className="bv-wall-title">{card.title}</p>
                   <div className="bv-wall-screen"><Shot media={card.media} kind={product.kind} /></div>
                 </div>

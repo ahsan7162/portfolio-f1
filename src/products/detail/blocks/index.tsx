@@ -16,6 +16,7 @@ import { Code } from './Code';
 import { Deck } from './Deck';
 import { Diff } from './Diff';
 import { Notes } from './Notes';
+import { Orbit } from './Orbit';
 import { Specs } from './Specs';
 import { Marquee } from './Marquee';
 import { Morph } from './Morph';
@@ -83,6 +84,7 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   prompts: Prompts,
   specimens: Specimens,
   wall: Wall,
+  orbit: Orbit,
   custom: Custom,
 };
 

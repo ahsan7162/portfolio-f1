@@ -606,13 +606,16 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
   position: absolute; left: 50%; top: 0; width: var(--w); height: 100%; margin-left: calc(var(--w) / -2);
   display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--w) * 0.035); padding: calc(var(--w) * 0.045);
   border-radius: calc(var(--w) * 0.05); overflow: hidden; isolation: isolate; container-type: inline-size; backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--w) * 0.06) calc(var(--w) * 0.14) var(--shadow-deep);
+}
+/* a card frame in the product's colour, lighter or darker per card (--mix), lit at --hx --hy (wall and orbit) */
+.bv-tint {
   background:
     radial-gradient(75% 85% at var(--hx) var(--hy), color-mix(in oklch, var(--acc) 62%, transparent) 0%, transparent 70%),
     linear-gradient(165deg, color-mix(in oklch, var(--acc) var(--mix), var(--black)) 0%, color-mix(in oklch, var(--acc) 12%, var(--black)) 100%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--w) * 0.06) calc(var(--w) * 0.14) var(--shadow-deep);
 }
 /* a fine dot screen over the colour, like print, strongest where the light falls */
-.bv-wall-card::before {
+.bv-tint::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--white) 34%, transparent) 0.7px, transparent 1.3px) 0 0 / 5px 5px;
   mask: radial-gradient(90% 100% at var(--hx) var(--hy), black, transparent 80%);
@@ -627,3 +630,60 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 /* a card is a picture: the OpenUI screen's own Program switch has no place on it */
 .bv-wall-screen .oul-toggle { display: none; }
 @media (prefers-reduced-motion: reduce) { .bv-wall-bar .bv-wall-pause { display: none; } }
+
+/* orbit: one example in a window, the rest as cards around it. Orbit.tsx moves cards between slots with Flip. */
+.bv-orb-head { margin-top: var(--sp-18); max-width: 30ch; font-size: var(--pp-head); text-wrap: balance; }
+.bv-orb-words { display: inline; }
+.bv-orb-word { display: inline; padding: 0; color: var(--ink); font: inherit; letter-spacing: inherit; cursor: pointer; transition: color var(--t-180); }
+.bv-orb-word::after { content: ', ' / ''; color: var(--ink); white-space: pre; }
+.bv-orb-word:nth-last-child(2)::after { content: ' or ' / ''; }
+.bv-orb-word:last-child::after { content: '.' / ''; }
+.bv-orb-word-t { position: relative; white-space: nowrap; background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 0.06em no-repeat; }
+.bv-orb-word:hover, .bv-orb-word[data-on] { color: var(--acc); }
+.bv-orb-word .bv-rot-fill { inset: auto 0 0 0; height: 0.06em; background: var(--acc); }
+[data-rot-state='off'] .bv-orb-word[data-on] .bv-rot-fill { transform: scaleX(1); }
+
+.bv-orb-stage { position: relative; width: 100%; max-width: 1280px; margin: var(--flow-head-b) auto 0; aspect-ratio: 100 / 45; container-type: inline-size; }
+.bv-orb-item {
+  /* --iw: the card's width; everything inside the card is a share of it, so a card is the same at every size */
+  --iw: 22.5cqi;
+  position: absolute; left: 0; top: 0; width: var(--iw); aspect-ratio: 16 / 10.6; z-index: 3; isolation: isolate; container-type: inline-size;
+  display: grid; grid-template-rows: calc(var(--iw) * 0.1) minmax(0, 1fr); padding: 0 calc(var(--iw) * 0.035) calc(var(--iw) * 0.035);
+  border-radius: calc(var(--iw) * 0.045); overflow: hidden; cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--iw) * 0.05) calc(var(--iw) * 0.14) var(--shadow-deep);
+  transition: translate var(--t-180) var(--ease);
+}
+.bv-orb-item:hover { translate: 0 -0.5cqi; }
+.bv-orb-item[data-slot='c'] { --iw: 58cqi; left: 21cqi; z-index: 1; cursor: default; background: var(--raise); translate: none; }
+.bv-orb-item[data-slot='l1'] { left: 0; top: 4cqi; transform: rotate(-3deg); }
+.bv-orb-item[data-slot='l2'] { --iw: 21cqi; left: 1.5cqi; top: 23.5cqi; transform: rotate(2deg); }
+.bv-orb-item[data-slot='r1'] { left: 77.5cqi; top: 2cqi; transform: rotate(2.5deg); }
+.bv-orb-item[data-slot='r2'] { --iw: 21.5cqi; left: 77cqi; top: 22.5cqi; transform: rotate(-2deg); }
+.bv-orb-tint { position: absolute; inset: 0; z-index: -1; transition: opacity var(--t-700) var(--ease); }
+.bv-orb-item[data-slot='c'] .bv-orb-tint { opacity: 0; }
+.bv-orb-top { position: relative; display: flex; align-items: center; min-width: 0; font-size: 4.6cqi; color: var(--white); }
+.bv-orb-dots { display: flex; gap: 1.4cqi; opacity: 0; }
+.bv-orb-dots i { width: 1.4cqi; height: 1.4cqi; border-radius: var(--r-round); background: var(--line); }
+.bv-orb-name, .bv-orb-title { position: absolute; transition: opacity var(--t-700) var(--ease); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bv-orb-title { left: 0; right: 0; font-weight: var(--w-medium); letter-spacing: var(--tr-display); text-shadow: 0 1px 10px var(--shadow); }
+.bv-orb-name { left: 0; right: 0; text-align: center; font-size: 0.42em; color: var(--dim); opacity: 0; }
+.bv-orb-item[data-slot='c'] :is(.bv-orb-dots, .bv-orb-name) { opacity: 1; }
+.bv-orb-item[data-slot='c'] .bv-orb-title { opacity: 0; }
+.bv-orb-screen { position: relative; min-height: 0; overflow: hidden; border-radius: 2cqi; background: var(--ground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 12%, transparent); }
+.bv-orb-ask {
+  position: absolute; left: 27cqi; width: 46cqi; top: 39.5cqi; z-index: 2; display: flex; align-items: center; gap: 1.4cqi;
+  padding: 1.2cqi 1.2cqi 1.2cqi 2cqi; border-radius: 1.4cqi; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line), 0 1.4cqi 4cqi var(--shadow-deep);
+  font-size: clamp(13px, 1.2cqi, 16px); color: var(--ink);
+}
+.bv-orb-ask p { flex: 1; margin: 0; min-width: 0; }
+.bv-orb-send { flex: none; width: 2.6cqi; height: 2.6cqi; min-width: 26px; min-height: 26px; border-radius: 0.7cqi; background: var(--acc); }
+.bv-orb-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-16); margin-top: clamp(28px, 3vw, 40px); }
+.bv-orb-cap { margin: 0; max-width: 62ch; min-height: calc(2 * var(--lh-body) * 1em); }
+@media (max-width: 760px) {
+  .bv-orb-stage { aspect-ratio: auto; display: grid; gap: var(--sp-12); }
+  .bv-orb-item { display: none; }
+  .bv-orb-item[data-slot='c'] { --iw: 100cqi; display: grid; position: relative; left: 0; aspect-ratio: auto; animation: bv-orb-in var(--t-700) var(--ease); }
+  .bv-orb-screen { aspect-ratio: 16 / 10; }
+  .bv-orb-ask { position: relative; left: 0; top: 0; width: 100%; padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16); border-radius: var(--r-12); }
+}
+@keyframes bv-orb-in { from { opacity: 0; } }

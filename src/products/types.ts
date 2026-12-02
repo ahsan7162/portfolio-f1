@@ -142,6 +142,12 @@ export type Block =
       also?: { note: string; names: string[] };
     }
   /**
+   * Three to five examples, one large in a window with what was asked typed under it, the rest floating around it as
+   * cards in the product's colour. `head` starts the headline and each example's `word` ends it ("Ask for a dashboard
+   * of this branch, a benchmark or open orders."): the words are the tabs. A clock, a word or a card brings one to the middle.
+   */
+  | { type: 'orbit'; label: string; head: string; note?: string; examples: { word: string; title: string; ask?: string; media: Media; caption?: string }[] }
+  /**
    * A wall of the product's parts, each drawn on a card framed in the product's colour, in rows that drift sideways
    * along a wall bowed toward the viewer. For many small screens at once (components, panels, templates); 12 or more.
    */
