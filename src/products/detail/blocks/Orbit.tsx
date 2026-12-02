@@ -1,20 +1,20 @@
-// One example large, in a window with what was asked typed under it; the others float around it as cards in the
-// product's colour. The headline's words are the tabs: picking one (a word, or a card), or the clock, flies its card
-// into the middle and the one there out to the card's place. With a wall, scrolling on carries the cards down into
-// it: they hang on screen while the page moves under them, the window shrinking to a card, and land on their own
-// places on the wall as the rest of it rises from the depth. Then the wall bends and drifts, as a wall block does.
+// One example large, in a window with what was asked typed under it, and around it four cards: other parts that kind
+// of thing could hold. The headline's words are the tabs: picking one, or the clock, sends the cards away and brings
+// the next example's in, while the window builds the next example. With a wall, scrolling on carries the window and
+// the cards down into it: they hang on screen while the page moves under them, the window shrinking to a card, and land
+// on landing places on the wall as the rest of it rises from the depth. Then the wall bends and drifts.
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
-import { Flip, gsap, reducedMotion, ScrollTrigger } from '../../motion';
+import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
-import { cardKey, startDrift, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
+import { startDrift, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
 import { deal, withLanding } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
-/** Where the cards float, in the order they are filled: left top, right top, left low, right low. */
+/** Where the cards float around the window, in the order an example's `around` fills them: left top, right top, left low, right low. */
 const SLOTS = ['l1', 'r1', 'l2', 'r2'];
 /**
  * Where each place around the window lands on the wall: the top cards in the top row either side of the middle, the
@@ -41,26 +41,21 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
   rot.current = r;
   useCaseMotion(root, r);
   useShowcaseFit(root, { stage: '.bv-orb-stage', top: '.bv-orb-head', end: '.bv-orb-bar' });
-  /** Each example's place: `c` is the middle. Changed by hand below, so the move can be measured from where it was. */
-  const where = useRef(ex.map((_, i) => (i ? SLOTS[i - 1] : 'c')));
-  /** The same places as state, for the wall's landing places to show whichever card each place holds. */
-  const [slots, setSlots] = useState(where.current);
-  const shown = useRef(r.index);
-  const flight = useRef<ReturnType<typeof Flip.from> | null>(null);
+  /** The example on the stage: it follows the tabs once the cards that were there have gone. */
+  const [shown, setShown] = useState(r.index);
+  const swap = useRef<gsap.core.Timeline | null>(null);
 
-  // the wall it opens into
+  // the wall it opens into, with landing places for the window and the four cards
   const wall = block.wall;
   const rows = useMemo<WallEntry[][]>(() => {
     if (!wall) return [];
-    // the landing places always show the examples' cards, so the wall does not deal those again
-    const landed = new Set(ex.flatMap((e) => (e.card ? [cardKey(e.title, e.card)] : [])));
-    const rest = wall.cards.filter((c) => !landed.has(cardKey(c.title, c.media)));
-    const lands = LANDINGS.slice(0, ex.length).map((l) => ({ row: l.row, at: l.at, land: { land: l.slot } }));
-    return withLanding<WallEntry, WallEntry>(deal(rest, 3, 8).map((row) => row.map(({ card }) => ({ card }))), lands);
-  }, [wall, ex]);
+    const lands = LANDINGS.map((l) => ({ row: l.row, at: l.at, land: { land: l.slot } }));
+    return withLanding<WallEntry, WallEntry>(deal(wall.cards, 3, 8).map((row) => row.map(({ card }) => ({ card }))), lands);
+  }, [wall]);
   const landing = (slot: string) => {
-    const e = ex[slots.indexOf(slot)];
-    return e?.card ? { title: e.title, media: e.card } : null;
+    const e = ex[shown];
+    if (slot === 'c') return e.card ? { title: e.title, media: e.card } : null;
+    return e.around?.[SLOTS.indexOf(slot)] ?? null;
   };
   const state = useRef<WallState>({ at: 0, curve: 1, arrive: 1, land: 1 });
   const place = useWallPlace(root, rows, state);
@@ -74,26 +69,27 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
   const stop = useRef(false);
   stop.current = paused || (flies.current && down.current < 1);
 
+  // A new example: its cards go, then the next example's come (the window builds the new screen as it mounts).
   useLayoutEffect(() => {
-    const [was, to] = [shown.current, r.index];
     const el = root.current;
-    if (was === to || !el) return;
-    shown.current = to;
-    const w = where.current;
-    [w[was], w[to]] = [w[to], w[was]];
-    const items = [...el.querySelectorAll<HTMLElement>('.bv-orb-item')];
-    flight.current?.progress(1);
-    const state = Flip.getState(items);
-    items.forEach((it, i) => { it.dataset.slot = w[i]; });
-    setSlots([...w]);
-    if (reducedMotion() || matchMedia(NARROW).matches) return;
-    const incoming = items[to];
-    incoming.style.zIndex = '6';
-    flight.current = Flip.from(state, {
-      duration: 0.95, ease: 'power3.inOut', scale: true,
-      onComplete: () => { incoming.style.zIndex = ''; },
-    });
+    if (!el || r.index === shown) return;
+    swap.current?.progress(1);
+    if (reducedMotion() || matchMedia(NARROW).matches) { setShown(r.index); return; }
+    swap.current = gsap.timeline({ onComplete: () => setShown(r.index) })
+      .to(el.querySelectorAll('.bv-orb-item:not([data-slot="c"]) .bv-orb-body'), { autoAlpha: 0, scale: 0.92, y: '-0.6cqi', duration: 0.3, stagger: 0.04, ease: 'power2.in' }, 0)
+      .to(el.querySelector('.bv-orb-item[data-slot="c"] .bv-orb-screen'), { autoAlpha: 0, duration: 0.25, ease: 'power1.in' }, 0);
+    // a swap must never be left half done
+    return () => { swap.current?.progress(1); };
   }, [r.index]);
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (first.current || !el) { first.current = false; return; }
+    if (reducedMotion()) return;
+    gsap.timeline()
+      .fromTo(el.querySelectorAll('.bv-orb-item:not([data-slot="c"]) .bv-orb-body'), { autoAlpha: 0, scale: 0.9, y: '0.8cqi' }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.55, stagger: 0.07, ease: 'back.out(1.5)', clearProps: 'all' }, 0)
+      .fromTo(el.querySelector('.bv-orb-item[data-slot="c"] .bv-orb-screen'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, clearProps: 'all' }, 0);
+  }, [shown]);
 
   useBlockMotion(root, ({ pin }) => {
     const el = root.current;
@@ -124,13 +120,13 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       // Where each card lands: the wall card showing the same thing nearest the middle, with the wall laid out flat
       // and undrifted, as it stands when they land. Both scroll with the page, so the distance holds while scrolling.
       const measure = () => {
-        flight.current?.progress(1);
         clear();
+        swap.current?.progress(1);
         const saved = { ...s };
         Object.assign(s, { at: 0, curve: 0, arrive: 1, land: 1 });
         place.current();
-        flights = items.flatMap((it, i) => {
-          const target = rowsEl.querySelector<HTMLElement>(`[data-landing="${where.current[i]}"]`);
+        flights = items.flatMap((it) => {
+          const target = rowsEl.querySelector<HTMLElement>(`[data-landing="${it.dataset.slot}"]`);
           if (!target) return [];
           const [from, to] = [centre(it), centre(target)];
           target.dataset.held = '';
@@ -211,23 +207,28 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
       </div>
       {block.note && <p className="bv-rot-note">{block.note}</p>}
       <div className="bv-orb-stage" role="tabpanel" id={`${id}-p`} aria-labelledby={`${id}-t${r.index}`}>
-        {ex.map((e, i) => {
-          const on = i === r.index;
+        {(['c', ...SLOTS] as const).map((slot, k) => {
+          const e = ex[shown];
+          // the window shows the example; each place around it one of its `around` cards
+          const card = slot === 'c' ? null : e.around?.[k - 1];
+          if (slot !== 'c' && !card) return null;
           return (
-            // a card is a picture to click; the words above are the way in for a keyboard
-            <div
-              key={e.word} className="bv-orb-item" data-slot={where.current[i]}
-              aria-hidden={on ? undefined : true} onClick={on ? undefined : () => { if (down.current === 0) r.go(i); }}
-            >
-              <div className="bv-orb-tint bv-tint" aria-hidden="true" />
-              <div className="bv-orb-top" aria-hidden="true">
-                <span className="bv-orb-dots"><i /><i /><i /></span>
-                <span className="bv-orb-name">{product.name}</span>
-                <span className="bv-orb-title">{e.title}</span>
-              </div>
-              <div className="bv-orb-screen">
-                <div className="bv-orb-full"><Shot media={e.media} kind={product.kind} active={on && r.inView} /></div>
-                {e.card && <div className="bv-orb-card bv-card-oui"><Shot media={e.card} kind={product.kind} /></div>}
+            <div key={slot} className="bv-orb-item" data-slot={slot} aria-hidden={slot === 'c' ? undefined : true}>
+              <div className="bv-orb-body">
+                <div className="bv-orb-tint bv-tint" aria-hidden="true" />
+                <div className="bv-orb-top" aria-hidden="true">
+                  <span className="bv-orb-dots"><i /><i /><i /></span>
+                  <span className="bv-orb-name">{product.name}</span>
+                  <span className="bv-orb-title">{card ? card.title : e.title}</span>
+                </div>
+                <div className="bv-orb-screen" key={shown}>
+                  {card
+                    ? <div className="bv-orb-card bv-card-oui"><Shot media={card.media} kind={product.kind} /></div>
+                    : <>
+                        <div className="bv-orb-full"><Shot media={e.media} kind={product.kind} active={r.inView} /></div>
+                        {e.card && <div className="bv-orb-card bv-card-oui"><Shot media={e.card} kind={product.kind} /></div>}
+                      </>}
+                </div>
               </div>
             </div>
           );

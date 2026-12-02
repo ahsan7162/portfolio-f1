@@ -56,7 +56,8 @@ export function WallRows({ rows, product, landing }: { rows: WallEntry[][]; prod
               <div className="bv-wall-card" key={land ?? i} data-card={key} data-landing={land}>
                 <i className="bv-wall-frame bv-tint" />
                 <p className="bv-wall-title">{card.title}</p>
-                <div className="bv-wall-screen bv-card-oui"><Shot media={card.media} kind={product.kind} /></div>
+                {/* the screen is remade when a landing place changes card, so a drawing is never left half built */}
+                <div className="bv-wall-screen bv-card-oui" key={key}><Shot media={card.media} kind={product.kind} /></div>
               </div>
             );
           })}

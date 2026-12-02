@@ -147,13 +147,13 @@ export type Block =
    * of this branch, a benchmark or open orders."): the words are the tabs. A clock, a word or a card brings one to the middle.
    */
   /**
-   * `card` is what an example shows while it floats as a card, made for that size (one panel of a dashboard, say); its
-   * `media` shows in the window. With a `wall` (a wall block's content) the orbit opens into it: scrolling on, the cards
-   * glide down into their places on the wall, which needs each example's `card` and `title` among the wall's cards.
+   * `around` (up to four) float around the window while an example is in it: other parts that kind of thing could hold,
+   * each made for card size. `card` is the example itself at card size, which the window becomes when the orbit opens
+   * into its `wall` (a wall block's content): scrolling on, the window and the cards glide down onto landing places on it.
    */
   | {
       type: 'orbit'; label: string; head: string; note?: string;
-      examples: { word: string; title: string; ask?: string; media: Media; card?: Media; caption?: string }[];
+      examples: { word: string; title: string; ask?: string; media: Media; card?: Media; around?: { title: string; media: Media }[]; caption?: string }[];
       wall?: { head?: string; note?: string; cards: { title: string; media: Media }[] };
     }
   /**

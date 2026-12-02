@@ -649,15 +649,19 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-orb { overflow-x: clip; }
 .bv-orb-stage { position: relative; z-index: 2; width: 100%; max-width: 1280px; margin: var(--flow-head-b) auto 0; aspect-ratio: 100 / 45; container-type: inline-size; }
 .bv-orb-item {
-  /* --iw: the card's width; everything inside the card is a share of it, so a card is the same at every size */
+  /* --iw: the card's width; everything inside the card is a share of it (cqi of the card), so a card is the same at every size */
   --iw: 22.5cqi;
-  position: absolute; left: 0; top: 0; width: var(--iw); aspect-ratio: 16 / 10.6; z-index: 3; isolation: isolate; container-type: inline-size;
-  display: grid; grid-template-rows: calc(var(--iw) * 0.1) minmax(0, 1fr); padding: 0 calc(var(--iw) * 0.035) calc(var(--iw) * 0.035);
-  border-radius: calc(var(--iw) * 0.045); overflow: hidden; cursor: pointer;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 calc(var(--iw) * 0.05) calc(var(--iw) * 0.14) var(--shadow-deep);
+  position: absolute; left: 0; top: 0; width: var(--iw); aspect-ratio: 16 / 10.6; z-index: 3; container-type: inline-size;
   transform: rotate(var(--tilt, 0deg));
 }
-.bv-orb-item[data-slot='c'] { --iw: 58cqi; left: 21cqi; z-index: 1; cursor: default; background: var(--raise); translate: none; }
+.bv-orb-item[data-slot='c'] { --iw: 58cqi; left: 21cqi; z-index: 1; }
+/* what a card looks like, apart from where it sits, so a swap can send it away and bring the next while the place holds */
+.bv-orb-body {
+  position: absolute; inset: 0; display: grid; grid-template-rows: 10cqi minmax(0, 1fr); padding: 0 3.5cqi 3.5cqi;
+  border-radius: 4.5cqi; overflow: hidden; isolation: isolate;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 10%, transparent), 0 5cqi 14cqi var(--shadow-deep);
+}
+.bv-orb-item[data-slot='c'] .bv-orb-body { background: var(--raise); }
 /* --tilt: a card's lean, read by the flight down to the wall to straighten it */
 .bv-orb-item[data-slot='l1'] { --tilt: -3deg; left: 0; top: 4cqi; }
 .bv-orb-item[data-slot='l2'] { --tilt: 2deg; --iw: 21cqi; left: 1.5cqi; top: 23.5cqi; }
@@ -676,7 +680,6 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-orb-screen { position: relative; min-height: 0; overflow: hidden; border-radius: 2cqi; background: var(--ground); box-shadow: 0 0 0 1px color-mix(in srgb, var(--white) 12%, transparent); }
 /* a floating card shows its card view; in the window the full screen. Both stay drawn, so a swap cross-fades. */
 .bv-orb-full, .bv-orb-card { position: absolute; inset: 0; transition: opacity var(--t-500) var(--ease); }
-.bv-orb-item:has(.bv-orb-card) .bv-orb-full { opacity: 0; }
 .bv-orb-item[data-slot='c'] .bv-orb-full { opacity: 1; }
 .bv-orb-item[data-slot='c'] .bv-orb-card { opacity: 0; }
 .bv-orb-ask {
@@ -699,7 +702,8 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 @media (max-width: 760px) {
   .bv-orb-stage { aspect-ratio: auto; display: grid; gap: var(--sp-12); }
   .bv-orb-item { display: none; }
-  .bv-orb-item[data-slot='c'] { --iw: 100cqi; display: grid; position: relative; left: 0; aspect-ratio: auto; animation: bv-orb-in var(--t-700) var(--ease); }
+  .bv-orb-item[data-slot='c'] { --iw: 100cqi; display: block; position: relative; left: 0; aspect-ratio: auto; }
+  .bv-orb-item[data-slot='c'] .bv-orb-body { position: relative; animation: bv-orb-in var(--t-700) var(--ease); }
   .bv-orb-screen { aspect-ratio: 16 / 10; }
   .bv-orb-ask { position: relative; left: 0; top: 0; width: 100%; padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16); border-radius: var(--r-12); }
 }

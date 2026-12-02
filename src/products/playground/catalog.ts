@@ -84,6 +84,10 @@ const SHOT = {
   site: A('site', 'The Acme Notes website: the headline, Install for bb, and the panel beside it'),
 };
 
+/** Acme Notes' views as cards, for an orbit's `around`: every view but the one in the window. */
+const VIEWS = [{ title: 'The panel', media: SHOT.panel }, { title: 'Search', media: SHOT.search }, { title: 'Linked lines', media: SHOT.links }, { title: 'History', media: SHOT.history }, { title: 'Branches', media: SHOT.branches }];
+const othersOf = (i: number) => VIEWS.filter((_, k) => k !== i);
+
 /** Content to start a block from, about Acme Notes, a product that does not exist: full enough to show the block at its best. */
 const SAMPLES: Partial<Record<BlockType, Block>> = {
   stage: { type: 'stage' },
@@ -182,11 +186,11 @@ const SAMPLES: Partial<Record<BlockType, Block>> = {
     { chip: 'Which branch', ask: 'Which branches have notes?', reply: 'Five of six. feat/checkout-v2 has the most: three.', media: SHOT.branches },
   ] },
   orbit: { type: 'orbit', label: 'Ask for it', head: 'Start a note for', examples: [
-    { word: 'a review', title: 'Review', ask: 'Start a review note for this branch.', media: SHOT.panel, caption: 'Sample: a review note opens beside the code, with its checklist.' },
-    { word: 'a search', title: 'Search', ask: 'Find every note about rounding.', media: SHOT.search, caption: 'Sample: every note on every branch, the matches marked.' },
-    { word: 'a linked line', title: 'Linked lines', ask: 'Link this line into the note.', media: SHOT.links, caption: 'Sample: the line opens as a card and follows your edits.' },
-    { word: 'a hand-off', title: 'History', ask: 'Show what changed since Monday.', media: SHOT.history, caption: 'Sample: every save is a version, diffed like the code.' },
-    { word: 'every branch', title: 'Branches', ask: 'List my branches with notes.', media: SHOT.branches, caption: 'Sample: each branch with its notes; merged ones keep theirs.' },
+    { word: 'a review', title: 'Review', ask: 'Start a review note for this branch.', media: SHOT.panel, around: othersOf(0), caption: 'Sample: a review note opens beside the code, with its checklist.' },
+    { word: 'a search', title: 'Search', ask: 'Find every note about rounding.', media: SHOT.search, around: othersOf(1), caption: 'Sample: every note on every branch, the matches marked.' },
+    { word: 'a linked line', title: 'Linked lines', ask: 'Link this line into the note.', media: SHOT.links, around: othersOf(2), caption: 'Sample: the line opens as a card and follows your edits.' },
+    { word: 'a hand-off', title: 'History', ask: 'Show what changed since Monday.', media: SHOT.history, around: othersOf(3), caption: 'Sample: every save is a version, diffed like the code.' },
+    { word: 'every branch', title: 'Branches', ask: 'List my branches with notes.', media: SHOT.branches, around: othersOf(4), caption: 'Sample: each branch with its notes; merged ones keep theirs.' },
   ] },
   wall: { type: 'wall', label: 'Every view', head: 'Six views, one note. Always the one you need.', note: 'Sample screens of Acme Notes.', cards: [
     { title: 'The panel', media: SHOT.panel }, { title: 'Search', media: SHOT.search }, { title: 'Linked lines', media: SHOT.links },
