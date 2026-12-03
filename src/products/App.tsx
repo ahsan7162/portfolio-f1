@@ -12,6 +12,7 @@ import { Home } from './home/Home';
 import { gsap, reducedMotion, ScrollTrigger } from './motion';
 import { hasSeen, markSeen } from './noise';
 import { openFromIcon } from './iconOpen';
+import { pixelClear, pixelCover } from './pixelCurtain';
 import { dockName, dockTarget, startNoise, type Noise } from './noisePlay';
 import { onLeave, parseRoute, usePath } from './router';
 import { focusOn, scrollToEl, scrollToY, setLenis, wheelGate } from './scroll';
@@ -65,6 +66,8 @@ export function App() {
   const icon = useRef<HTMLElement>(null);
   /** The arrival playing now, so a page change can stop it. */
   const lifting = useRef<gsap.core.Animation | null>(null);
+  /** Counts page changes begun: an arrival still waiting on fonts when a link is followed stands down. */
+  const leaves = useRef(0);
   /** The curtain is covering the page: on first load, and after a link's leaving wipe. */
   const covered = useRef(true);
   /** False until the first page has been shown: focus is only moved on a change of page, never on load. */
@@ -98,6 +101,7 @@ export function App() {
       scrollAt.set(window.location.pathname, window.scrollY);
       const next = parseRoute(to.split('#')[0]);
       const target = next.page === 'detail' ? products.find(p => p.slug === next.slug) : undefined;
+      leaves.current++;
       // an opening still under way hands the curtain back whole
       lifting.current?.kill();
       if (curtain.current) curtain.current.style.clipPath = '';
@@ -112,7 +116,11 @@ export function App() {
       noise.current = target && !reducedMotion() && curtain.current && label.current && !hasSeen(target.slug) ? startNoise(curtain.current, label.current, target) : null;
       covered.current = true;
       markCovered();
-      gsap.fromTo(curtain.current, { yPercent: 100 }, { yPercent: 0, duration: reducedMotion() ? 0 : 0.45, ease: 'power3.inOut', onComplete: resolve });
+      // the cells fill in the destination's shade; the name (or a first visit's field) comes up as they land
+      if (curtain.current && !reducedMotion()) {
+        const show = [curtain.current.querySelector('.pp-noise'), noise.current ? null : label.current].filter((e): e is HTMLElement => !!e);
+        pixelCover(curtain.current, show, resolve);
+      } else gsap.fromTo(curtain.current, { yPercent: 100 }, { yPercent: 0, duration: 0, onComplete: resolve });
     }));
     return () => onLeave(null);
   }, []);
@@ -125,11 +133,13 @@ export function App() {
     if (!covered.current) { markRevealed(); return () => cancelAnimationFrame(refresh); }
     let lift: gsap.core.Animation | undefined;
     let cancelled = false;
+    const leaving = leaves.current;
     // Wait for the display font (the first thing seen is a name set huge), then for the new page's
     // first two frames, so its layout work is done before the curtain starts to move.
     const settled = new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
     void Promise.all([Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]), settled]).then(async () => {
-      if (cancelled) return;
+      // gone again before this page was shown: the curtain belongs to the next page change now
+      if (cancelled || leaves.current !== leaving) return;
       // The name is found only now, with the page mounted behind the curtain: a page still mounting would make the
       // find skip to its end. Then the curtain lifts as it always does.
       const n = noise.current;
@@ -168,7 +178,8 @@ export function App() {
       lift = dock && curtain.current && label.current
         ? dockName(curtain.current, label.current, title!, dock)
         : opens ? openFromIcon(curtain.current!, label.current!, icon.current!, markRevealed)
-          : gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.55, ease: 'power3.inOut' });
+          : curtain.current && label.current && !reducedMotion() ? pixelClear(curtain.current, label.current)
+            : gsap.to(curtain.current, { yPercent: -100, duration: 0 });
       lifting.current = lift;
     });
     return () => { cancelled = true; cancelAnimationFrame(refresh); lift?.kill(); };

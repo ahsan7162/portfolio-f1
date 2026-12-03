@@ -23,7 +23,12 @@
   display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding-inline: var(--pad); overflow: hidden; pointer-events: none; will-change: transform;
 }
 /* opening onto a product: a deep shade of its colour */
-.pp-curtain[data-branded] { background: color-mix(in oklch, var(--brand) 46%, var(--black)); }
+.pp-curtain[data-branded] { --shade: color-mix(in oklch, var(--brand) 46%, var(--black)); background: var(--shade); }
+/* the pixel curtain (pixelCurtain.ts): while its cells fill or clear, the curtain is see-through and the cells carry
+   its shade */
+.pp-curtain[data-pixel] { background: transparent; }
+.pp-cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); }
+.pp-cells i { background: var(--shade, var(--raise-2)); transform: scale(0); }
 /* the most a name grows to; a longer one is shrunk to fit between the gutters (fitLabel() in App.tsx) */
 .pp-curtain > span { position: relative; justify-self: unsafe center; --wdth: var(--wd-64); font-size: clamp(64px, 17vw, 300px); white-space: nowrap; }
 .pp-curtain > span:not([data-fit]) { visibility: hidden; }

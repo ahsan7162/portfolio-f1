@@ -72,6 +72,7 @@ src/products/
   format.ts                      pad(): 1 -> "01", for an index (a product's number, a row's); a count stays a plain number
   arrive.ts                      onReveal(): run when the curtain lifts
   iconOpen.ts                    a product page opening out of its plugin's icon, through a hole cut in the curtain
+  pixelCurtain.ts                the curtain as a grid of cells: they fill in at random leaving a page, and clear onto the list
   scroll.ts                      scrollToY(), scrollToEl(), stepToY(), the wheel gate
   Cursor.tsx                     the pointer label ("Open") on links with data-cursor
   BackToTop.tsx                  the round frosted back-to-top button, on both pages
@@ -204,7 +205,7 @@ One trap: a token made from another token is resolved where it is declared (`:ro
 3. The surface adds the class `pp-branded`, which swaps `--acc` and `--on-acc` to the brand pair.
 4. Everything inside keeps using `--acc` and `--on-acc`. Never write a product's hex in CSS.
 
-Where the brand is allowed: a product's featured stage, its tile preview on the wall, its peek preview, its whole detail page (`<main class="dt pp-branded">`), and the page-change curtain, which takes a deep shade of the destination product (`color-mix(in oklch, <brand> 46%, #000000)`). The curtain carries the destination's name, at up to 17vw; a longer name is shrunk to fit between the page's gutters (`fitLabel()` in `App.tsx`), so no name runs off the screen. A product with an `icon` then opens out of it: the name gives way to the plugin's icon tile and the page opens through a hole in the curtain the tile's shape (`iconOpen.ts`).
+Where the brand is allowed: a product's featured stage, its tile preview on the wall, its peek preview, its whole detail page (`<main class="dt pp-branded">`), and the page-change curtain, which takes a deep shade of the destination product (`color-mix(in oklch, <brand> 46%, #000000)`). The curtain carries the destination's name, at up to 17vw; a longer name is shrunk to fit between the page's gutters (`fitLabel()` in `App.tsx`), so no name runs off the screen. The curtain comes down as a grid of cells in that shade, filling in at random in its 0.45 s (`pixelCurtain.ts`), and onto the list it clears the same way in 0.55 s. A product with an `icon` then opens out of it: the name gives way to the plugin's icon tile and the page opens through a hole in the curtain the tile's shape (`iconOpen.ts`).
 
 Where it is not: the hero, the catalogue chrome (filters, search, rows), the footer, the top bar.
 
