@@ -336,6 +336,18 @@ export const products: Product[] = [
         ],
         note: 'Both files come from the plugin’s own code. The second is the same edit written back out as a whole document through the same serializer, which puts every block in its own style. Markwright keeps the untouched blocks’ bytes. The block you edit is written out whole, so in that paragraph _never_ becomes *never*.',
       },
+      // the editor taken apart by the scroll (Layers.tsx, stage/MdLayers.tsx); the words are the plugin's own code's
+      {
+        type: 'layers',
+        label: 'Inside it',
+        head: 'Four layers, one file.',
+        layers: [
+          { name: 'The toolbar', body: 'Headings, bold, italic, code, links, lists, checklists, quotes, tables, Insert.' },
+          { name: 'The page', body: 'Tiptap 3 draws the file as a document, callouts and Mermaid included.' },
+          { name: 'The ProseMirror tree', body: 'One node for every block, holding its words.' },
+          { name: 'The Markdown it saves', body: 'Each block keeps its own lines. A save rewrites only the ones you changed, and only if the file reads back the same.' },
+        ],
+      },
       {
         type: 'deck',
         label: 'Start from a template',

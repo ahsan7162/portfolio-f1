@@ -801,3 +801,39 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
   background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 20%, transparent), transparent);
 }
 .bv-wk-hold { aspect-ratio: 2.06; border-radius: var(--r-14); background: var(--raise); }
+
+/* Layers (Layers.tsx): Markwright's editor taken apart in depth, the names of its layers beside it. The stack's width
+   (--sw) is a share of the stage, so the depth each layer rests at (--zs of that width) is the same with or without
+   the script. Nothing between the stage and the layers clips, fades or filters: any of it would flatten the stack. */
+.bv-ly-pin { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 var(--gap-split); align-items: center; }
+.bv-ly-pin > .dt-label, .bv-ly-head { grid-column: 1 / -1; }
+.bv-ly-head { margin-top: var(--flow-label); max-width: 24ch; }
+.bv-ly-stage { container-type: inline-size; display: grid; place-items: center; aspect-ratio: 1.12; perspective: 1600px; }
+/* the stage's own glow (detail.css .dt-stage-wrap::before), behind the stack: beside it, so it flattens nothing */
+.bv-ly-stage { position: relative; isolation: isolate; }
+.bv-ly-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 20%, transparent), transparent); }
+.bv-ly-stack { --sw: 53cqw; position: relative; width: var(--sw); aspect-ratio: 4 / 3; transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-24deg); }
+.bv-ly-layer { position: absolute; inset: 0; transform: translateZ(calc(var(--zs) * var(--sw))); }
+.bv-ly-layer[data-layer='bar'] { --zs: 0.55; bottom: auto; }
+.bv-ly-layer[data-layer='page'] { --zs: 0.18; }
+.bv-ly-layer[data-layer='tree'] { --zs: -0.18; }
+.bv-ly-layer[data-layer='md'] { --zs: -0.55; }
+.bv-ly-hold { height: 100%; border-radius: var(--r-14); background: var(--raise); }
+/* the names, lit as each layer comes away; the one that just did, brightest */
+.bv-ly-legend { list-style: none; display: grid; gap: var(--sp-20); }
+.bv-ly-legend li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4) var(--sp-14); opacity: 0.3; transition: opacity var(--t-350) var(--ease); }
+.bv-ly-legend li[data-on] { opacity: 0.62; }
+.bv-ly-legend li[data-now] { opacity: 1; }
+.bv-ly-legend span { grid-row: span 2; padding-top: var(--sp-4); color: var(--acc); }
+.bv-ly-legend h4 { font-weight: var(--w-semibold); font-size: var(--fs-18); }
+.bv-ly-legend p { color: var(--dim); max-width: 44ch; }
+@media (max-width: 899px) {
+  .bv-ly-pin { grid-template-columns: minmax(0, 1fr); }
+  /* open, the stack stands about one and a half times its width tall: the stage is that tall */
+  .bv-ly-stage { aspect-ratio: 1; }
+  .bv-ly-stack { --sw: 62cqw; }
+}
+/* held (Layers.tsx pins where this matches): the names clear of the back-to-top button's column (shell.css .pp-up) */
+@media (min-width: 900px) and (pointer: fine) {
+  .bv-ly-legend { width: calc(100% - 52px - var(--sp-16)); }
+}

@@ -56,6 +56,11 @@ export type Block =
   /** Usage Explorer's own limits screen over its sample week, played a day at a time by the scroll (Week.tsx), in the stage's place. */
   | { type: 'week'; label: string }
   /**
+   * Markwright's editor taken apart by the scroll into the layers it is made of (Layers.tsx, stage/MdLayers.tsx):
+   * `layers` names them top down, the toolbar, the page, the ProseMirror tree and the Markdown, so exactly four.
+   */
+  | { type: 'layers'; label: string; head?: string; layers: { name: string; body: string }[] }
+  /**
    * A sentence that strikes the old way and writes the product's way in: `lead`, then `was` struck and replaced by
    * `now`. Both readings must be true sentences. `as` draws the old way as it really looks; tabs take a list and a
    * count of the rest.

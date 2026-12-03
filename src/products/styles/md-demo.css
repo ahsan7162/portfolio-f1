@@ -229,3 +229,26 @@ ol.mwd-list li::before { content: counter(mwd) '.'; position: absolute; left: -1
 .mwd-sheet .mwd-blk { margin-bottom: 0.7em; }
 .mwd-sheet .mwd-table :is(th, td) { padding: 0.35em 0.55em; }
 .mwd-sheet .mwd-dg { max-width: 16em; }
+
+/* ---------- the layers block's drawing (MdLayers.tsx): the editor's four layers, each a sheet of the same size ---------- */
+.mwl { height: 100%; overflow: hidden; border-radius: 0.9em; font-size: clamp(6px, 1.5cqw, 13px); box-shadow: 0 0 0 1px var(--mwd-border), 0 2em 4em -1.6em var(--shadow-deep); }
+.mwl-bar { height: auto; background: var(--mwd-panel); border-radius: 0.9em 0.9em 0 0; }
+.mwl-bar .mwd-tools { border-bottom: 0; }
+.mwl-seg { display: flex; margin-left: auto; padding: 0.15em; border: 1px solid var(--mwd-border); border-radius: 0.45em; font-size: 0.82em; color: var(--mwd-dim); }
+.mwl-seg > * { padding: 0.2em 0.65em; border-radius: 0.3em; font-weight: inherit; }
+.mwl-seg > b { background: var(--mwd-raise-2); color: var(--mwd-ink); }
+.mwl-tool { padding: 0.25em 0.55em; color: var(--mwd-ink); }
+/* the page sits under the bar, as in the editor, so the closed stack reads as Markwright */
+.mwl-page { background: var(--mwd-canvas); padding: 6.6em 2.2em 1em 2.4em; }
+.mwl-page [data-hot] { border-radius: 0.5em; box-shadow: 0 0 0 0.35em color-mix(in oklch, var(--mwd-acc) 12%, transparent), 0 0 0 calc(0.35em + 1px) color-mix(in oklch, var(--mwd-acc) 55%, transparent); }
+.mwl-tree { display: grid; align-content: start; gap: 0.35em; padding: 1.4em 1.6em; background: var(--mwd-node); font-family: var(--mono); font-size: clamp(6px, 1.3cqw, 11.5px); }
+.mwl-node { display: flex; align-items: baseline; gap: 0.7em; min-width: 0; padding-left: calc((var(--d, 0) + 1) * 1.4em); white-space: nowrap; color: var(--mwd-dim); }
+.mwl-node[data-depth='-1'] { --d: -1; }
+.mwl-node[data-depth='1'] { --d: 1; }
+.mwl-node b { flex: none; padding: 0.2em 0.55em; border-radius: 0.4em; border: 1px solid var(--mwd-node-line); color: var(--mwd-ink); font-weight: 600; }
+.mwl-node i { flex: none; font-style: normal; color: var(--mwd-faint); }
+.mwl-node span { overflow: hidden; text-overflow: ellipsis; }
+.mwl-node[data-hot] b { border-color: var(--mwd-acc); color: var(--mwd-acc); }
+.mwl-node[data-hot] span { color: var(--mwd-ink); }
+.mwl-md { background: var(--mwd-file); }
+.mwl-md .mwd-lines { padding-top: 1.2em; }

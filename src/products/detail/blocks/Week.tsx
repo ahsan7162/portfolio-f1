@@ -8,9 +8,10 @@
 // runs) it is Sunday evening.
 import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '../../motion';
-import { isJumping, scrollToY, setWheelGate, stepToY, wheelHand } from '../../scroll';
+import { scrollToY } from '../../scroll';
 import { DAYS } from '../../stage/usageWeek';
 import { Label, useBlockMotion, type BlockProps } from './shared';
+import { holdStops, underBar } from './stops';
 import '../../styles/blocks-visual.css';
 
 // the plugin's screen is the stage's own: it loads only on the page that shows it
@@ -39,59 +40,21 @@ export function Week({ block }: BlockProps<'week'>) {
     setMinute(FIRST);
     // a minute of the week for each step of the scroll, straight through: the page's smooth scrolling is the easing
     const tl = gsap.timeline().fromTo(time, { m: FIRST }, { m: LAST, duration: 1, ease: 'none', onUpdate: () => setMinute(shown(time.m)) });
-    // held in the room under the page's top bar, so the bar never covers the label
-    const room = () => { const bar = document.querySelector<HTMLElement>('.dt-top')?.offsetHeight ?? 0; return [bar, window.innerHeight - bar]; };
     const st = pin
-      ? {
-          trigger: box, pin: box, end: () => `+=${window.innerHeight * 2.6}`,
-          start: () => { const [bar, h] = room(); return box.offsetHeight > h ? `top ${bar}px` : `center ${bar + h / 2}px`; },
-        }
+      ? { trigger: box, pin: box, start: underBar(box), end: () => `+=${window.innerHeight * 2.6}` }
       : { trigger: box, start: 'top 75%', end: 'bottom 25%' };
-    // stopped between two days (keys, the scrollbar, a drag of the week): it settles on the nearer
-    // (made before the trigger, which restarts it from its first update)
-    const settle = gsap.delayedCall(0.25, () => {
-      if (busy || isJumping() || !trig.isActive) return;
-      const i = nearest();
-      if (Math.abs(window.scrollY - yAt(RESTS[i])) >= 1) step(i);
-    }).pause();
+    // A day at a time (stops.ts): while the screen is held, one push of the wheel glides to the next day's evening,
+    // and a scroll that stops between two days settles on the nearer
+    const stops = pin ? holdStops(RESTS.length) : null;
     const trig = ScrollTrigger.create({
       ...st, scrub: true, invalidateOnRefresh: true, animation: tl,
       onRefresh: self => { span.current = { start: self.start, end: self.end }; },
-      onUpdate: () => { if (pin) settle.restart(true); },
+      onUpdate: stops?.moved,
     });
-    // A day at a time (the main page's featured products do the same): while the screen is held, one push of the
-    // wheel glides to the next day's evening in a fixed time, and a push past Monday or Sunday hands the wheel back.
-    const wheel = wheelHand();
-    let busy = false, endedAt = 0, carried = false;
-    const yAt = (m: number) => Math.round(trig.start + (trig.end - trig.start) * ((m - FIRST) / (LAST - FIRST)));
-    const minuteNow = () => FIRST + ((window.scrollY - trig.start) / Math.max(1, trig.end - trig.start)) * (LAST - FIRST);
-    const nearest = () => RESTS.reduce((k, r, i) => (Math.abs(r - minuteNow()) < Math.abs(RESTS[k] - minuteNow()) ? i : k), 0);
-    const step = (i: number) => {
-      if (busy) return;
-      busy = true;
-      const free = () => { busy = false; endedAt = performance.now(); wheel.reset(); };
-      const guard = window.setTimeout(free, 1600);
-      stepToY(yAt(RESTS[i]), () => { window.clearTimeout(guard); free(); }, 0.9);
-    };
-    if (pin) {
-      setWheelGate(({ deltaY, event }) => {
-        if (!(event instanceof WheelEvent) || event.ctrlKey || isJumping()) return true;
-        const now = performance.now();
-        const { byHand, fresh } = wheel.push(Math.abs(deltaY), now);
-        if (fresh) carried = false;
-        const y = window.scrollY;
-        if (y < trig.start - 1 || y > trig.end + 1) return true;
-        const m = minuteNow();
-        const to = deltaY > 0 ? RESTS.findIndex(r => r > m + 6) : RESTS.reduce((k, r, i) => (r < m - 6 ? i : k), -1);
-        // one push, one day; a push still going after its move waits a while before it counts again
-        const push = byHand && !busy && now - endedAt > (carried ? 600 : 120);
-        if (push && to < 0) return true;
-        if (push) { carried = true; step(to); }
-        if (event.cancelable) event.preventDefault();
-        return false;
-      });
-    }
-    return () => { trig.kill(); settle.kill(); if (pin) setWheelGate(null); span.current = null; setMinute(LAST); };
+    stops?.hold(trig);
+    // the trigger places the timeline without its update (a page opened already past the block): show where it is
+    setMinute(shown(time.m));
+    return () => { trig.kill(); stops?.kill(); span.current = null; setMinute(LAST); };
   });
 
   // dragging the week moves the page to that minute, and the scroll brings the screen with it
