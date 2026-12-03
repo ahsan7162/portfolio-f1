@@ -1,4 +1,4 @@
-import type { LiveName, PartsName, RuleSetName, SurfacesName } from './stage/names';
+import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName } from './stage/names';
 
 /** What a product is. Adding a kind here adds its filter, its stage frame and its Get-it slot. */
 export type Kind = 'plugin' | 'app' | 'site';
@@ -203,6 +203,13 @@ export type Block =
       events: { at: string; who: string; what: string }[];
       settings: { id: string; label: string; line: string; options: string[]; now: string; run?: boolean }[];
       runs: Record<string, { checks: { at: string; alerts: { kind: string; headline: string; detail: string }[]; push: { title: string; body: string } | null }[]; skipped: Record<number, string> }> }
+  /**
+   * One product frame held still while the verb beside it changes: `scene` names the product's own interface, drawn
+   * as it is at each chapter (stage/chapters/). A chapter's `pop` breaks out of the frame's edge to name what was
+   * done; the chapter with a `stamp` floods the frame and lands it. CHAPTER_STEPS says how many chapters a scene has.
+   */
+  | { type: 'chapters'; label: string; head?: string; note?: string; scene: ChapterSceneName;
+      chapters: { verb: string; pop?: string; stamp?: string }[] }
   | { type: 'get'; label: string; note: string; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string } }
   /**
    * A block written in the playground: `name` is its component in detail/blocks/saved/ (saved there by the

@@ -45,7 +45,11 @@ function Head({ head, count, open, onToggle, onOpen }: { head: GroupHead; count:
   );
 }
 
-export function JiraDemo({ active, onTally, scene }: DemoProps) {
+/**
+ * `still` draws a given state instead of the demo's own (the chapters block): nothing plays and nothing answers the
+ * keys, and each new state is drawn as the demo draws any change, so rows fly to their new group.
+ */
+export function JiraDemo({ active, onTally, scene, still }: DemoProps & { still?: J.JState }) {
   const root = useRef<HTMLDivElement>(null);
   const cam = useRef<HTMLDivElement>(null);
   const win = useRef<HTMLDivElement>(null);
@@ -56,7 +60,7 @@ export function JiraDemo({ active, onTally, scene }: DemoProps) {
     const sc = n === undefined ? undefined : JIRA_SCENES[n];
     return sc && (reducedMotion() ? sc.end : sc.start);
   };
-  const [s, setS] = useState<J.JState>(() => startOf(scene) ?? J.fresh());
+  const [s, setS] = useState<J.JState>(() => still ?? startOf(scene) ?? J.fresh());
   const [playing, setPlaying] = useState(scene);
   if (scene !== playing) {
     setPlaying(scene);
@@ -91,6 +95,8 @@ export function JiraDemo({ active, onTally, scene }: DemoProps) {
     now.current = n;
     setS(n);
   };
+
+  useLayoutEffect(() => { if (still && still !== now.current) act(() => still); }, [still]);
 
   const count = J.tally(s);
   useEffect(() => { onTally?.(count); }, [count, onTally]);

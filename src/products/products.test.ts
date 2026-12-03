@@ -45,6 +45,18 @@ void test('search titles and descriptions fit, differ, and a product’s keyword
   }
 });
 
+void test('a chapters block tells as many chapters as its scene draws, and lands one stamp at most', async () => {
+  const { CHAPTER_STEPS } = await import('./stage/names');
+  for (const p of products) {
+    for (const b of p.blocks) {
+      if (b.type !== 'chapters') continue;
+      assert.equal(b.chapters.length, CHAPTER_STEPS[b.scene], `${p.slug}: ${b.scene} draws ${CHAPTER_STEPS[b.scene]} chapters, the block lists ${b.chapters.length}`);
+      assert.equal(new Set(b.chapters.map(c => c.verb)).size, b.chapters.length, `${p.slug}: every verb is its own`);
+      assert.ok(b.chapters.filter(c => c.stamp).length <= 1, `${p.slug}: one stamp at most`);
+    }
+  }
+});
+
 void test('a scenes block sits only on a demo that plays that many scenes, and never beside a stage block', async () => {
   const { SCENES } = await import('./stage/names');
   for (const p of products) {

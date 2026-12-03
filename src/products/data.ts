@@ -484,6 +484,18 @@ export const products: Product[] = [
         points: ['Draft', 'Stacked on another pull request', 'Merge conflicts', 'Failing CI', 'CI running', 'Changes requested', 'Unresolved comments', 'Waiting on a review'],
       },
       {
+        type: 'chapters',
+        label: 'One pull request, every reason',
+        scene: 'pr:chapters',
+        chapters: [
+          { verb: 'Open it.', pop: 'A draft, stacked on #478' },
+          { verb: 'Ready it.', pop: 'Ready for review · #478 merged under it' },
+          { verb: 'Fix it.', pop: 'Send to agent · both failing jobs' },
+          { verb: 'Answer it.', pop: 'Fix with agent · both comments answered' },
+          { verb: 'Merge it.', pop: 'Approved by mina-k', stamp: 'Ready to merge' },
+        ],
+      },
+      {
         type: 'scenes',
         label: 'Watch it work',
         note: 'The agent and the reviewer are played by the demo.',
@@ -701,6 +713,18 @@ export const products: Product[] = [
           'A ticket opens beside the list',
           'Only the moves your workflow allows',
           'Any Jira Cloud site',
+        ],
+      },
+      {
+        type: 'chapters',
+        label: 'One ticket, through the real thing',
+        scene: 'jira:chapters',
+        chapters: [
+          { verb: 'Find it.', pop: 'J and K walk the list' },
+          { verb: 'Open it.', pop: 'Beside the list, no Jira tab' },
+          { verb: 'Move it.', pop: 'S · To Do allows In Progress or Blocked' },
+          { verb: 'Start it.', pop: 'The row follows it to In Progress' },
+          { verb: 'Assign it.', pop: 'Two Alex Kims, told apart by email' },
         ],
       },
       {

@@ -58,6 +58,7 @@ export const CATALOG: Entry[] = [
   { type: 'chips', name: 'Chips', use: 'A wall of names as pills', group: 'Show it', glyph: [R(3, 5, 12, 6), R(17, 5, 10, 6), R(29, 5, 8, 6), R(3, 15, 9, 6), R(14, 15, 14, 6)] },
   { type: 'rules', name: 'Rules', use: 'A product’s own rules, as switches', group: 'Let them try', glyph: [R(4, 5, 10, 6), R(4, 15, 10, 6), F(20, 4, 16, 20)] },
   { type: 'compose', name: 'Compose', use: 'Pick parts, watch the text write itself', group: 'Let them try', glyph: [R(4, 5, 11, 5), R(4, 13, 11, 5), F(18, 4, 18, 20)] },
+  { type: 'chapters', name: 'Chapters', use: 'One frame held still while the verb beside it changes', group: 'Tell it', glyph: [L(4, 8, 12, 4), L(4, 15, 9, 4), F(20, 4, 16, 18), L(4, 25, 32, 1)] },
   { type: 'replay', name: 'Replay', use: 'A stretch of time on fast-forward', group: 'Let them try', glyph: [L(4, 6, 10, 2), L(4, 11, 8, 2), L(4, 16, 10, 2), R(17, 8, 7, 7), F(27, 4, 9, 20)] },
   { type: 'prompts', name: 'Prompts', use: 'Suggested asks, and the screen each builds', group: 'Let them try', glyph: [R(4, 4, 32, 7), R(4, 14, 9, 5), R(15, 14, 9, 5), R(26, 14, 10, 5)] },
   { type: 'route', name: 'Route', use: 'Where requests go, and what never leaves', group: 'Let them try', glyph: [R(3, 10, 7, 7), L(10, 13, 6, 2), R(16, 10, 7, 7), L(23, 13, 6, 2), R(29, 10, 7, 7)] },
@@ -90,6 +91,7 @@ const othersOf = (i: number) => VIEWS.filter((_, k) => k !== i);
 
 /** Content to start a block from, about Acme Notes, a product that does not exist: full enough to show the block at its best. */
 const SAMPLES: Partial<Record<BlockType, Block>> = {
+
   stage: { type: 'stage' },
   statement: { type: 'statement', label: 'Why', head: 'Notes pile up in chat and get lost. *Acme Notes* keeps them beside the code they are about.', body: 'A review, a bug hunt, a hand-off: the notes for a piece of work end up in a chat thread, a doc and three sticky notes. Acme Notes keeps one note per branch, in plain Markdown, linked to the lines it talks about, and opens it beside the file you are in.', points: ['One note per branch, switched with the branch', 'Linked lines that follow your edits', 'Plain Markdown files, readable without the plugin', 'Search across every branch at once'] },
   text: { type: 'text', label: 'The story', head: 'It started with a lost review', body: ['A pull request sat for a week because the review notes lived in a chat thread nobody could find. The fix was two lines; finding out what the two lines were took a morning.', 'Acme Notes began as a file in the repository, one per branch, opened with a shortcut. Linked lines came next, so a note could point at code without going stale when the code moved.', 'It stays small on purpose: a note is a Markdown file you can read, diff and commit like anything else.'] },

@@ -43,3 +43,10 @@ export const PARTS_NAMES = ['pr:findings'] as const;
 export type PartsName = (typeof PARTS_NAMES)[number];
 export const SURFACES_NAMES = ['pr:alerts'] as const;
 export type SurfacesName = (typeof SURFACES_NAMES)[number];
+
+/**
+ * The product drawings a chapters block plays, by name (stage/chapters/), and how many chapters each tells: a
+ * chapters block must have exactly that many.
+ */
+export const CHAPTER_STEPS = { 'pr:chapters': 5, 'jira:chapters': 5 } as const;
+export type ChapterSceneName = keyof typeof CHAPTER_STEPS;
