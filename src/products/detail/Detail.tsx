@@ -12,6 +12,7 @@ import { FILM_ID, findBlock, KINDS, type Product } from '../types';
 import { Blocks, listed } from './blocks';
 import { IconBack, IconCaret, IconCopy, IconNext, IconPlay, IconPrev } from './blocks/icons';
 import { CopyStatus, Out, StoreButtons, SwapLabel, useCopy } from './blocks/shared';
+import { useDock } from './dock';
 import { useFit } from './fit';
 import '../styles/detail.css';
 import { Stop } from '../stop';
@@ -28,6 +29,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   const [copied, copy] = useCopy();
 
   useFit(nameRef, 36);
+  useDock(root, nameRef, product.slug);
   useFit(nextRef, 30);
 
   // Hero intro and the Next band. Each block owns its own motion. The intro is built paused (its

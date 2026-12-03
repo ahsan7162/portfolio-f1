@@ -42,6 +42,9 @@
 .dt-meta { color: var(--dim); }
 .dt-name {
   --wdth: var(--wd-64);
+  /* dock.ts holds the name for the whole page and moves its words into the top bar: it sits over the bar there (it
+     comes after it), and its words are measured from it */
+  position: relative; z-index: var(--z-bar);
   /* a fallback until fit.ts measures; it then sets the exact size inline */
   font-size: clamp(64px, 17vw, 300px);
   margin: clamp(12px, 1.6vw, 22px) 0 0 -0.02em;

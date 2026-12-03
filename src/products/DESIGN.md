@@ -127,6 +127,7 @@ src/products/
   detail/                        a product's own page
     Detail.tsx                   top bar, hero, outline, the blocks, the Next band
     fit.ts                       useFit(): sizes a name to fill its width
+    dock.ts                      useDock(): the page's name docks into the top bar as it scrolls, and stays as its title
     blocks/index.tsx             the registry: block type -> component; listed(), the blocks with their labels
     blocks/shared.tsx            BlockProps, Label, useBlockMotion, countUp, useCopy, SwapLabel, CopyStatus, Slide, Out, usePreload
     blocks/icons.tsx             the controls' icons (copy, play and pause, prev and next, back, caret, close, replay, link arrow) and spin()
@@ -239,6 +240,7 @@ Rules:
 
 - The display width is the custom property `--wdth`, registered with `@property`, so it can be tweened. Set `--wdth` on an element to change its width; do not write a new `font-variation-settings` rule.
 - A name that must fill its line uses `useFit(ref, maxVh)` from `detail/fit.ts`. Do not hand-tune a font size per product.
+- On a wide screen with motion, the detail page's name docks (`detail/dock.ts`): it is held for the whole page and its words shrink and rise into the middle of the top bar as the page scrolls, opening on the width axis from 64 to 100, and stay there as the page's title. Nothing else goes in the middle of the top bar.
 - Mono comes in two cases, chosen by the kind of thing, never by its length, so one kind never switches between them: capitals (`pp-mono`) for labels that name a place or an action, its own case (`pp-meta`) for phrases. A sentence is never mono: a caption or hint uses `pp-cap`. The one exception is the car's hint, a mono sentence kept in its own case.
 - Size type with `clamp()`, never a fixed pixel size above 20px.
 - Fixed sizes come from the type scale (below); a fluid size is the component's own `clamp()`, and a headline uses `--pp-head`.
