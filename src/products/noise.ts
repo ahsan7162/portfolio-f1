@@ -5,7 +5,7 @@
 import type { Product } from './types';
 
 /** Fields that are paths, settings or long prose, not words worth showing in the field. */
-const SKIP = new Set(['type', 'set', 'scene', 'surfaces', 'parts', 'id', 'kind', 'stage', 'tab', 'src', 'poster', 'media', 'alt', 'live', 'thumb', 'shots', 'href', 'sig', 'outputs', 'runs', 'before', 'after', 'body', 'text', 'note', 'head', 'line', 'desc', 'events', 'faq', 'answer', 'q', 'a']);
+const SKIP = new Set(['type', 'set', 'scene', 'surfaces', 'parts', 'id', 'kind', 'stage', 'tab', 'src', 'poster', 'media', 'alt', 'live', 'thumb', 'shots', 'href', 'sig', 'outputs', 'runs', 'before', 'after', 'body', 'text', 'note', 'head', 'line', 'desc', 'events', 'faq', 'answer', 'q', 'a', 'as']);
 
 /** Words too common to say anything about a product. */
 const FILLER = new Set(['THE', 'IT', 'ITS', 'OF', 'IN', 'TO', 'ON', 'AND', 'OR', 'FOR', 'IS', 'AT', 'BY', 'AS', 'BE', 'AN', 'IF', 'NO', 'SO', 'UP', 'WE', 'YOU', 'YOUR', 'WITH', 'FROM', 'THAT', 'THIS', 'ONE', 'ARE', 'CAN', 'NOT', 'BUT', 'ALL', 'HAS', 'WHAT', 'WHEN', 'THEN', 'INTO', 'OUT']);

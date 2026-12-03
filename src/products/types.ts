@@ -53,6 +53,12 @@ export type Block =
   | { type: 'stage' }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
+  /**
+   * A sentence that strikes the old way and writes the product's way in: `lead`, then `was` struck and replaced by
+   * `now`. Both readings must be true sentences. `as` draws the old way as it really looks; tabs take a list and a
+   * count of the rest.
+   */
+  | { type: 'strike'; label: string; lead: string; was: string | string[]; now: string; as?: 'code' | 'typed' | 'badge' | 'tabs'; more?: number }
   /** Plain paragraphs under an optional heading. */
   | { type: 'text'; label?: string; head?: string; body: string[] }
   /** A grid of things the product does: a short title and a sentence each. */
