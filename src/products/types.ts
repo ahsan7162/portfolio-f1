@@ -1,4 +1,4 @@
-import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName } from './stage/names';
+import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName, HeadChipsName } from './stage/names';
 
 /** What a product is. Adding a kind here adds its filter, its stage frame and its Get-it slot. */
 export type Kind = 'plugin' | 'app' | 'site';
@@ -52,7 +52,7 @@ export type Block =
   /** The product itself: its live demo, or its screens in the frame its kind calls for, with the hint under it. */
   | { type: 'stage' }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
-  | { type: 'statement'; label: string; head: string; body: string; points?: string[] }
+  | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /** Plain paragraphs under an optional heading. */
   | { type: 'text'; label?: string; head?: string; body: string[] }
   /** A grid of things the product does: a short title and a sentence each. */

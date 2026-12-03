@@ -32,3 +32,10 @@ void test('a window running out says so, and a full one says when it is back', (
   assert.equal(verdictOf(session(100, H)), 'Wait for the reset.');
   assert.equal(projectionOf(session(100, H)), 'Limit reached. Back in 1h 0m.');
 });
+
+void test('the headline chip spends a session through every state the rule has, and the reset gives it back', async () => {
+  const { SESSION } = await import('./headChipData');
+  assert.deepEqual(SESSION.map(s => s.state), ['room', 'room', 'room', 'tight', 'out', 'room']);
+  assert.deepEqual(SESSION.map(s => s.left), ['100%', '64%', '41%', '18%', '0%', '100%']);
+  assert.equal(SESSION[0].resets, SESSION[SESSION.length - 1].resets);
+});

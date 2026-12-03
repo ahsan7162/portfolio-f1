@@ -57,6 +57,20 @@ void test('a chapters block tells as many chapters as its scene draws, and lands
   }
 });
 
+void test('a statement head places each of its live chips once, in order, and only when it names a chip set', async () => {
+  const { HEAD_CHIP_COUNT } = await import('./stage/names');
+  for (const p of products) {
+    for (const b of p.blocks) {
+      if (b.type !== 'statement') continue;
+      const marks = [...b.head.matchAll(/\{(\d+)\}/g)].map(m => Number(m[1]));
+      const n = b.chips ? HEAD_CHIP_COUNT[b.chips] : 0;
+      assert.deepEqual(marks, Array.from({ length: n }, (_, i) => i), `${p.slug}: the head places {0} to {${n - 1}} in order, once each`);
+      // a chip rides on the word before it, so it can never open the sentence
+      assert.ok(!/^\s*\{/.test(b.head), `${p.slug}: a chip never opens the sentence`);
+    }
+  }
+});
+
 void test('a scenes block sits only on a demo that plays that many scenes, and never beside a stage block', async () => {
   const { SCENES } = await import('./stage/names');
   for (const p of products) {

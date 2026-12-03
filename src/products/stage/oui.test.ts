@@ -87,3 +87,13 @@ void test('the page is wired: specimens list all 62, prompts all eight asks', ()
   assert.equal(spec.groups.reduce((n, g) => n + g.items.length, 0), 62);
   assert.equal(findBlock(p, 'prompts')!.prompts.length, ASK_COPY.length);
 });
+
+void test('the headline chip tunes the same decision the demo reply asks', async () => {
+  const { QUEUE, leaderAt } = await import('./headChipData');
+  const { DECISION } = await import('./oui/programs');
+  const opts = [...DECISION.program.matchAll(/DecisionOption\("([^"]+)", \[([\d, ]+)\]/g)].map(m => ({ name: m[1], scores: m[2].split(',').map(Number) }));
+  assert.deepEqual(QUEUE.options, opts);
+  assert.deepEqual(QUEUE.weights, JSON.parse(/\], (\[[\d, ]+\])\)/.exec(DECISION.program)![1]));
+  assert.equal(leaderAt(5), 'Postgres queue');
+  assert.equal(leaderAt(0), 'Redis queue');
+});

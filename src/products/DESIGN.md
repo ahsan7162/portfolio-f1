@@ -512,7 +512,7 @@ The shapes are in `types.ts` (the `Block` union) with a comment on each. TypeScr
 | Type | Label | What it shows | Use it for |
 |---|---|---|---|
 | `stage` | none | The product itself: its live demo, or its screens in device frames, with the hint under it | Letting the visitor try or see the product |
-| `statement` | required | One big sentence, a paragraph beside it, optional short points as plain columns under hairlines (three or four, whichever fills the last row) | Why it exists. Wrap the one phrase to remember in `*asterisks*`: one accent per sentence, never more. |
+| `statement` | required | One big sentence, a paragraph beside it, optional short points as plain columns under hairlines (three or four, whichever fills the last row); `chips` names a set of live chips (stage/headChips.tsx, counted by `HEAD_CHIP_COUNT`) that the head places with `{0}`, `{1}` | Why it exists. Wrap the one phrase to remember in `*asterisks*`: one accent per sentence, never more. A chip is a small working piece of the product, set right after the word it acts out, one product per sentence; one loop plays a sentence's chips together, and with reduced motion each shows its still state. |
 | `text` | optional | Paragraphs under an optional heading | The parts of a story that need sentences in a row |
 | `features` | required | A grid of title plus one sentence | What it does. Six items sit best; keep each body to one sentence. |
 | `steps` | required | Connected steps, each with a tag, title and body | How a request travels, or how to set it up. Three or four. |

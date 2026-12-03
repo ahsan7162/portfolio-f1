@@ -50,3 +50,10 @@ export type SurfacesName = (typeof SURFACES_NAMES)[number];
  */
 export const CHAPTER_STEPS = { 'pr:chapters': 5, 'jira:chapters': 5 } as const;
 export type ChapterSceneName = keyof typeof CHAPTER_STEPS;
+
+/**
+ * The live chips a statement's head can carry, by name (stage/headChips.tsx), and how many: the head must place
+ * exactly that many, as {0}, {1}, in order.
+ */
+export const HEAD_CHIP_COUNT = { 'pr:head': 2, 'jira:head': 2, 'dash:head': 2, 'md:head': 2, 'usage:head': 2, 'oui:head': 2 } as const;
+export type HeadChipsName = keyof typeof HEAD_CHIP_COUNT;

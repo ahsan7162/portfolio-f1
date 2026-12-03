@@ -107,6 +107,102 @@
 .dt-why-head { font-size: clamp(36px, 5vw, 80px); line-height: var(--lh-none); text-wrap: balance; }
 .dt-w { display: inline-block; }
 .dt-why-head em { font-style: normal; color: var(--acc); }
+/* Live chips in the Why sentence (stage/headChips.tsx): the product's own small pieces, sized in the sentence's em,
+   kept on the word before them, each a fixed width so a state change never rewraps the sentence. Colour is the
+   product's: the brand on the shell, the kit's own tones (.prd, .jbd) inside it. */
+.dt-w[data-chip] { white-space: nowrap; }
+.dt-chip-at { display: inline-flex; vertical-align: middle; position: relative; top: -0.07em; font-size: 0.4em; }
+.dt-chip {
+  display: inline-flex; align-items: center; gap: 0.32em; height: 1.2em; padding: 0 0.34em; border-radius: 0.32em;
+  background: var(--raise-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent);
+  font: var(--w-semibold) 1em/var(--lh-none) var(--mono); letter-spacing: 0; color: var(--ink); overflow: hidden; white-space: nowrap;
+}
+/* the kits' own scope brings their colours; their box settings (a sized container, a full width) stay out */
+.dt-chip:is(.prd, .jbd) { container-type: normal; width: auto; position: relative; line-height: var(--lh-none); font-family: var(--mono); }
+/* a roll: stacked states in one cell, as wide as the widest, one showing */
+.dt-chip-roll { display: inline-grid; overflow: hidden; }
+.dt-chip-roll > * { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.25em; }
+.dt-chip-roll > :not([data-still]) { visibility: hidden; }
+/* PR Dashboard: the row's spine tone beside its number, and the batch bar's count and Send to agent */
+.dt-chip-dot { display: inline-grid; width: 0.62em; height: 0.62em; }
+.dt-chip-dot i { grid-area: 1 / 1; border-radius: var(--r-round); background: var(--t); box-shadow: 0 0 0 0.16em color-mix(in srgb, var(--t) 24%, transparent); }
+.dt-chip-dot i:not([data-still]) { visibility: hidden; }
+.dt-chip--send { gap: 0.28em; padding-inline: 0.16em 0.12em; }
+.dt-chip-badge { min-width: 1.1em; height: 0.9em; border-radius: var(--r-pill); background: var(--acc); color: var(--on-acc); }
+.dt-chip-btn { display: inline-flex; align-items: center; gap: 0.34em; height: 0.92em; padding-inline: 0.38em; border-radius: 0.24em; background: var(--ink); color: var(--ground); font-family: var(--text); font-weight: var(--w-semibold); font-size: 0.92em; }
+.dt-chip-btn .dt-chip-roll > * { justify-content: flex-start; }
+.dt-chip-btn .prd-g { width: 0.86em; height: 0.86em; }
+.dt-chip-btn [data-tone] { color: var(--ground); }
+.dt-chip-btn [data-tone] .prd-g { color: var(--t); stroke-width: 2.6; }
+/* Jira Board: three columns in Jira's status colours, and the ticket crossing them with its ring */
+.dt-chip--board { --pad: 0.14em; --gap: 0.12em; display: inline-grid; grid-template-columns: repeat(3, 2em); gap: var(--gap); padding: var(--pad); align-items: stretch; }
+.dt-chip--board > i { position: relative; border-radius: 0.16em; background: color-mix(in srgb, var(--c) 34%, transparent); box-shadow: inset 0 0.12em 0 var(--c); }
+/* a column lights in its status colour as the ticket lands in it */
+.dt-chip--board > i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--c); opacity: var(--lit, 0); }
+.dt-chip-card {
+  position: absolute; top: 50%; left: var(--pad); width: 2em; height: 0.7em; margin-top: -0.3em; border-radius: 0.14em;
+  background: var(--raise); box-shadow: 0 0 0 1px var(--line), 0 0.1em 0.3em color-mix(in srgb, var(--black) 60%, transparent);
+}
+.dt-chip-card[data-at='1'] { left: calc(var(--pad) + 2em + var(--gap)); }
+.dt-chip-card > span { justify-content: flex-start; gap: 0.16em; padding-left: 0.12em; color: var(--c); }
+.dt-chip-card > span::after { content: ''; flex: 1; height: 0.12em; margin-right: 0.24em; border-radius: var(--r-pill); background: var(--faint); }
+.dt-chip-card svg { width: 0.56em; height: 0.56em; }
+.dt-chip--keys { gap: 0.2em; padding-inline: 0.2em; }
+.dt-chip--keys kbd {
+  position: relative; display: grid; place-items: center; width: 0.92em; height: 0.86em; border-radius: 0.2em; overflow: hidden;
+  background: var(--raise); box-shadow: inset 0 0 0 1px var(--line), 0 0.07em 0 color-mix(in srgb, var(--ink) 16%, transparent); font: inherit; font-size: 0.8em;
+}
+.dt-chip--keys kbd i { position: absolute; inset: 0; background: var(--acc); mix-blend-mode: screen; opacity: 0; }
+/* bb Dashboards: a reply holding a chart, scrolling on; the dashboard's channel filter, its bars and its 0 model calls */
+.dt-chip--reply { width: 2.8em; padding: 0; align-items: flex-start; }
+.dt-chip-feed { display: grid; grid-auto-rows: 1.2em; width: 100%; }
+.dt-chip-feed > span { display: flex; flex-direction: column; justify-content: center; gap: 0.16em; padding-inline: 0.34em; }
+.dt-chip-feed svg { width: 100%; height: 0.7em; overflow: visible; fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.dt-chip-feed i { height: 0.14em; border-radius: var(--r-pill); background: var(--faint); }
+.dt-chip-feed i + i { width: 62%; }
+.dt-chip--dash { gap: 0.36em; padding-inline: 0.18em 0.34em; }
+.dt-chip-filter { padding: 0 0.42em; height: 0.86em; border-radius: var(--r-pill); background: color-mix(in srgb, var(--acc) 24%, transparent); color: var(--ink); font-size: 0.84em; }
+.dt-chip-bars { display: flex; align-items: flex-end; gap: 0.08em; height: 0.72em; }
+.dt-chip-bars i { width: 0.2em; height: 100%; border-radius: 0.04em 0.04em 0 0; background: var(--acc); transform-origin: 50% 100%; }
+.dt-chip-calls { color: var(--dim); font-family: var(--text); font-weight: var(--w-medium); font-size: 0.8em; }
+.dt-chip-calls b { display: inline-block; color: var(--ink); font-family: var(--mono); font-weight: var(--w-semibold); }
+/* Markwright: a task ticked like a document's, and the file's diff, where one line lights and the rest keep their bytes */
+.dt-chip--task { gap: 0.26em; }
+/* the task's words, as a document line: what the box ticks, not what it says */
+.dt-chip-text { display: grid; gap: 0.12em; width: 1.5em; }
+.dt-chip-text i { height: 0.12em; border-radius: var(--r-pill); background: var(--dim); }
+.dt-chip-text i + i { width: 60%; background: var(--faint); }
+.dt-chip-box { position: relative; display: grid; width: 0.66em; height: 0.66em; border-radius: 0.14em; box-shadow: inset 0 0 0 0.08em var(--dim); }
+.dt-chip-box i { grid-area: 1 / 1; border-radius: inherit; background: var(--acc); }
+.dt-chip-box svg { position: relative; grid-area: 1 / 1; width: 100%; height: 100%; fill: none; stroke: var(--on-acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.dt-chip--diff { gap: 0.3em; padding-inline: 0.28em; }
+.dt-chip-file { display: grid; align-content: center; gap: 0.08em; width: 1.2em; height: 100%; }
+.dt-chip-file i { --mark: 0; height: 0.1em; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 22%, var(--acc) calc(var(--mark) * 100%)); box-shadow: 0 0 calc(var(--mark) * 0.3em) color-mix(in srgb, var(--acc) calc(var(--mark) * 80%), transparent); }
+.dt-chip-file i[data-still] { --mark: 1; }
+.dt-chip-count b { color: var(--acc); font-weight: var(--w-semibold); }
+.dt-chip-count s { color: var(--dim); text-decoration: none; }
+/* Usage Explorer: the session tile's % left over its wash (the plugin's tight and out), and when the window resets */
+.dt-chip--tile { position: relative; gap: 0.3em; }
+.dt-chip--tile > i { position: absolute; inset: 0; border-radius: inherit; visibility: hidden; }
+.dt-chip--tile > [data-wash='tight'] { background: color-mix(in srgb, var(--warn) 30%, transparent); }
+.dt-chip--tile > [data-wash='out'] { background: color-mix(in srgb, var(--bad) 30%, transparent); }
+.dt-chip--tile > span { position: relative; }
+.dt-chip-meter { width: 1.6em; height: 0.24em; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.dt-chip-meter i { display: block; height: 100%; border-radius: inherit; background: var(--acc); transform-origin: 0 50%; }
+.dt-chip--tile .dt-chip-roll > * { justify-content: flex-end; }
+.dt-chip--reset { gap: 0.3em; color: var(--dim); font-family: var(--text); font-weight: var(--w-medium); }
+.dt-chip--reset b { color: var(--ink); font-family: var(--mono); font-weight: var(--w-semibold); }
+.dt-chip--reset .dt-chip-roll > * { justify-content: flex-start; }
+/* OpenUI Live Replies: the Decision's own − and + on a weight, and the button that sends the pick */
+.dt-chip--weigh { gap: 0.24em; padding-inline: 0.34em 0.2em; }
+.dt-chip--weigh kbd { position: relative; display: grid; place-items: center; width: 0.8em; height: 0.8em; border-radius: var(--r-pill); overflow: hidden; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line); font: inherit; }
+.dt-chip--weigh kbd i { position: absolute; inset: 0; background: var(--acc); mix-blend-mode: screen; opacity: 0; }
+.dt-chip--weigh .dt-chip-roll { min-width: 0.7em; }
+.dt-chip--answer { padding: 0; background: none; box-shadow: none; font-family: var(--text); }
+.dt-chip--answer .dt-chip-roll, .dt-chip--answer .dt-chip-roll > * { height: 100%; }
+.dt-chip--answer .dt-chip-roll > * { justify-content: center; padding-inline: 0.5em; border-radius: 0.32em; background: var(--acc); color: var(--on-acc); }
+.dt-chip--answer [data-sent] { background: var(--raise-2); color: var(--acc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent); }
+.dt-chip--answer .prd-g { width: 0.9em; height: 0.9em; stroke-width: 2.6; }
 .dt-why-body { color: var(--dim); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: var(--lh-read); }
 /* the Why's points: an index of plain columns, each under a hairline (no pills, no bullets); --cols comes from the count */
 .dt-points { list-style: none; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px) clamp(16px, 2vw, 32px); margin-top: var(--flow-label); }
