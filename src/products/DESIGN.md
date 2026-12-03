@@ -71,6 +71,7 @@ src/products/
   motion.ts                      the one GSAP import: plugins registered, defaults set
   format.ts                      pad(): 1 -> "01", for an index (a product's number, a row's); a count stays a plain number
   arrive.ts                      onReveal(): run when the curtain lifts
+  iconOpen.ts                    a product page opening out of its plugin's icon, through a hole cut in the curtain
   scroll.ts                      scrollToY(), scrollToEl(), stepToY(), the wheel gate
   Cursor.tsx                     the pointer label ("Open") on links with data-cursor
   BackToTop.tsx                  the round frosted back-to-top button, on both pages
@@ -203,7 +204,7 @@ One trap: a token made from another token is resolved where it is declared (`:ro
 3. The surface adds the class `pp-branded`, which swaps `--acc` and `--on-acc` to the brand pair.
 4. Everything inside keeps using `--acc` and `--on-acc`. Never write a product's hex in CSS.
 
-Where the brand is allowed: a product's featured stage, its tile preview on the wall, its peek preview, its whole detail page (`<main class="dt pp-branded">`), and the page-change curtain, which takes a deep shade of the destination product (`color-mix(in oklch, <brand> 46%, #000000)`). The curtain carries the destination's name, at up to 17vw; a longer name is shrunk to fit between the page's gutters (`fitLabel()` in `App.tsx`), so no name runs off the screen.
+Where the brand is allowed: a product's featured stage, its tile preview on the wall, its peek preview, its whole detail page (`<main class="dt pp-branded">`), and the page-change curtain, which takes a deep shade of the destination product (`color-mix(in oklch, <brand> 46%, #000000)`). The curtain carries the destination's name, at up to 17vw; a longer name is shrunk to fit between the page's gutters (`fitLabel()` in `App.tsx`), so no name runs off the screen. A product with an `icon` then opens out of it: the name gives way to the plugin's icon tile and the page opens through a hole in the curtain the tile's shape (`iconOpen.ts`).
 
 Where it is not: the hero, the catalogue chrome (filters, search, rows), the footer, the top bar.
 
@@ -407,6 +408,7 @@ Append an object to `products` in `data.ts`. Its position in the array is its nu
 | `links` | yes | `{ label, href }` buttons in the hero. May be empty. |
 | `blocks` | yes | the detail page. See the next section. |
 | `featured` | no | `true` gives it a full screen at the top of the main page |
+| `icon` | no | The plugin's own icon in bb, by its manifest's name (`stage/names.ts` PLUGIN_ICON_NAMES, drawn by `stage/pluginIcons.tsx`). Opening the product's page, the curtain's name gives way to it as an app tile in the product's colour, and the page opens out of it (`iconOpen.ts`: a hole the tile's shape grows past the screen's edges, corners squaring off, as the page starts its entrance). A first visit's Name in the noise comes first; without an icon the curtain lifts |
 | `shots` | no | the pictures on a `window`, `phone` or `browser` stage, as `Media` values in order: one screenshot for a window; two phone screens for an app (about 600 x 1240 each); the desktop page (16:10) then the phone page for a website. A missing one is a sample screen. |
 | `thumb` | no | path to `thumb.jpg` |
 | `seo` | real products | `{ title, description, keywords }` for search engines. `title`: at most 60 characters, what people search for first ("PR Dashboard: GitHub Pull Request Dashboard Plugin for bb"). `description`: 70 to 160 characters, what it is and why open it. `keywords`: the phrases the page should be found by; a test fails if one is not in the page's own copy. |

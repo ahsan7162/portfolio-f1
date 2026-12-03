@@ -72,6 +72,7 @@ export const products: Product[] = [
     hint: 'Filter it and recolour it, then press Edit and click the chart. Only the edit costs a model call.',
     stack: ['TypeScript', 'React', 'OpenUI Lang', 'MCP', 'Zod'],
     stage: 'dash-demo',
+    icon: 'LayoutDashboard',
     featured: true,
     seo: {
       title: 'bb Dashboards: AI Dashboards You Keep, a Plugin for bb',
@@ -284,6 +285,7 @@ export const products: Product[] = [
     hint: 'Tick a box, or type / on an empty line, and watch the file it writes.',
     stack: ['TypeScript', 'React', 'Tiptap 3', 'ProseMirror', 'highlight.js'],
     stage: 'md-demo',
+    icon: 'FileText',
     featured: true,
     thumb: `${mw}/thumb.jpg`,
     seo: {
@@ -460,6 +462,7 @@ export const products: Product[] = [
     stack: ['TypeScript', 'React', 'GraphQL', 'GitHub REST', 'Zod'],
     featured: true,
     stage: 'pr-demo',
+    icon: 'GitPullRequest',
     seo: {
       title: 'PR Dashboard: GitHub Pull Request Dashboard Plugin for bb',
       description: 'See why each GitHub pull request is stuck, then send failing CI and review comments to an AI agent, without leaving bb. Free, open-source bb plugin.',
@@ -672,6 +675,7 @@ export const products: Product[] = [
     stack: ['TypeScript', 'React', 'OAuth + PKCE', 'Atlassian Rovo MCP'],
     featured: true,
     stage: 'jira-demo',
+    icon: 'Columns2',
     seo: {
       title: 'Jira Board: Your Jira Cloud Tickets Inside bb, a bb Plugin',
       description: 'Every Jira ticket assigned to you in one list inside bb: filter, group, change status and assign tickets by keyboard. A free, open-source bb plugin.',
@@ -911,6 +915,7 @@ export const products: Product[] = [
     hint: 'Play the week or drag it: every verdict is the plugin’s own rule, on sample data.',
     stack: ['TypeScript', 'React', 'ccusage'],
     stage: 'usage-demo',
+    icon: 'Gauge',
     seo: {
       title: 'Usage Explorer: Claude Code Usage & Cost Tracker for bb',
       description: 'Track AI coding cost by session, day and model across Claude Code, Codex and Gemini CLI, with your Claude plan limits. A free bb plugin built on ccusage.',
@@ -1017,6 +1022,7 @@ export const products: Product[] = [
     stack: ['TypeScript', 'React', 'OpenUI Lang', 'Zod'],
     featured: true,
     stage: 'openui-demo',
+    icon: 'AppWindow',
     seo: {
       title: 'OpenUI Live Replies: Generative UI for bb Agents',
       description: 'Any agent in bb answers in live UI: dashboards, plans, decisions, quizzes and forms you click, and your click goes back as your next message. MIT.',

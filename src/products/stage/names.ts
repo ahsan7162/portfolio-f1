@@ -57,3 +57,10 @@ export type ChapterSceneName = keyof typeof CHAPTER_STEPS;
  */
 export const HEAD_CHIP_COUNT = { 'pr:head': 2, 'jira:head': 2, 'dash:head': 2, 'md:head': 2, 'usage:head': 2, 'oui:head': 2 } as const;
 export type HeadChipsName = keyof typeof HEAD_CHIP_COUNT;
+
+/**
+ * Each plugin's own icon in bb, by the name its manifest (package.json, bb.icon) gives: a lucide icon, or for Usage
+ * Explorer the gauge in its assets/icon.svg. stage/pluginIcons.tsx draws each one.
+ */
+export const PLUGIN_ICON_NAMES = ['LayoutDashboard', 'FileText', 'GitPullRequest', 'Columns2', 'Gauge', 'AppWindow'] as const;
+export type PluginIconName = (typeof PLUGIN_ICON_NAMES)[number];

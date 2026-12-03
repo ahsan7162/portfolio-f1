@@ -11,9 +11,12 @@ import { Detail } from './detail/Detail';
 import { Home } from './home/Home';
 import { gsap, reducedMotion, ScrollTrigger } from './motion';
 import { hasSeen, markSeen } from './noise';
+import { openFromIcon } from './iconOpen';
 import { dockName, dockTarget, startNoise, type Noise } from './noisePlay';
 import { onLeave, parseRoute, usePath } from './router';
 import { focusOn, scrollToEl, scrollToY, setLenis, wheelGate } from './scroll';
+import { PLUGIN_ICON_NAMES, type PluginIconName } from './stage/names';
+import { PluginIcon } from './stage/pluginIcons';
 import './styles/shell.css';
 
 /** The curtain takes a deep shade of the product it opens onto (shell.css); the list's curtain stays dark neutral. */
@@ -21,6 +24,13 @@ function tint(curtain: HTMLElement | null, brand?: string) {
   if (!curtain) return;
   curtain.toggleAttribute('data-branded', !!brand);
   if (brand) curtain.style.setProperty('--brand', brand);
+}
+
+/** The icon the page opens out of: the product's own, in its colour (iconOpen.ts). */
+function showIcon(icon: HTMLElement | null, name?: PluginIconName, brand?: string) {
+  if (!icon) return;
+  icon.querySelectorAll<HTMLElement>('[data-name]').forEach(g => { g.hidden = g.dataset.name !== name; });
+  if (brand) Object.entries(brandVars(brand)).forEach(([k, v]) => icon.style.setProperty(k, String(v)));
 }
 
 /**
@@ -52,6 +62,9 @@ export function App() {
   const product = route.page === 'detail' ? products.find(p => p.slug === route.slug) : undefined;
   const curtain = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const icon = useRef<HTMLElement>(null);
+  /** The arrival playing now, so a page change can stop it. */
+  const lifting = useRef<gsap.core.Animation | null>(null);
   /** The curtain is covering the page: on first load, and after a link's leaving wipe. */
   const covered = useRef(true);
   /** False until the first page has been shown: focus is only moved on a change of page, never on load. */
@@ -59,7 +72,7 @@ export function App() {
   /** A first visit's field, laid on the curtain as it rises, found and grown once the page behind has mounted. */
   const noise = useRef<Noise | null>(null);
   /** The page the visit starts on: its name and colour go on the first curtain. */
-  const [first] = useState(() => ({ name: product?.name ?? 'Products', brand: product?.brand }));
+  const [first] = useState(() => ({ name: product?.name ?? 'Products', brand: product?.brand, icon: product?.icon }));
 
   // The first name is on screen from the start: fit it now, again once the display font is in, and when the screen changes.
   useLayoutEffect(() => {
@@ -85,6 +98,12 @@ export function App() {
       scrollAt.set(window.location.pathname, window.scrollY);
       const next = parseRoute(to.split('#')[0]);
       const target = next.page === 'detail' ? products.find(p => p.slug === next.slug) : undefined;
+      // an opening still under way hands the curtain back whole
+      lifting.current?.kill();
+      if (curtain.current) curtain.current.style.clipPath = '';
+      gsap.set(label.current, { autoAlpha: 1, scale: 1 });
+      gsap.set(icon.current, { autoAlpha: 0, scale: 1 });
+      showIcon(icon.current, target?.icon, target?.brand);
       if (label.current) label.current.textContent = target?.name ?? 'All products';
       fitLabel(label.current);
       tint(curtain.current, target?.brand);
@@ -130,7 +149,10 @@ export function App() {
       // title, so the title skips its own entrance (worked out here, before the page hears it is revealed).
       const dockTo = document.querySelector<HTMLElement>('h1.dt-name');
       setDocked(found && !!dockTo && !!label.current && !!dockTarget(label.current, dockTo));
-      markRevealed();
+      // A product with its own icon (and no first-visit field) opens out of that icon, and the page hears it is
+      // revealed only as it opens, so it fills in as it lands.
+      const opens = !found && !!product?.icon && !reducedMotion() && !!curtain.current && !!label.current && !!icon.current;
+      if (!opens) markRevealed();
       // A new page: keyboard and screen-reader focus starts at its heading, as it would after a real page load.
       if (arrived.current) focusOn(document.querySelector('h1'));
       arrived.current = true;
@@ -145,7 +167,9 @@ export function App() {
       const dock = found && title && label.current ? dockTarget(label.current, title) : null;
       lift = dock && curtain.current && label.current
         ? dockName(curtain.current, label.current, title!, dock)
-        : gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.55, ease: 'power3.inOut' });
+        : opens ? openFromIcon(curtain.current!, label.current!, icon.current!, markRevealed)
+          : gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.55, ease: 'power3.inOut' });
+      lifting.current = lift;
     });
     return () => { cancelled = true; cancelAnimationFrame(refresh); lift?.kill(); };
   }, [path, product, route.page]);
@@ -155,6 +179,9 @@ export function App() {
       <a className="pp-skip pp-mono" href="#content" onClick={e => { e.preventDefault(); scrollToEl(document.querySelector('h1'), 24, true); }}>Skip to content</a>
       {product ? <Detail key={product.slug} product={product} /> : route.page === 'system' ? <Suspense fallback={null}><System /></Suspense> : <Home />}
       <div className="pp-curtain" ref={curtain} aria-hidden="true" data-branded={first.brand ? '' : undefined} style={first.brand ? brandVars(first.brand) : undefined}><span className="pp-display" ref={label}>{first.name}</span></div>
+      <i className="pp-curtain-icon" ref={icon} aria-hidden="true" style={first.brand ? brandVars(first.brand) : undefined}>
+        {PLUGIN_ICON_NAMES.map(n => <span key={n} data-name={n} hidden={n !== first.icon}><PluginIcon name={n} /></span>)}
+      </i>
       <Cursor />
       <Vitals />
     </>

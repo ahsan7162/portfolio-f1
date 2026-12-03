@@ -1,4 +1,4 @@
-import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName, HeadChipsName } from './stage/names';
+import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName, HeadChipsName, PluginIconName } from './stage/names';
 
 /** What a product is. Adding a kind here adds its filter, its stage frame and its Get-it slot. */
 export type Kind = 'plugin' | 'app' | 'site';
@@ -248,6 +248,8 @@ export interface Product {
   /** Leads the main page with a full screen of its own. */
   featured?: boolean;
   stage: StageKind;
+  /** The plugin's own icon in bb, by its manifest's name. The featured stage opens out of it. */
+  icon?: PluginIconName;
   /** Which of the sample-screen variants a dummy product shows (0, 1 or 2). */
   variant?: number;
   /**
