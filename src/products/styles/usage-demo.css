@@ -48,6 +48,11 @@
 .ued-range { display: block; width: 100%; height: 24px; margin: 10px 0 2px; accent-color: var(--acc); cursor: pointer; }
 /* each day's name where that day starts on the track */
 .ued-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-family: var(--mono); font-size: 0.75rem; color: var(--dim); }
+/* given marks (the week block), each day's name centred under where the thumb stands at its mark (the thumb's centre
+   runs from half its width in to half its width short of the end), lit while the thumb is on it */
+.ued-days--marks { --thumb: 16px; position: relative; display: block; height: 1lh; }
+.ued-days--marks span { position: absolute; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f)); translate: -50% 0; transition: color 0.3s ease-out; }
+.ued-days--marks [data-on] { color: var(--ink); }
 
 /* A narrow window: the tiles become rows (label and figure, then the verdict), the projection and reset lines go. */
 @container ued (max-width: 600px) {

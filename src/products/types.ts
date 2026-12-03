@@ -53,6 +53,8 @@ export type Block =
   | { type: 'stage' }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
+  /** Usage Explorer's own limits screen over its sample week, played a day at a time by the scroll (Week.tsx), in the stage's place. */
+  | { type: 'week'; label: string }
   /**
    * A sentence that strikes the old way and writes the product's way in: `lead`, then `was` struck and replaced by
    * `now`. Both readings must be true sentences. `as` draws the old way as it really looks; tabs take a list and a

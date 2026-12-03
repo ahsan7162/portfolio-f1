@@ -59,6 +59,7 @@ export const CATALOG: Entry[] = [
   { type: 'rules', name: 'Rules', use: 'A product’s own rules, as switches', group: 'Let them try', glyph: [R(4, 5, 10, 6), R(4, 15, 10, 6), F(20, 4, 16, 20)] },
   { type: 'compose', name: 'Compose', use: 'Pick parts, watch the text write itself', group: 'Let them try', glyph: [R(4, 5, 11, 5), R(4, 13, 11, 5), F(18, 4, 18, 20)] },
   { type: 'strike', name: 'Strike', use: 'The old way struck, the product’s way written in', group: 'Tell it', glyph: [L(4, 7, 22, 4), L(4, 16, 16, 4), L(3, 18, 18, 1), F(23, 15, 14, 6)] },
+  { type: 'week', name: 'Week', use: 'Usage Explorer’s week, played by the scroll', group: 'Tell it', glyph: [L(4, 6, 14, 4), L(4, 13, 18, 2), F(24, 14, 3, 8), F(29, 10, 3, 12), F(34, 6, 3, 16), L(4, 25, 32, 1)] },
   { type: 'chapters', name: 'Chapters', use: 'One frame held still while the verb beside it changes', group: 'Tell it', glyph: [L(4, 8, 12, 4), L(4, 15, 9, 4), F(20, 4, 16, 18), L(4, 25, 32, 1)] },
   { type: 'replay', name: 'Replay', use: 'A stretch of time on fast-forward', group: 'Let them try', glyph: [L(4, 6, 10, 2), L(4, 11, 8, 2), L(4, 16, 10, 2), R(17, 8, 7, 7), F(27, 4, 9, 20)] },
   { type: 'prompts', name: 'Prompts', use: 'Suggested asks, and the screen each builds', group: 'Let them try', glyph: [R(4, 4, 32, 7), R(4, 14, 9, 5), R(15, 14, 9, 5), R(26, 14, 10, 5)] },

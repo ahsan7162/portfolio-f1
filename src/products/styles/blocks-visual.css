@@ -785,3 +785,19 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-st-tab i { flex: none; width: 0.85em; height: 0.85em; border-radius: 0.2em; background: var(--acc); }
 .bv-st-more { flex: none; padding: 0.7em 0.8em; color: var(--dim); font-family: var(--mono); }
 .bv-st-words { font-weight: inherit; }
+
+/* Scroll is time (Week.tsx): the plugin's limits screen at the stage's width, or as wide as a pinned screen leaves room
+   for (the window is 2.06 wide to 1 tall, the week bar under it 134px) */
+.bv-wk-screen { margin: var(--flow-label) auto 0; width: min(100%, 1040px, calc((100svh - 300px) * 2.06)); }
+/* held (Week.tsx pins where this matches): clear of the back-to-top button's column (shell.css .pp-up, 52px) either side */
+@media (min-width: 900px) and (pointer: fine) {
+  .bv-wk-screen { width: min(100% - 2 * (52px + var(--sp-16)), 1040px, calc((100svh - 300px) * 2.06)); }
+}
+/* the stage's own glow (detail.css .dt-stage-wrap::before): a soft pool of the product's colour as wide as the page, so
+   it shows round the screen; on the held box, so it stays with the screen while pinned */
+.bv-wk-pin { position: relative; isolation: isolate; }
+.bv-wk-pin::before {
+  content: ''; position: absolute; inset: 0 calc(-1 * var(--pad)) -6%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 20%, transparent), transparent);
+}
+.bv-wk-hold { aspect-ratio: 2.06; border-radius: var(--r-14); background: var(--raise); }

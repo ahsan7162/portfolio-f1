@@ -929,7 +929,8 @@ export const products: Product[] = [
       { label: 'ccusage', href: 'https://ccusage.com' },
     ],
     blocks: [
-      { type: 'stage' },
+      // the product itself, its week played by the scroll (Week.tsx), in the stage's place
+      { type: 'week', label: 'A week of it' },
       {
         type: 'statement',
         label: 'Why',

@@ -33,6 +33,7 @@ import { Keys } from './Keys';
 import { Route } from './Route';
 import { Replay } from './Replay';
 import { Chapters } from './Chapters';
+import { Week } from './Week';
 import { Strike } from './Strike';
 import { Rules } from './Rules';
 import { Scenes } from './Scenes';
@@ -74,6 +75,7 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   compose: Compose,
   replay: Replay,
   chapters: Chapters,
+  week: Week,
   strike: Strike,
   chips: Chips,
   cases: Cases,

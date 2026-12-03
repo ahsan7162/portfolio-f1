@@ -2,8 +2,10 @@
 // read and worded by the plugin's own rules (usageRules.ts), and the headline is the worst window's verdict, as on the
 // plugin. When it first comes into view the week plays to four moments and holds on each; dragging the week takes over,
 // and Play carries on from where it is (from Monday once it has reached Thursday night). With reduced motion nothing
-// plays by itself, and Play steps to the next moment.
-import { useEffect, useId, useRef, useState } from 'react';
+// plays by itself, and Play steps to the next moment. Given a `minute`, it shows that minute instead (the week block's
+// scroll drives it): no play of its own, and a drag of the week is passed to `onSeek`. Given `marks` (one minute a
+// day, in order), the week bar runs from the first to the last and names each day under where the thumb stands at it.
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { gsap, reducedMotion } from '../motion';
 import type { DemoProps } from '../types';
 import { fmtDuration, leadOf, projectionOf, readWindow, verdictOf, type WindowRead } from './usageRules';
@@ -30,7 +32,7 @@ function Tile({ r, blockCost }: { r: WindowRead; blockCost: number | null }) {
   );
 }
 
-export function UsageDemo({ active }: DemoProps) {
+export function UsageDemo({ active, minute: held, onSeek, marks }: DemoProps & { minute?: number; onSeek?: (minute: number) => void; marks?: number[] }) {
   const id = useId();
   const [minute, setMinute] = useState(REST);
   const [playing, setPlaying] = useState(false);
@@ -62,16 +64,20 @@ export function UsageDemo({ active }: DemoProps) {
   // The first time it is on screen, the week plays by itself; off screen it waits. (Through a ref: only `active` reruns it.)
   const first = useRef(play);
   useEffect(() => { first.current = () => { played.current = true; go(START); play(); }; });
+  const ctl = held !== undefined;
   useEffect(() => {
+    if (ctl) return;
     if (active && !played.current && !reducedMotion()) first.current();
     if (!active) run.current?.pause(); else run.current?.resume();
-  }, [active]);
+  }, [active, ctl]);
   // Unmounting (or React's test remount) stops the week and lets a fresh mount play it again.
   useEffect(() => () => { run.current?.kill(); run.current = null; played.current = false; }, []);
 
-  const mo = momentAt(minute);
-  const reads = mo.windows.map(w => readWindow(w, nowAt(minute)));
+  const now = ctl ? held : minute;
+  const mo = momentAt(now);
+  const reads = mo.windows.map(w => readWindow(w, nowAt(now)));
   const head = verdictOf(leadOf(reads));
+  const [lo, hi] = marks ? [marks[0], marks[marks.length - 1]] : [0, WEEK_MINUTES - 1];
   const chips = [mo.burn !== null ? `${usd.format(mo.burn)}/h right now` : 'Idle right now', `${fmtCost(mo.today)} today`, `${fmtCost(mo.week)} this week`];
 
   return (
@@ -90,15 +96,23 @@ export function UsageDemo({ active }: DemoProps) {
       </div>
       <div className="ued-week">
         <div className="ued-when">
-          <label className="ued-clock" htmlFor={id}>{clockAt(minute)}</label>
-          <button type="button" className="pp-btn pp-btn--ghost ued-play" onClick={() => (playing ? stop() : play())}>{playing ? 'Pause' : 'Play the week'}</button>
+          <label className="ued-clock" htmlFor={id}>{clockAt(now)}</label>
+          {!ctl && <button type="button" className="pp-btn pp-btn--ghost ued-play" onClick={() => (playing ? stop() : play())}>{playing ? 'Pause' : 'Play the week'}</button>}
         </div>
         <input
-          id={id} className="ued-range" type="range" min={0} max={WEEK_MINUTES - 1} step={15} value={Math.round(minute)}
-          aria-label="Time in the sample week" aria-valuetext={clockAt(minute)}
-          onPointerDown={stop} onKeyDown={stop} onChange={e => { stop(); go(Number(e.target.value)); }}
+          id={id} className="ued-range" type="range" min={lo} max={hi} step={ctl ? 1 : 15} value={Math.round(now)}
+          aria-label="Time in the sample week" aria-valuetext={clockAt(now)}
+          onPointerDown={stop} onKeyDown={stop} onChange={e => { stop(); if (ctl) onSeek?.(Number(e.target.value)); else go(Number(e.target.value)); }}
         />
-        <div className="ued-days" aria-hidden="true">{DAYS.map(d => <span key={d}>{d.slice(0, 3)}</span>)}</div>
+        {marks ? (
+          <div className="ued-days ued-days--marks" aria-hidden="true">
+            {marks.map(m => (
+              <span key={m} data-on={Math.round(now) === m || undefined} style={{ '--f': (m - lo) / (hi - lo) } as CSSProperties}>{DAYS[Math.floor(m / 1440)].slice(0, 3)}</span>
+            ))}
+          </div>
+        ) : (
+          <div className="ued-days" aria-hidden="true">{DAYS.map(d => <span key={d}>{d.slice(0, 3)}</span>)}</div>
+        )}
       </div>
     </div>
   );
