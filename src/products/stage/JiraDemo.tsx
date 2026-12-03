@@ -96,6 +96,7 @@ export function JiraDemo({ active, onTally, scene, still }: DemoProps & { still?
     setS(n);
   };
 
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only a new state redraws; act is the demo's own updater
   useLayoutEffect(() => { if (still && still !== now.current) act(() => still); }, [still]);
 
   const count = J.tally(s);

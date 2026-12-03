@@ -13,7 +13,7 @@ function Was({ block }: { block: BlockProps<'strike'>['block'] }) {
   const was = Array.isArray(block.was) ? block.was : [block.was];
   switch (block.as) {
     case 'code': return <code className="bv-st-code">{was[0]}</code>;
-    case 'typed': return <span className="bv-st-typed">{[...was[0]].map((c, i) => <span key={i}>{c}</span>)}<i /></span>;
+    case 'typed': return <span className="bv-st-typed">{[...new Intl.Segmenter().segment(was[0])].map(({ segment, index }) => <span key={index}>{segment}</span>)}<i /></span>;
     case 'badge': return <span className="bv-st-badge"><G n="pr" />{was[0]}</span>;
     case 'tabs': return (
       <span className="bv-st-tabs">{was.map(t => <span className="bv-st-tab" key={t}><i />{t}</span>)}{block.more ? <span className="bv-st-more">+{block.more}</span> : null}</span>

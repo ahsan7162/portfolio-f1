@@ -26,17 +26,18 @@ export function Chapters({ block, product }: BlockProps<'chapters'>) {
   const [at, setAt] = useState(() => (reducedMotion() ? last : 0));
   const [scene, setScene] = useState<ChapterScene | null>(null);
   const stamp = block.chapters.find(c => c.stamp)?.stamp;
+  const name = block.scene;
 
   useEffect(() => {
     let live = true;
-    void CHAPTER_SCENES[block.scene]().then(m => {
+    void CHAPTER_SCENES[name]().then(m => {
       if (!live) return;
       setScene(m.default);
       // the drawing changes the section's height, and the pin measures it
       requestAnimationFrame(() => ScrollTrigger.refresh());
     });
     return () => { live = false; };
-  }, [block.scene]);
+  }, [name]);
 
   // The frame is drawn at a desktop width and scaled into its column, no taller than the screen leaves room for.
   useLayoutEffect(() => {

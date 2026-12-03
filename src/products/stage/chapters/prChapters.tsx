@@ -33,6 +33,7 @@ function story(at: number): RowData {
 }
 
 function Draw({ at }: { at: number }) {
+  // oxlint-disable-next-line oxc/no-map-spread -- a few groups, redrawn once a chapter
   const groups = rows(START).map(g => ({ ...g, prs: g.prs.map(p => (p.number === PR.number ? story(at) : p)) }));
   return (
     <div className="prd">

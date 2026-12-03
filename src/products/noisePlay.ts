@@ -46,7 +46,7 @@ export function startNoise(curtain: HTMLElement, label: HTMLElement, p: Product)
     }
   }
   field.appendChild(frag);
-  const found = [...name].map((_, k) => mid * cols + from + k);
+  const found = Array.from(new Intl.Segmenter().segment(name), (_, k) => mid * cols + from + k);
   const isName = new Set(found);
 
   // the shimmer: a few letters a beat brighten and step on to another of the product's letters

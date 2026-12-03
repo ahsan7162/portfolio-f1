@@ -112,6 +112,7 @@ export const HEAD_CHIPS: Record<HeadChipsName, HeadChips> = {
       </span>,
       <span className="dt-chip dt-chip--dash" key="dash">
         <span className="dt-chip-filter dt-chip-roll">{CHANNELS.map((ch, i) => <b key={ch} data-still={i === 1 ? '' : undefined}>{CHANNEL_NAMES[ch]}</b>)}</span>
+        {/* oxlint-disable-next-line react/no-array-index-key -- the bars, by their place */}
         <span className="dt-chip-bars">{BARS[1].map((h, i) => <i key={i} style={{ transform: `scaleY(${h})` }} />)}</span>
         <span className="dt-chip-calls"><b>0</b> model calls</span>
       </span>,
@@ -143,6 +144,7 @@ export const HEAD_CHIPS: Record<HeadChipsName, HeadChips> = {
         <span className="dt-chip-box"><i data-still="" /><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 6.3l2.3 2.3 4.6-5" pathLength={1} /></svg></span><span className="dt-chip-text"><i /><i /></span>
       </span>,
       <span className="dt-chip dt-chip--diff" key="diff">
+        {/* oxlint-disable-next-line react/no-array-index-key -- the file's lines, by their place */}
         <span className="dt-chip-file">{[0.9, 0.62, 0.78, 0.5, 0.7].map((w, i) => <i key={i} style={{ width: `${w * 100}%` }} data-touched={i === 2 ? '' : undefined} data-still={i === 2 ? '' : undefined} />)}</span>
         <span className="dt-chip-count" data-still=""><b>+1</b> <s>−1</s></span>
       </span>,
@@ -170,9 +172,11 @@ export const HEAD_CHIPS: Record<HeadChipsName, HeadChips> = {
       <span className="dt-chip dt-chip--tile" key="tile">
         <i data-wash="tight" /><i data-wash="out" />
         <span className="dt-chip-meter"><i style={{ transform: `scaleX(${SESSION[1].frac})` }} /></span>
+        {/* oxlint-disable-next-line react/no-array-index-key -- the moments of the week, by their place */}
         <span className="dt-chip-roll">{SESSION.map((s, i) => <b key={i} data-still={i === 1 ? '' : undefined}>{s.left}</b>)}</span>left
       </span>,
       <span className="dt-chip dt-chip--reset" key="reset">
+        {/* oxlint-disable-next-line react/no-array-index-key -- the moments of the week, by their place */}
         <span>Resets in</span><span className="dt-chip-roll">{SESSION.map((s, i) => <b key={i} data-still={i === 1 ? '' : undefined}>{s.resets}</b>)}</span>
       </span>,
     ],
