@@ -1,6 +1,6 @@
 // A product's own page: the furniture (top bar, hero, next product) around the blocks the product lists.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { onReveal } from '../arrive';
+import { onReveal, takeDocked } from '../arrive';
 import { BackToTop } from '../BackToTop';
 import { brandVars } from '../brand';
 import { products } from '../data';
@@ -36,11 +36,13 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const name = gsap.from('.dt-ch', { yPercent: 118, duration: 0.55, ease: 'expo.out', stagger: { amount: 0.2 } });
       const intro = gsap.timeline({ paused: true })
-        .from('.dt-ch', { yPercent: 118, duration: 0.55, ease: 'expo.out', stagger: { amount: 0.2 } })
+        .add(name, 0)
         // The button row moves as one: .pp-btn has its own transform transition and :active scale.
         .from('[data-in]', { y: 20, autoAlpha: 0, duration: 0.45, ease: 'expo.out', stagger: 0.04 }, 0.1);
-      const cancel = onReveal(() => intro.play());
+      // A first visit's curtain flies the name onto this title (Name in the noise): the title is already in place.
+      const cancel = onReveal(() => { if (takeDocked()) { intro.remove(name); name.progress(1).kill(); } intro.play(); });
       const next = nextRef.current;
       if (next) {
         gsap.from(next, {

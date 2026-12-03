@@ -19,3 +19,9 @@ export function markRevealed() {
   waiting.forEach(start => start());
   waiting.clear();
 }
+
+/** The curtain carried the product's name onto the page title itself (Name in the noise): the title skips its entrance. */
+let docked = false;
+export function setDocked(on: boolean) { docked = on; }
+/** Whether the title was docked by the curtain; asking clears it. */
+export function takeDocked() { const d = docked; docked = false; return d; }

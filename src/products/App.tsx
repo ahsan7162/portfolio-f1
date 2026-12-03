@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Vitals } from '@/components/Vitals';
 import { startLenis } from '@/motion/lenis';
-import { markCovered, markRevealed } from './arrive';
+import { markCovered, markRevealed, setDocked } from './arrive';
 import { brandVars } from './brand';
 import { Cursor } from './Cursor';
 import { products } from './data';
@@ -10,6 +10,8 @@ import { homeMeta, productMeta, systemMeta } from './seo';
 import { Detail } from './detail/Detail';
 import { Home } from './home/Home';
 import { gsap, reducedMotion, ScrollTrigger } from './motion';
+import { hasSeen, markSeen } from './noise';
+import { dockName, dockTarget, startNoise, type Noise } from './noisePlay';
 import { onLeave, parseRoute, usePath } from './router';
 import { focusOn, scrollToEl, scrollToY, setLenis, wheelGate } from './scroll';
 import './styles/shell.css';
@@ -54,6 +56,8 @@ export function App() {
   const covered = useRef(true);
   /** False until the first page has been shown: focus is only moved on a change of page, never on load. */
   const arrived = useRef(false);
+  /** A first visit's field, laid on the curtain as it rises, found and grown once the page behind has mounted. */
+  const noise = useRef<Noise | null>(null);
   /** The page the visit starts on: its name and colour go on the first curtain. */
   const [first] = useState(() => ({ name: product?.name ?? 'Products', brand: product?.brand }));
 
@@ -84,6 +88,9 @@ export function App() {
       if (label.current) label.current.textContent = target?.name ?? 'All products';
       fitLabel(label.current);
       tint(curtain.current, target?.brand);
+      // A first visit to a product: the rising curtain already carries that product's field (one loader, not two).
+      noise.current?.kill();
+      noise.current = target && !reducedMotion() && curtain.current && label.current && !hasSeen(target.slug) ? startNoise(curtain.current, label.current, target) : null;
       covered.current = true;
       markCovered();
       gsap.fromTo(curtain.current, { yPercent: 100 }, { yPercent: 0, duration: reducedMotion() ? 0 : 0.45, ease: 'power3.inOut', onComplete: resolve });
@@ -97,16 +104,32 @@ export function App() {
     scrollToY(covered.current ? 0 : scrollAt.get(path) ?? 0, true);
     const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
     if (!covered.current) { markRevealed(); return () => cancelAnimationFrame(refresh); }
-    let lift: gsap.core.Tween | undefined;
+    let lift: gsap.core.Animation | undefined;
     let cancelled = false;
     // Wait for the display font (the first thing seen is a name set huge), then for the new page's
     // first two frames, so its layout work is done before the curtain starts to move.
     const settled = new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
-    void Promise.all([Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]), settled]).then(() => {
+    void Promise.all([Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]), settled]).then(async () => {
       if (cancelled) return;
+      // The name is found only now, with the page mounted behind the curtain: a page still mounting would make the
+      // find skip to its end. Then the curtain lifts as it always does.
+      const n = noise.current;
+      // Back or Forward while it played: it belongs to the page left behind
+      if (n && n.slug !== product?.slug) { n.kill(); noise.current = null; }
+      let found = false;
+      if (n && product && n.slug === product.slug) {
+        await n.reveal();
+        if (cancelled) return;
+        noise.current = null;
+        markSeen(product.slug);
+        found = true;
+      }
       covered.current = false;
       ScrollTrigger.refresh();
-      // The page's own entrance starts with the lift, so the two read as one movement.
+      // The page's own entrance starts with the lift, so the two read as one movement. A found name is docked onto the
+      // title, so the title skips its own entrance (worked out here, before the page hears it is revealed).
+      const dockTo = document.querySelector<HTMLElement>('h1.dt-name');
+      setDocked(found && !!dockTo && !!label.current && !!dockTarget(label.current, dockTo));
       markRevealed();
       // A new page: keyboard and screen-reader focus starts at its heading, as it would after a real page load.
       if (arrived.current) focusOn(document.querySelector('h1'));
@@ -117,7 +140,12 @@ export function App() {
         ScrollTrigger.refresh();
         scrollToEl(document.getElementById(window.location.hash.slice(1)), 24, true);
       }
-      lift = gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.55, ease: 'power3.inOut' });
+      // A found name flies onto the page title instead, and the curtain fades around it (the board's "settle").
+      const title = document.querySelector<HTMLElement>('h1.dt-name');
+      const dock = found && title && label.current ? dockTarget(label.current, title) : null;
+      lift = dock && curtain.current && label.current
+        ? dockName(curtain.current, label.current, title!, dock)
+        : gsap.to(curtain.current, { yPercent: -100, duration: reducedMotion() ? 0 : 0.55, ease: 'power3.inOut' });
     });
     return () => { cancelled = true; cancelAnimationFrame(refresh); lift?.kill(); };
   }, [path, product, route.page]);
