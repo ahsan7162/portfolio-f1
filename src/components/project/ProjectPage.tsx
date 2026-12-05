@@ -192,10 +192,10 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
 
   return (
     <div ref={root} className="relative">
-      {/* The opening shot's light (desktop): a vignette, and a dark, blurred foot for the title. Lit only while the camera is in. */}
+      {/* The opening shot's light (desktop): a vignette, and a dark foot for the title (no blur: a backdrop filter over the whole screen costs every frame). Lit only while the camera is in. */}
       <div data-shade aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] hidden lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_40%_30%,transparent_50%,rgb(0_0_0/0.6)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--carbon)_0,color-mix(in_srgb,var(--carbon)_90%,transparent)_50%,transparent_72%)] backdrop-blur-[6px] [mask-image:linear-gradient(to_top,#000_50%,transparent_72%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--carbon)_0,var(--carbon)_50%,color-mix(in_srgb,var(--carbon)_92%,transparent)_60%,color-mix(in_srgb,var(--carbon)_60%,transparent)_72%,transparent_88%)]" />
         <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-carbon/80 to-transparent" />
       </div>
       {/* The stage: sticky beside the text on desktop, above it on phones. data-cam is the camera: in on the product, edge to edge, as the page opens. */}
