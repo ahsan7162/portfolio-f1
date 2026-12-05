@@ -225,7 +225,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     });
     const hide = (f: HTMLElement) => {
       plays.get(f)?.kill();
-      if (motion) ctx.add(() => gsap.to(f, { opacity: 0, duration: 0.3, ease: EASE.in }));
+      // Out at once (an out ease): the new frame's number lands where the old one stood.
+      if (motion) ctx.add(() => gsap.to(f, { opacity: 0, duration: 0.2, ease: EASE.out }));
       else f.style.opacity = '0';
     };
 
