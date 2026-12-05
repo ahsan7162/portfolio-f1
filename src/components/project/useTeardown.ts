@@ -41,6 +41,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const anchors = all('[data-anchor]').sort((a, b) => Number(a.parentElement!.dataset.plate) - Number(b.parentElement!.dataset.plate));
 
     const fly = rig.parentElement!, cam = fly.parentElement!, stage = cam.parentElement!, shade = el.querySelector<HTMLElement>('[data-shade]'), cue = el.querySelector<HTMLElement>('[data-cue]'), intro = one('[data-intro]');
+    const tip = el.querySelector<HTMLElement>('[data-tip]'), readout = el.querySelector<HTMLElement>('[data-readout]');
     // p: through the intro; s: through the product's beat (desktop); f: folded back flat (first 60%), then slid off, for the next project.
     const st = { p: 0, s: 0, f: 0 }, ld = { p: motion ? 0 : 1 };
     // The camera shot needs the full-width title card: desktop only. There the title dissolves
@@ -71,6 +72,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const card = wide() ? 1 - clamp(st.p / 0.45) : 1;
       if (shade) { shade.style.opacity = String(card); shade.style.visibility = card > 0 ? '' : 'hidden'; }
       if (cue) cue.style.opacity = String(card);
+      // Once the run starts, the readout takes the cue's place.
+      if (readout) readout.style.opacity = String(1 - card);
       intro.style.opacity = wide() ? String(card) : '';
       // The product's beat: it plays on a loop while it holds the screen alone.
       const beat = motion && wide() && st.p > 0.6 && st.s < 0.45;
@@ -166,6 +169,12 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         cut('s', '[data-show]', 'top 30%', 'bottom 62%');
       }
       gsap.fromTo(all('[data-head]'), { scaleX: 0 }, { scaleX: 1, ease: EASE.none, scrollTrigger: { scroller, trigger: one('[data-chapters]'), start: 'top 62%', end: 'bottom 38%', scrub: true } });
+      // The playhead's tip rides the end of the run; the readout counts it.
+      const parts = t.featured ? `${top + 1} layers` : `${t.panels!.length} panels`;
+      ScrollTrigger.create({ scroller, trigger: one('[data-chapters]'), start: 'top 62%', end: 'bottom 38%', onUpdate: self => {
+        if (tip) tip.style.left = `${(self.progress * 100).toFixed(2)}%`;
+        if (readout) readout.textContent = `Run ${Math.round(self.progress * 100)}% · ${parts}`;
+      } });
       secs.forEach((sec, i) => ScrollTrigger.create({
         scroller, trigger: sec, start: 'top 62%', end: 'bottom 38%',
         onToggle: self => { if (self.isActive) setActive(i); else if (active === i) setActive(-1); },

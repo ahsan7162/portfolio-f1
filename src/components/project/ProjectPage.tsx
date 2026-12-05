@@ -48,6 +48,13 @@ function chapterRefs(t: Teardown, i: number) {
   return on.length ? ` · Ch ${on.join(' + ')}` : '';
 }
 
+/** A chapter's tag on the rail: the plates it isolates (L1+L2), the product, or the window it points at. */
+function railTag(t: Teardown, i: number) {
+  const pin = t.chapters[i].pin;
+  if ('layers' in pin) return pin.layers.map(n => `L${n}`).join('+');
+  return t.featured ? 'Product' : (t.panels![pin.panel ?? 0].name ?? 'Product');
+}
+
 /** Where a chapter's number is pinned, as its label says it: the layers, else the window or the product. */
 function pinLabel(t: Teardown, i: number) {
   const pin = t.chapters[i].pin;
@@ -198,12 +205,19 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
             <li key={h.title}>
               <button type="button" data-cell onClick={() => go(i)}
                 className="label group block w-full truncate border-l border-line px-3 pt-2 pb-3 text-left transition-colors duration-(--dur-hit) hover:text-fg data-[on]:text-fg">
-                <span className="text-mute group-data-[on]:text-ac2">{nn(i + 1)}</span> {h.title}
+                <span className="text-mute group-data-[on]:text-ac2">{nn(i + 1)}</span> {h.title} <span className="text-mute/60">{railTag(t, i)}</span>
               </button>
             </li>
           ))}
         </ol>
-        <span aria-hidden="true" className="absolute inset-x-20 bottom-6 block h-0.5"><span data-head className="block h-full origin-left bg-ac2" /></span>
+        <span aria-hidden="true" className="absolute inset-x-20 bottom-6 block h-0.5">
+          <span data-head className="block h-full origin-left bg-ac2" />
+          {/* The playhead: a needle through the run, a red triangle on it. */}
+          <span data-tip className="absolute -top-0.5 left-0 -ml-px h-3.5 w-0.5 bg-ac2 shadow-[0_0_14px_var(--ac)]">
+            <span className="absolute -top-1.5 -left-[5px] h-2 w-3 bg-ac2 [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+          </span>
+        </span>
+        <p data-readout aria-hidden="true" className="label absolute right-20 bottom-1 tabular-nums opacity-0" />
         <p data-cue aria-hidden="true" className="label absolute right-20 bottom-1 flex items-center gap-2">Scroll to run it, and take it apart <span className="inline-block rotate-90"><Arrow /></span></p>
       </nav>
     </div>
