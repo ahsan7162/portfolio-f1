@@ -255,7 +255,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const step = (self: ScrollTrigger) => {
       const F = shown.length, x = self.progress * F;
       show(forced ?? (self.isActive || self.progress === 1 ? Math.min(F - 1, Math.floor(x)) : -1));
-      const r = clamp((x - shown.indexOf(secs[0])) / secs.length);
+      // A frame rests at its middle (the stepper's stops): there a chapter's playhead stands on its own tick, and the end of the run at the end.
+      const r = clamp((x - shown.indexOf(secs[0]) - 0.5) / secs.length);
       heads.forEach(h => { h.style.transform = `scaleX(${r.toFixed(4)})`; });
       if (tip) tip.style.left = `${(r * 100).toFixed(2)}%`;
       pcts.forEach(p => { p.textContent = `${Math.round(r * 100)}%`; });
