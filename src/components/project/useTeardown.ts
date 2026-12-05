@@ -196,7 +196,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       if (!motion) { Object.assign(shot, to); lift.v = v; fold.f = nx.v = f1; mark(); return; }
       ctx.add(() => {
         gsap.to(shot, { ...to, duration: 1.5, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
-        gsap.to(lift, { v, duration: 1.5, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
+        // endArray: a plain array prop would tween as a string ("0,0.5,1"), and the stack's transform go NaN until it lands.
+        gsap.to(lift.v, { endArray: v, duration: 1.5, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
         gsap.to(fold, { f: f1, duration: 1.4, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
         gsap.to(nx, { v: f1, duration: 1.4, delay: f1 ? 0.45 : 0, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
       });
