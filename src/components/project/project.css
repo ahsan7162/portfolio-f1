@@ -1,0 +1,38 @@
+/* The project page's exploded stack (ProjectPage): plates in CSS 3D, posed from script (useTeardown). */
+.td-stage { container-type: size; perspective: 2600px; perspective-origin: 50% 35%; }
+/* The box the stack sits in: the card's 16:10 at rest. Flip (the archive's open and close) moves this box. */
+.td-fly { --w: min(92cqw, 140cqh); position: absolute; inset: 0; margin: auto; width: var(--w); height: calc(var(--w) * 0.625); }
+@media (min-width: 1024px) { .td-fly { --w: min(66cqw, 120cqh); right: 26cqw; } }
+.td-rig, .td-plate { position: absolute; inset: 0; transform-style: preserve-3d; }
+.td-rig { transform-origin: 50% 50%; }
+.td-plate { container-type: inline-size; }
+.td-face {
+  position: absolute; inset: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); box-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.9);
+  transition: opacity 0.35s, border-color 0.35s;
+}
+.td-product > .td-face, .td-ground > .td-face { background: var(--carbon); }
+/* The scene fills its plate: no illustration inset here. */
+.td-plate .proj-scene { transform: none; }
+.td-plate.is-dim > .td-face { opacity: 0.28; }
+.td-plate.is-pin > .td-face { border-color: var(--ac2); }
+
+/* A layer the data names: its number, name, role and parts, engraved on the plate. */
+.td-layer > .td-face { background-image: radial-gradient(rgb(255 255 255 / 0.07) 0.6px, transparent 0.9px); background-size: 2.5cqw 2.5cqw; }
+.td-copy { position: absolute; left: 26%; right: 6%; top: 50%; translate: 0 -50%; }
+.td-lno, .td-lrole { font: 600 2.1cqw/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.td-lname { display: block; margin: 1.2cqw 0; font: 800 6cqw/0.92 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; text-transform: uppercase; color: var(--fg); }
+.td-items { display: flex; flex-wrap: wrap; gap: 1.2cqw; margin-top: 2.4cqw; }
+.td-items li { font: 600 2.2cqw/1 var(--font-mono); padding: 1cqw 1.8cqw; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); }
+.is-pin .td-items li { border-color: color-mix(in srgb, var(--ac2) 60%, transparent); }
+.td-pinpt { position: absolute; left: 13%; top: 50%; width: 3cqw; aspect-ratio: 1; translate: -50% -50%; border: 1px solid var(--line); border-radius: 50%; }
+.is-pin .td-pinpt { border-color: var(--ac2); background: radial-gradient(var(--ac2) 32%, transparent 36%); }
+.td-anchor { position: absolute; right: 0; top: 50%; width: 1px; height: 1px; }
+
+/* An archive window lifted off its ground: the scene again, clipped to that window. */
+.td-clip > .td-face { border: 0; background: var(--carbon); clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 4px); }
+.td-edge { position: absolute; border: 1px solid transparent; border-radius: 4px; transition: border-color 0.35s; }
+.is-pin .td-edge { border-color: var(--ac2); }
+
+/* The two ends of the beam: on the floor of the stack, and level with its top plate. */
+.td-mark { position: absolute; width: 1px; height: 1px; }

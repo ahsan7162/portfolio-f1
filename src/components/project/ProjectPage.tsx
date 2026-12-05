@@ -1,0 +1,181 @@
+import { useRef, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
+import { Arrow } from '@/components/Arrow';
+import { Bars } from '@/components/dialogs/Bars';
+import type { Teardown } from '@/content/teardown';
+import { twoDigits as nn } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { motionEnabled } from '@/motion/prefs';
+import { Stack } from './Stack';
+import { useTeardown } from './useTeardown';
+import './project.css';
+
+export type PageEls = {
+  pane: RefObject<HTMLDivElement | null>;
+  bg?: RefObject<HTMLDivElement | null>;
+  bar?: RefObject<HTMLDivElement | null>;
+  /** The stack's box, which the archive's Flip moves between card and page. */
+  big?: RefObject<HTMLDivElement | null>;
+  info?: RefObject<HTMLDivElement | null>;
+  close?: RefObject<HTMLButtonElement | null>;
+};
+
+type Props = {
+  t: Teardown; next: Teardown; prev: Teardown;
+  /** Its place in what Previous and Next walk (1-based), and how many. */
+  pos: number; total: number;
+  onClose: () => void; onStep: (d: 1 | -1) => void;
+  /** Seconds before the product plays, once the page is in. */
+  autoplay: number;
+  els: PageEls;
+  closeLabel: string;
+  flipId?: string;
+  className?: string;
+  /** The pane's role and labels, and its key handling. */
+  pane?: HTMLAttributes<HTMLDivElement>;
+};
+
+/** Display words sized to the column (cqw), less its padding: the longest word fits (Hubot at 125% is ~0.79em a capital). */
+const fit = (s: string, max: string, whole = false): CSSProperties => {
+  const longest = whole ? s.length : Math.max(...s.split(/\s+/).map(w => w.length)) + 1;
+  return { fontSize: `min(${max}, ${(78 / (longest * 0.8)).toFixed(2)}cqw)` };
+};
+const SEC = 'relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:pb-32 lg:pl-20 lg:pr-12';
+
+/** Where a chapter's number is pinned, as its label says it: the layers, else the window or the product. */
+function pinLabel(t: Teardown, i: number) {
+  const pin = t.chapters[i].pin;
+  if ('layers' in pin) return pin.layers.map(n => `L${n} ${t.layers![n - 1].name}`).join(' + ');
+  return t.featured ? t.top! : (t.panels![pin.panel ?? 0].name ?? t.name);
+}
+
+/**
+ * A project as one page that scroll plays and takes apart (Playhead teardown). The product sits
+ * on a sticky stage beside the text and comes apart as you read; each highlight is a chapter that
+ * pins its number to the part or layer that produced it; the rail at the foot is the run.
+ */
+export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autoplay, els, closeLabel, flipId, className, pane }: Props) {
+  const { pane: paneRef, bg, bar, close } = els;
+  const sub = t.full.replace(t.name, '').replace(/^[:\s]+/, '');
+  const btn = 'label inline-flex items-center gap-2 px-2 py-2 transition-colors duration-(--dur-hit) hover:text-fg focus-visible:text-fg';
+  return (
+    <div ref={paneRef} data-lenis-prevent {...pane} className={cn('fixed inset-0 overflow-y-auto overscroll-contain text-fg', className)}>
+      <div ref={bg} aria-hidden="true" className="pointer-events-none fixed inset-0 bg-carbon" />
+      <div ref={bar} data-dhead className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-carbon/90 px-5 backdrop-blur-sm md:px-10 lg:px-20">
+        <p className="label flex min-w-0 items-center gap-4">
+          <span className="text-fg">Work</span>
+          <span className="tabular-nums">{nn(pos)} / {nn(total)}</span>
+          <span className="hidden truncate text-fg sm:inline">{t.name}</span>
+        </p>
+        <div className="flex items-center gap-1 md:gap-3">
+          <button type="button" onClick={() => onStep(-1)} className={btn} aria-label={`Previous project: ${prev.name}`}>
+            <span aria-hidden="true" className="inline-block rotate-180"><Arrow /></span><span className="hidden md:inline">Prev</span>
+          </button>
+          <button type="button" onClick={() => onStep(1)} className={btn} aria-label={`Next project: ${next.name}`}>
+            <span className="hidden md:inline">Next</span><Arrow />
+          </button>
+          <button ref={close} type="button" data-dclose onClick={onClose} aria-label={closeLabel}
+            className="group ml-2 grid size-11 place-items-center rounded-full border border-line transition-colors duration-(--dur-hit) hover:border-ac2">
+            <span aria-hidden="true" className="relative block size-3.5 transition-transform duration-(--dur-hit) group-hover:rotate-90">
+              <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 rotate-45 bg-fg" />
+              <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 -rotate-45 bg-fg" />
+            </span>
+          </button>
+        </div>
+      </div>
+      <Body key={t.id} {...{ t, next, pos, total, onStep, autoplay, els, flipId, sub }} />
+    </div>
+  );
+}
+
+function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<Props, 't' | 'next' | 'pos' | 'total' | 'onStep' | 'autoplay' | 'els' | 'flipId'> & { sub: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  const { big, info } = els;
+  useTeardown(t, root);
+  const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))] : [];
+  const n = t.highlights.length;
+
+  // A rail click scrolls its chapter to where it pins (just above the middle).
+  const go = (i: number) => {
+    const pane = root.current?.parentElement, sec = root.current?.querySelectorAll<HTMLElement>('[data-chapter]')[i];
+    if (!pane || !sec) return;
+    const top = sec.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 64;
+    pane.scrollTo({ top, behavior: motionEnabled() ? 'smooth' : 'auto' });
+  };
+
+  return (
+    <div ref={root} className="relative">
+      {/* The stage: sticky beside the text on desktop, above it on phones. */}
+      <div aria-hidden="true" className="td-stage pointer-events-none sticky top-16 z-10 h-[42svh] bg-carbon lg:z-0 lg:ml-[42%] lg:h-[calc(100svh-4rem)] lg:bg-transparent">
+        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)]" />
+        <Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} />
+        <span className="absolute inset-x-0 bottom-0 h-px bg-line lg:hidden"><span data-head className="block h-full origin-left bg-ac2" /></span>
+      </div>
+
+      <div ref={info} className="@container relative lg:-mt-[calc(100svh-4rem)] lg:w-[42%]">
+        <section data-intro className={SEC}>
+          <p data-din className="label">{nn(pos)}{sub && ` · ${sub}`} · {t.where} · {t.when}</p>
+          <h2 id="projTitle" data-din className="display mt-6 leading-[0.9]" style={fit(t.name, '7.5rem')}>{t.name}<span className="text-ac2">.</span></h2>
+          <p data-din className="mt-8 text-xl font-semibold font-stretch-semi-expanded md:text-2xl">{t.headline}</p>
+          {t.lede && <p data-din className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-mute">{t.lede}</p>}
+          <ul data-din className="mt-7 flex flex-wrap gap-2" aria-label={`${t.name} stack`}>
+            {t.stack.map(s => <li key={s} className="rounded-full border border-line px-3 py-1 font-mono text-xs">{s}</li>)}
+          </ul>
+          <p data-din className="label mt-14 hidden items-center gap-2 lg:flex">Scroll to run it, and take it apart <span aria-hidden="true" className="inline-block rotate-90"><Arrow /></span></p>
+        </section>
+
+        <div data-chapters>
+          {t.highlights.map((h, i) => (
+            <section key={h.title} data-chapter className={SEC}>
+              <p className="label"><span className="text-ac2">{nn(i + 1)}</span> / {nn(n)} · {pinLabel(t, i)}</p>
+              {h.delta && <p className="display mt-8 text-[clamp(1.5rem,3.2vw,2.75rem)] text-mute line-through decoration-ac2 decoration-[0.08em]">{h.delta.fromLabel}</p>}
+              <p className={cn('display leading-[0.86] whitespace-nowrap text-ac2', h.delta ? 'mt-3' : 'mt-8')} style={fit(h.stat, '9rem', true)}><span data-stat className="inline-block whitespace-pre">{h.stat}</span></p>
+              <h3 className="display mt-8 text-[clamp(1.5rem,2.4vw,2.4rem)] leading-[0.95]">{h.title}<span className="text-ac2">.</span></h3>
+              <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-mute">{h.text}</p>
+              {h.delta && <Bars d={h.delta} />}
+            </section>
+          ))}
+        </div>
+
+        <section data-next className={SEC}>
+          <p className="label">Up next · {nn((pos % total) + 1)} / {nn(total)}</p>
+          <p className="display mt-6 leading-[0.9]" style={fit(next.name, '6rem')}>{next.name}<span className="text-ac2">.</span></p>
+          <p className="mt-6 text-xl font-semibold font-stretch-semi-expanded">{next.headline}</p>
+          <div><button type="button" onClick={() => onStep(1)} className="btn btn-primary mt-10">Open {next.name} <Arrow /></button></div>
+        </section>
+      </div>
+
+      {/* Leaders, crops and plate labels: 2D, over the 3D stack, posed every frame. */}
+      <svg aria-hidden="true" className="pointer-events-none fixed inset-0 z-20 h-full w-full" fill="none">
+        <line data-beamline pathLength={1} strokeDasharray="1" stroke="var(--ac)" strokeWidth="2" opacity="0" style={{ filter: 'drop-shadow(0 0 6px var(--ac))' }} />
+        <path data-lead pathLength={1} strokeDasharray="1" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
+        {[0, 1, 2].map(i => <rect key={i} data-crop stroke="var(--ac2)" strokeWidth="1.25" opacity="0" />)}
+        {plates.map(p => <line key={p.name} data-lblline stroke="var(--line)" strokeWidth="1" opacity="0" />)}
+      </svg>
+      {plates.length > 0 && (
+        <div aria-hidden="true" className="pointer-events-none fixed top-0 right-20 z-20 hidden w-[15rem] lg:block">
+          {plates.map(p => (
+            <div key={p.name} data-lbl className="absolute top-0 left-0 w-full opacity-0">
+              <p className="display text-[1.05rem] leading-tight">{p.name}</p>
+              <p className="label mt-1 truncate">{p.sub}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* The run: one cell per chapter, the playhead moving across them with the scroll. */}
+      <nav aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-20 hidden bg-linear-to-t from-carbon from-60% to-transparent px-20 pt-10 pb-6 lg:block">
+        <ol className="grid border-b border-line" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+          {t.highlights.map((h, i) => (
+            <li key={h.title}>
+              <button type="button" data-cell onClick={() => go(i)}
+                className="label group block w-full truncate border-l border-line px-3 pt-2 pb-3 text-left transition-colors duration-(--dur-hit) hover:text-fg data-[on]:text-fg">
+                <span className="text-mute group-data-[on]:text-ac2">{nn(i + 1)}</span> {h.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <span aria-hidden="true" className="absolute inset-x-20 bottom-6 block h-0.5"><span data-head className="block h-full origin-left bg-ac2" /></span>
+      </nav>
+    </div>
+  );
+}

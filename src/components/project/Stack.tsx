@@ -1,0 +1,68 @@
+import type { CSSProperties, Ref } from 'react';
+import { SCENES as ARCHIVE_SCENES } from '@/components/archive/scenes';
+import { SCENES as FEATURED_SCENES } from '@/components/projects/ProjectVisual';
+import type { ArchiveItem, Project } from '@/content/data';
+import type { Teardown } from '@/content/teardown';
+
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+
+/**
+ * The product as a stack of plates, top first; `data-z` is each plate's height in gaps when
+ * exploded. A flagship: its scene on top, the layers data.ts names under it. An archive
+ * project: each of its scene's windows lifted off a ground that is the whole scene, dimmed.
+ * At rest (every height 0) it is the card's scene, flat. useTeardown poses it.
+ */
+export function Stack({ t, autoplay, fly, flipId }: { t: Teardown; autoplay: number; fly?: Ref<HTMLDivElement>; flipId?: string }) {
+  return (
+    <div ref={fly} className="td-fly" data-flip-id={flipId}>
+      <div data-rig className="td-rig">
+        {/* Where the beam meets the top of the stack and its floor (useTeardown draws it in 2D between them). */}
+        <span data-cap className="td-mark" /><span data-foot className="td-mark" />
+        {t.featured ? <Featured t={t} autoplay={autoplay} /> : <Archive t={t} autoplay={autoplay} />}
+      </div>
+    </div>
+  );
+}
+
+function Featured({ t, autoplay }: { t: Teardown; autoplay: number }) {
+  const S = FEATURED_SCENES[t.id as Project['id']], layers = t.layers!;
+  return (
+    <>
+      {layers.map((l, i) => (
+        <div key={l.name} data-plate={i + 1} data-z={layers.length - 1 - i} className="td-plate td-layer">
+          <div className="td-face">
+            <span data-pinpt className="td-pinpt" />
+            <div className="td-copy">
+              <span className="td-lno">L{i + 1}{l.role && ` · ${l.role}`}</span>
+              <span className="td-lname">{l.name}</span>
+              {l.items && <ul className="td-items">{l.items.map(s => <li key={s}>{s}</li>)}</ul>}
+            </div>
+          </div>
+          <span data-anchor className="td-anchor" />
+        </div>
+      ))}
+      <div data-plate={0} data-z={layers.length} className="td-plate td-product">
+        <div className="td-face"><S autoplay={autoplay} /></div>
+        <span data-anchor className="td-anchor" />
+      </div>
+    </>
+  );
+}
+
+function Archive({ t, autoplay }: { t: Teardown; autoplay: number }) {
+  const S = ARCHIVE_SCENES[t.id as ArchiveItem['id']];
+  return (
+    <>
+      <div data-plate="ground" data-z={0} className="td-plate td-ground"><div className="td-face"><S autoplay={autoplay} /></div></div>
+      {t.panels!.map((p, i) => {
+        const box = { '--t': pct(p.y, 200), '--l': pct(p.x, 320), '--b': pct(200 - p.y - p.h, 200), '--r': pct(320 - p.x - p.w, 320) } as CSSProperties;
+        return (
+          <div key={`${p.x} ${p.y}`} data-plate={i} data-z={1.6} className="td-plate td-clip" style={box}>
+            <div className="td-face"><S autoplay={autoplay} /></div>
+            <span className="td-edge" style={{ top: pct(p.y, 200), left: pct(p.x, 320), width: pct(p.w, 320), height: pct(p.h, 200) }} />
+          </div>
+        );
+      })}
+    </>
+  );
+}

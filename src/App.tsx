@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { DialogCtx, type Origin } from '@/components/dialogs/context';
 import { Cursor } from '@/components/Cursor';
@@ -18,7 +18,7 @@ import { Lap } from '@/components/sections/lap/Lap';
 import { Projects } from '@/components/sections/Projects';
 import { Results } from '@/components/sections/Results';
 import { TechStack } from '@/components/sections/tech-stack/TechStack';
-import type { Breakdown } from '@/content/data';
+import { projects, type Breakdown } from '@/content/data';
 import { GLCanvas } from '@/gl/GLCanvas';
 import { ensureGsap } from '@/motion/gsap';
 import { SmoothScroll, useSmoothScroll } from '@/motion/SmoothScroll';
@@ -27,6 +27,10 @@ import { useAnchorNav } from '@/motion/useAnchorNav';
 import { useLetterRoll } from '@/motion/useLetterRoll';
 import { useSpeedSkew } from '@/motion/useSpeedSkew';
 import { Vitals } from '@/components/Vitals';
+
+// A flagship opens as its project page (its own chunk); jobs keep the details dialog.
+const ProjectDialog = lazy(() => import('@/components/project/ProjectDialog'));
+const isFlagship = (b: Breakdown) => projects.some(p => p.company === b.company);
 
 type Open = { sel: { b: Breakdown; o?: Origin } | null; arch: { o?: Origin } | null };
 
@@ -100,7 +104,9 @@ function Page() {
       <div inert={anyOpen || undefined}>{page}</div>
       {intro}
       {open.arch && <ArchiveGate dref={archRef} origin={open.arch.o} onClose={closeArch} />}
-      {open.sel && <DetailsDialog dref={selRef} sel={open.sel.b} origin={open.sel.o} onClose={closeSel} />}
+      {open.sel && (isFlagship(open.sel.b)
+        ? <Suspense fallback={null}><ProjectDialog dref={selRef} sel={open.sel.b} origin={open.sel.o} onClose={closeSel} /></Suspense>
+        : <DetailsDialog dref={selRef} sel={open.sel.b} origin={open.sel.o} onClose={closeSel} />)}
       {cursor}
     </DialogCtx.Provider>
   );
