@@ -279,7 +279,7 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
             <section data-frame data-next className={FRAME}>
               <div className={NOTE}><div className="@container">
                 <p data-in className="td-k hidden lg:block"><b>{nn(pos)} {t.name}</b> <i>·</i> Run complete <i>·</i> {nn(n)} / {nn(n)}</p>
-                <p data-in className="display leading-[0.88] lg:mt-4" style={fit(next.name, 'min(6rem, 11svh)', false, 100)}>{next.name}<span className="text-ac2">.</span></p>
+                <p data-in className="display leading-[0.88] whitespace-nowrap lg:mt-4" style={fit(next.name, 'min(7.5rem, 13svh)', false, 105)}>{next.name}<span className="text-ac2">.</span></p>
                 {nextSub && <p data-in className="td-k mt-[clamp(1.5rem,6svh,3.5rem)] hidden !text-fg lg:block">{nextSub}</p>}
                 <p data-in className="mt-4 text-[1.625rem] leading-[1.22] font-semibold tracking-[-0.01em]">{next.headline}</p>
                 {next.lede && <p data-in className="mt-3 hidden max-w-[46ch] text-[17px] leading-[1.55] text-mute lg:block">{next.lede}</p>}
