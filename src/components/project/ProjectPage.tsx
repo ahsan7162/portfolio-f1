@@ -203,7 +203,7 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
         <div className="absolute inset-0 top-11 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)] lg:top-0" />
         <div data-cam className="absolute inset-0 top-11 lg:top-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} scenes={scenes} /></div>
         {/* What's next (d6): the next project's stack, apart, waiting to slide in as this one slides off. */}
-        <div data-peek className="absolute inset-0 top-11 lg:top-0"><Stack t={next} autoplay={autoplay} scenes={peekScenes} /></div>
+        <div data-peek className="absolute inset-0 top-11 lg:top-0"><Stack t={next} scenes={peekScenes} /></div>
         {/* The run on phones (d7): the rail as a progress bar, a tick where each chapter starts, the chapter and how far under it. */}
         <div className="absolute inset-x-0 top-0 h-11 px-5 md:px-10 lg:hidden">
           <div className="relative h-3.5">

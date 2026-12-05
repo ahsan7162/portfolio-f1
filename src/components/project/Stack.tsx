@@ -28,7 +28,7 @@ const rect = (p: Panel): CSSProperties => ({ top: pct(p.y, 200), left: pct(p.x, 
  * project: each of its scene's windows lifted off a ground that is the whole scene, dimmed.
  * At rest (every height 0) it is the card's scene, flat. useTeardown poses it.
  */
-export function Stack({ t, autoplay, fly, flipId, scenes }: { t: Teardown; autoplay: number; fly?: Ref<HTMLDivElement>; flipId?: string; scenes: Set<SceneApi> }) {
+export function Stack({ t, autoplay, fly, flipId, scenes }: { t: Teardown; autoplay?: number; fly?: Ref<HTMLDivElement>; flipId?: string; scenes: Set<SceneApi> }) {
   // Every copy of the scene on the plates hands its controls to `scenes` (useTeardown loops them).
   const n = t.featured ? 1 : 1 + t.panels!.length;
   const handles = useMemo(() => Array.from({ length: n }, () => {

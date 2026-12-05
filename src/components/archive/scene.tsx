@@ -58,6 +58,8 @@ export function Scene({ build, autoplay, handle, children }: {
       ctx = gsap.context(() => {}, svg);
     }, true);
     handle?.({ prime, play, loop });
+    // A page that plays its own (autoplay) shows it at its first frame from the start, so the first play doesn't jump back to it.
+    if (autoplay !== undefined) prime();
     const timer = autoplay === undefined ? 0 : window.setTimeout(play, autoplay * 1000);
     const offHover = replayOnHover(svg, '[data-tile]', () => { if (started && tl && finished(tl)) play(); });
     return () => {
