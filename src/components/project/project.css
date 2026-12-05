@@ -2,7 +2,9 @@
 .td-stage { container-type: size; perspective: 2600px; perspective-origin: 50% 35%; }
 /* The box the stack sits in: the card's 16:10 at rest. Flip (the archive's open and close) moves this box. */
 .td-fly { --w: min(92cqw, 140cqh); position: absolute; inset: 0; margin: auto; width: var(--w); height: calc(var(--w) * 0.625); }
-@media (min-width: 1024px) { .td-fly { --w: min(66cqw, 120cqh); right: 26cqw; } }
+@media (min-width: 1024px) { .td-fly { --w: min(84cqw, 120cqh); } }
+/* Room on the right for the plate labels. */
+@media (min-width: 1280px) { .td-fly { --w: min(66cqw, 120cqh); right: 26cqw; } }
 .td-rig, .td-plate { position: absolute; inset: 0; transform-style: preserve-3d; }
 .td-rig { transform-origin: 50% 50%; }
 .td-plate { container-type: inline-size; }

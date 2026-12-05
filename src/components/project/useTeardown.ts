@@ -124,8 +124,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>)
 
     // Leaders, crops and plate labels follow the plates every frame: they are 2D over the 3D stack.
     const draw = () => {
-      // Plate labels and leaders need the room beside the stack: desktop only.
-      const wide = innerWidth >= 1024, k = wide ? clamp((pose() - 0.55) * 3) : 0;
+      // Leaders need the room beside the stack (desktop), plate labels the room right of it (1280 up).
+      const wide = innerWidth >= 1024, k = innerWidth >= 1280 ? clamp((pose() - 0.55) * 3) : 0;
       labels.forEach((lb, j) => {
         const a = anchors[j].getBoundingClientRect(), l = lb.getBoundingClientRect();
         lb.style.transform = `translateY(${(a.top - l.height / 2).toFixed(1)}px)`;

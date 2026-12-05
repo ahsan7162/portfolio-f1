@@ -152,7 +152,7 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
         {plates.map(p => <line key={p.name} data-lblline stroke="var(--line)" strokeWidth="1" opacity="0" />)}
       </svg>
       {plates.length > 0 && (
-        <div aria-hidden="true" className="pointer-events-none fixed top-0 right-20 z-20 hidden w-[15rem] lg:block">
+        <div data-overlay aria-hidden="true" className="pointer-events-none fixed top-0 right-20 z-20 hidden w-[15rem] xl:block">
           {plates.map(p => (
             <div key={p.name} data-lbl className="absolute top-0 left-0 w-full opacity-0">
               <p className="display text-[1.05rem] leading-tight">{p.name}</p>
