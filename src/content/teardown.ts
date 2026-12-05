@@ -21,7 +21,13 @@ export type Panel = { x: number; y: number; w: number; h: number; name?: string 
  * counted from the product (0) down, so 1 is `layers[0]`.
  */
 export type Pin = { el: string; panel?: number } | { layers: number[] };
-export type Chapter = { pin: Pin; /** A red line drops through the whole stack as it lands. */ beam?: boolean };
+export type Chapter = {
+  pin: Pin;
+  /** A red line drops through the whole stack as it lands. */
+  beam?: boolean;
+  /** A before-and-after chapter's to-scale track: the ticks spread across the before (its unit). */
+  scale?: string[];
+};
 
 export type Teardown = {
   id: WorkId;
@@ -56,7 +62,7 @@ const FLAGSHIP: Record<Project['id'], Pick<Teardown, 'name' | 'top' | 'layers' |
     ],
     chapters: [
       { pin: { el: '[data-live]' } },
-      { pin: { el: '[data-ten]' }, beam: true },
+      { pin: { el: '[data-ten]' }, beam: true, scale: ['Day 1', 'Day 2'] },
       { pin: { layers: [3] }, beam: true },
       { pin: { layers: [1, 2] } },
     ],

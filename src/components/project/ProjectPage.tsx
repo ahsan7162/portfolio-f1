@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
 import { Arrow } from '@/components/Arrow';
 import type { SceneApi } from '@/components/archive/scene';
-import { Bars } from '@/components/dialogs/Bars';
+import type { Delta } from '@/content/data';
 import type { Teardown } from '@/content/teardown';
 import { twoDigits as nn } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -41,14 +41,41 @@ const fit = (s: string, max: string, whole = false, room = 78): CSSProperties =>
   const longest = whole ? s.length : Math.max(...s.split(/\s+/).map(w => w.length)) + 1;
   return { fontSize: `min(${max}, ${(room / (longest * 0.88)).toFixed(2)}cqw)` };
 };
-const SEC = 'relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:pb-32 lg:pl-20 lg:pr-12';
+/** The stat, a block per word (as large as the column's width and the screen's height allow): "10 min" runs to two lines. */
+const statSize = (stat: string): CSSProperties => {
+  const words = stat.split(' '), longest = Math.max(...words.map(w => w.length)), one = words.length === 1;
+  const w = `${(100 / (longest * 0.86)).toFixed(2)}cqw`;
+  return { '--sd': `min(${one ? '20rem' : '10.5rem'}, ${one ? 31 : 17}svh, ${w})`, '--sp': `min(${one ? 13 : 8}svh, ${w})` } as CSSProperties;
+};
+/** A frame's note: the left column on desktop, under the stack on phones. */
+const NOTE = 'px-5 md:px-10 lg:w-[42%] lg:px-0 lg:pt-[clamp(5.5rem,14svh,8rem)] lg:pr-12 lg:pl-20';
+const FRAME = 'td-frame absolute inset-0 pt-[calc(4rem+42svh+1.25rem)] lg:pt-0';
 
-/** " · Ch 01 + 02": the chapters pinned to plate `i` (a flagship's: 0 the product; else window i), if any. */
+/** "Ch 01 + 02": the chapters pinned to plate `i` (a flagship's: 0 the product; else window i), if any. */
 function chapterRefs(t: Teardown, i: number) {
   const at = (pin: Teardown['chapters'][number]['pin']) => ('layers' in pin ? pin.layers.includes(i) : t.featured ? i === 0 : (pin.panel ?? 0) === i);
   const on = t.chapters.flatMap((c, k) => (at(c.pin) ? [nn(k + 1)] : []));
-  return on.length ? ` · Ch ${on.join(' + ')}` : '';
+  return on.length ? [`Ch ${on.join(' + ')}`] : [];
 }
+/** Each plate's label: its name, then its layer or window, its role and (`refs`) the chapters pinned to it. */
+const plateLabels = (t: Teardown, refs: boolean) => (t.featured
+  ? [{ name: t.top!, sub: ['Product'].concat(refs ? chapterRefs(t, 0) : []) }].concat(t.layers!.map((l, i) => ({ name: l.name, sub: [`L${i + 1}`].concat(l.role ?? [], refs ? chapterRefs(t, i + 1) : []) })))
+  : t.panels!.map((p, i, all) => ({ name: p.name ?? `Panel ${i + 1}`, sub: [`Panel ${i + 1} of ${all.length}`].concat(refs ? chapterRefs(t, i) : []) })));
+/** The plate labels at the right of the stage (1280 up), each level with its plate (useTeardown places them). */
+function Labels({ plates, attr }: { plates: ReturnType<typeof plateLabels>; attr: string }) {
+  return (
+    <div data-overlay aria-hidden="true" className="pointer-events-none fixed top-0 right-20 z-20 hidden w-[15rem] xl:block">
+      {plates.map(p => (
+        <div key={p.name} {...{ [attr]: '' }} className="absolute top-0 left-0 w-full opacity-0">
+          <p className="td-lab"><Mark name={p.name} />{p.name}</p>
+          <p className="td-k mt-2 !text-[11px]"><Dots parts={p.sub} /></p>
+        </div>
+      ))}
+    </div>
+  );
+}
+/** Parts set as one mono line, red dots between them. */
+const Dots = ({ parts }: { parts: string[] }) => parts.map((s, k) => <span key={s}>{k > 0 && <i> · </i>}{s}</span>);
 
 /** A chapter's tag on the rail: the plates it isolates (L1+L2), the product, or the window it points at. */
 function railTag(t: Teardown, i: number) {
@@ -57,11 +84,25 @@ function railTag(t: Teardown, i: number) {
   return t.featured ? 'Product' : (t.panels![pin.panel ?? 0].name ?? `Panel ${(pin.panel ?? 0) + 1}`);
 }
 
-/** Where a chapter's number is pinned, as its label says it: the layers, else the window or the product. */
+/** Where a chapter's number is pinned, as its label says it: the layers, else the product or the window. (A before-and-after chapter's says what it measures: its title, up to the first comma.) */
 function pinLabel(t: Teardown, i: number) {
   const pin = t.chapters[i].pin;
-  if ('layers' in pin) return pin.layers.map(n => `L${n} ${t.layers![n - 1].name}`).join(' + ');
-  return t.featured ? t.top! : (t.panels![pin.panel ?? 0].name ?? t.name);
+  if ('layers' in pin) return [pin.layers.map(n => t.layers![n - 1].name).join(' + '), railTag(t, i)];
+  return t.featured ? [t.top!, 'Product'] : [railTag(t, i)];
+}
+
+/** The parts the page names (its stack, layers, their parts, its windows), longest first, to pick out in a chapter's text. */
+const named = (t: Teardown) => [...new Set(t.stack.concat((t.layers ?? []).flatMap(l => [l.name].concat(l.items ?? [], l.chips ?? [])), (t.panels ?? []).flatMap(p => (p.name ? [p.name] : []))))]
+  .filter(s => s.length > 2).sort((a, b) => b.length - a.length);
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A chapter's text with the parts it names set in chalk, as the storyboard sets them. */
+function Emph({ text, parts }: { text: string; parts: string[] }) {
+  if (!parts.length) return text;
+  // Whole words only: "Forecast" doesn't light the start of "forecasting".
+  const re = new RegExp(`(?<!\\w)(${parts.map(esc).join('|')})(?!\\w)`, 'gi');
+  // Keyed by where each piece starts in the text.
+  let at = 0;
+  return text.split(re).map((s, k) => { const key = at; at += s.length; return k % 2 ? <b key={key} className="font-medium text-fg">{s}</b> : s; });
 }
 
 /**
@@ -104,22 +145,42 @@ export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autopl
   );
 }
 
+/** The to-scale track (d3): the before as a hatched run, the after as a red sliver on the same scale, along the foot of the frame. */
+function Track({ d, ticks }: { d: Delta; ticks?: string[] }) {
+  const max = Math.max(d.from, d.to), before = (100 * d.from) / max;
+  const marks = ticks?.length ? ticks.map((s, k) => [s, (before * (k + 1)) / ticks.length] as const) : [[d.fromLabel, before] as const];
+  return (
+    <div aria-hidden="true" data-track className="relative mt-8 h-[4.5rem] lg:absolute lg:inset-x-20 lg:bottom-[8.25rem] lg:mt-0">
+      {marks.map(([s, at]) => (
+        <span key={s} data-tick className={cn('td-k absolute top-0 flex h-[22px] items-start', at > 99 ? 'border-r border-fg/30 pr-2.5' : 'border-l border-fg/30 pl-2.5')}
+          style={at > 99 ? { right: 0 } : { left: `${at}%` }}>{s}</span>
+      ))}
+      <span className="td-hatch absolute top-7 left-0 h-3" style={{ width: `${before}%` }} />
+      <span data-line className="absolute top-[33px] left-0 h-[1.5px] origin-left bg-fg" style={{ width: `${before}%` }} />
+      <span data-sliver className="absolute top-[25px] left-0 h-[18px] min-w-1 bg-ac2 shadow-[0_0_16px_rgb(255_36_56/0.8)]" style={{ width: `${(100 * d.to) / max}%` }} />
+      <p className="td-k absolute bottom-0 left-0 !text-fg"><i>{d.toLabel}</i> <i>·</i> to scale</p>
+      <p className="td-k absolute right-0 bottom-0 hidden sm:block">Before <i>·</i> {d.fromLabel}</p>
+    </div>
+  );
+}
+
 function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<Props, 't' | 'next' | 'pos' | 'total' | 'onStep' | 'autoplay' | 'els' | 'flipId'> & { sub: string }) {
   const root = useRef<HTMLDivElement>(null);
   const { big, info } = els;
-  const [scenes] = useState(() => new Set<SceneApi>());
+  const [scenes] = useState(() => new Set<SceneApi>()), [peekScenes] = useState(() => new Set<SceneApi>());
   useTeardown(t, root, autoplay, scenes);
-  // Each plate's label: its name, layer, role and the chapters pinned to it.
-  const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))]
-    .map((p, i) => ({ ...p, sub: `${p.sub}${chapterRefs(t, i)}` }))
-    : t.panels!.map((p, i, all) => ({ name: p.name ?? `Panel ${i + 1}`, sub: `Panel ${i + 1} of ${all.length}${chapterRefs(t, i)}` }));
-  const n = t.highlights.length;
+  // The overview labels this project's plates; what's next labels the next project's.
+  const plates = plateLabels(t, true), nextPlates = plateLabels(next, false);
+  const n = t.highlights.length, parts = named(t);
+  const nextSub = next.full.replace(next.name, '').replace(/^[:\s]+/, '');
 
-  // A rail click scrolls its chapter to where it pins (just above the middle).
+  // A rail click scrolls the run to its chapter's frame (the middle of its stretch).
   const go = (i: number) => {
-    const pane = root.current?.parentElement, sec = root.current?.querySelectorAll<HTMLElement>('[data-chapter]')[i];
-    if (!pane || !sec) return;
-    const top = sec.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 64;
+    const pane = root.current?.parentElement, run = root.current?.querySelector<HTMLElement>('[data-run]');
+    if (!pane || !run) return;
+    const frames = [...run.querySelectorAll<HTMLElement>('[data-frame]')].filter(f => f.getClientRects().length > 0);
+    const k = frames.indexOf(run.querySelectorAll<HTMLElement>('[data-chapter]')[i]);
+    const top = run.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop + ((k + 0.5) * (run.offsetHeight - pane.clientHeight)) / frames.length;
     pane.scrollTo({ top, behavior: motionEnabled() ? 'smooth' : 'auto' });
   };
 
@@ -135,13 +196,15 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
       <div aria-hidden="true" className="td-stage pointer-events-none sticky top-16 z-10 h-[42svh] bg-carbon lg:z-0 lg:ml-[42%] lg:h-[calc(100svh-4rem)] lg:bg-transparent">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)]" />
         <div data-cam className="absolute inset-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} scenes={scenes} /></div>
+        {/* What's next (d6): the next project's stack, apart, waiting to slide in as this one slides off. */}
+        <div data-peek className="absolute inset-0"><Stack t={next} autoplay={autoplay} scenes={peekScenes} /></div>
         <span className="absolute inset-x-0 bottom-0 h-px bg-line lg:hidden"><span data-head className="block h-full origin-left bg-ac2" /></span>
       </div>
 
       <div ref={info} className="relative z-[2] lg:-mt-[calc(100svh-4rem)]">
         {/* The title card, set over the product across the full width (desktop), at the foot of the shot. */}
         <section data-intro className="@container relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:justify-end lg:px-20 lg:pb-36">
-          <p data-din className="td-k">{[nn(pos), sub, t.where, t.when].filter(Boolean).map((s, i) => <span key={s}>{i > 0 && <i> · </i>}{s}</span>)}</p>
+          <p data-din className="td-k"><Dots parts={[nn(pos), sub, t.where, t.when].filter(Boolean)} /></p>
           <h2 id="projTitle" className="display mt-5 leading-[0.88]" style={{ fontSize: `min(${fit(t.name, '12rem', false, 100).fontSize}, 20svh)` }}>
             <span className="-mb-[0.04em] block overflow-hidden pb-[0.04em]"><span data-title className="block">{t.name}<span className="text-ac2">.</span></span></span>
           </h2>
@@ -154,53 +217,77 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
           </div>
         </section>
         {/* The product's beat (desktop): the title card gone, the product whole and centred, playing on a loop, before it comes apart. */}
-        <div data-show className="hidden h-[130svh] lg:block" />
+        <div data-show className="hidden h-svh lg:block" />
 
-        <div className="@container lg:w-[42%]">
+        {/* The run: one frame held on the screen while the scroll steps it from the overview through each chapter to what's next. */}
+        <div data-run className="td-run relative" style={{ '--f': n + 1 } as CSSProperties}>
+          <div className="pointer-events-none sticky top-0 h-svh overflow-hidden">
+            {/* The overview (desktop, d2): the title beside the stack, its plates labelled. The intro said it all, so it's hidden from readers. */}
+            <div data-frame data-overview aria-hidden="true" className={cn(FRAME, 'hidden lg:block')}>
+              <div className={NOTE}><div className="@container">
+                <p data-in className="td-k whitespace-nowrap"><Dots parts={[nn(pos), sub, t.where, t.when].filter(Boolean)} /></p>
+                <p data-in className="display mt-4 leading-[0.88]" style={fit(t.name, 'min(4.5rem, 9svh)', false, 100)}>{t.name}<span className="text-ac2">.</span></p>
+                <p data-in className="mt-[clamp(2rem,9svh,6rem)] text-[1.625rem] leading-[1.22] font-semibold tracking-[-0.01em]">{t.headline}</p>
+                {t.lede && <p data-in className="mt-4 max-w-[46ch] text-[17px] leading-[1.55] text-mute">{t.lede}</p>}
+                <ul data-in className="mt-7 flex flex-wrap gap-2">{t.stack.map(s => <li key={s} className="td-chip"><Mark name={s} />{s}</li>)}</ul>
+              </div></div>
+            </div>
 
-        <div data-chapters>
-          {t.highlights.map((h, i) => (
-            <section key={h.title} data-chapter className={SEC}>
-              <p className="label"><span className="text-ac2">{nn(i + 1)}</span> / {nn(n)} · {pinLabel(t, i)}</p>
-              {h.delta && <p className="display mt-8 text-[clamp(1.5rem,3.2vw,2.75rem)] text-mute line-through decoration-ac2 decoration-[0.08em]">{h.delta.fromLabel}</p>}
-              <p className={cn('display leading-[0.86] whitespace-nowrap text-ac2', h.delta ? 'mt-3' : 'mt-8')} style={fit(h.stat, '9rem', true)}><span data-stat className="inline-block whitespace-pre">{h.stat}</span></p>
-              <h3 className="display mt-8 text-[clamp(1.5rem,2.4vw,2.4rem)] leading-[0.95]">{h.title}<span className="text-ac2">.</span></h3>
-              <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-mute">{h.text}</p>
-              {h.delta && <Bars d={h.delta} />}
+            {t.highlights.map((h, i) => (
+              <section key={h.title} data-frame data-chapter className={FRAME}>
+                <div className={NOTE}><div className="@container">
+                  <p data-in className="td-k"><i>{nn(i + 1)}</i> / {nn(n)}{(h.delta ? [h.title.split(/[,:]/)[0], railTag(t, i)] : pinLabel(t, i)).map(s => <span key={s}><i> · </i>{s}</span>)}</p>
+                  {h.delta && <p data-in className="mt-6"><span className="td-was">{h.delta.fromLabel}<s data-strike /></span></p>}
+                  <p data-stat className={cn('td-stat', h.delta ? 'mt-[clamp(0.75rem,3svh,1.875rem)]' : 'mt-[clamp(0.75rem,2.4svh,1.25rem)]')} style={statSize(h.stat)}>
+                    {h.stat.split(' ').map(w => <span key={w} className="block overflow-hidden pb-[0.02em]"><span data-w className="inline-block">{w}</span></span>)}
+                  </p>
+                  {/* A before-and-after chapter tells it with the struck number and its track; its title stays for readers. */}
+                  <h3 data-in className={h.delta ? 'sr-only' : 'display mt-[clamp(1rem,3svh,1.625rem)] text-[clamp(1.5rem,min(3.1vw,5.2svh),2.875rem)] leading-[0.92]'}>{h.title}<span className="text-ac2">.</span></h3>
+                  <p data-in className="mt-[clamp(0.75rem,2.4svh,1.5rem)] max-w-[30rem] text-[17px] leading-normal text-fg/80 lg:text-lg"><Emph text={h.text} parts={parts} /></p>
+                </div></div>
+                {h.delta && <div className="px-5 md:px-10 lg:p-0"><Track d={h.delta} ticks={t.chapters[i].scale} /></div>}
+              </section>
+            ))}
+
+            {/* Up next (d6): the run complete, the next project's title card. */}
+            <section data-frame data-next className={FRAME}>
+              <div className={NOTE}><div className="@container">
+                <p data-in className="td-k"><b>{nn(pos)} {t.name}</b> <i>·</i> Run complete <i>·</i> {nn(n)} / {nn(n)}</p>
+                <p data-in className="display mt-4 leading-[0.88]" style={fit(next.name, 'min(6rem, 11svh)', false, 100)}>{next.name}<span className="text-ac2">.</span></p>
+                {nextSub && <p data-in className="td-k mt-[clamp(1.5rem,6svh,3.5rem)] !text-fg">{nextSub}</p>}
+                <p data-in className="mt-4 text-[1.625rem] leading-[1.22] font-semibold tracking-[-0.01em]">{next.headline}</p>
+                {next.lede && <p data-in className="mt-3 max-w-[46ch] text-[17px] leading-[1.55] text-mute">{next.lede}</p>}
+                <ul data-in className="mt-6 flex flex-wrap gap-2">{next.stack.map(s => <li key={s} className="td-chip"><Mark name={s} />{s}</li>)}</ul>
+                <div data-in className="mt-7">
+                  <button type="button" onClick={() => onStep(1)} className="pointer-events-auto inline-flex min-h-12 items-center gap-3 rounded-full px-5 font-semibold shadow-[inset_0_0_0_1px_rgb(244_244_237/0.28)] transition-shadow duration-(--dur-hit) hover:shadow-[inset_0_0_0_1px_var(--ac2)]">
+                    Take {next.name} apart <span aria-hidden="true" className="text-ac2">↓</span>
+                  </button>
+                </div>
+              </div></div>
+              <p data-in data-peeknote className="td-k mt-6 px-5 md:px-10 lg:absolute lg:mt-0 lg:p-0"><Dots parts={['Up next', `${nn((pos % total) + 1)} / ${nn(total)}`, next.where, next.when].filter(Boolean)} /></p>
             </section>
-          ))}
-        </div>
-
-        <section data-next className={SEC}>
-          <p className="label">Up next · {nn((pos % total) + 1)} / {nn(total)}</p>
-          <p className="display mt-6 leading-[0.9]" style={fit(next.name, '6rem')}>{next.name}<span className="text-ac2">.</span></p>
-          <p className="mt-6 text-xl font-semibold font-stretch-semi-expanded">{next.headline}</p>
-          <div><button type="button" onClick={() => onStep(1)} className="btn btn-primary mt-10">Open {next.name} <Arrow /></button></div>
-        </section>
+          </div>
         </div>
       </div>
 
       {/* Leaders, crops and plate labels: 2D, over the 3D stack, posed every frame. */}
       <svg data-overlay aria-hidden="true" className="pointer-events-none fixed inset-0 z-20 h-full w-full" fill="none">
         <line data-beamline pathLength={1} strokeDasharray="1" stroke="var(--ac)" strokeWidth="2" opacity="0" style={{ filter: 'drop-shadow(0 0 6px var(--ac))' }} />
-        <path data-lead pathLength={1} strokeDasharray="1" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
         {[0, 1, 2, 3, 4, 5].map(i => <circle key={i} data-beamdot r="4" fill="var(--ac)" opacity="0" style={{ filter: 'drop-shadow(0 0 6px var(--ac))' }} />)}
         <path data-crop stroke="var(--fg)" strokeWidth="1.5" opacity="0" />
-        <circle data-leadpin r="10" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
-        <circle data-leadpin r="3.5" fill="var(--ac2)" opacity="0" />
-        {plates.map(p => <line key={p.name} data-lblline stroke="rgb(244 244 237 / 0.35)" strokeWidth="1" opacity="0" />)}
-        {plates.map(p => <circle key={p.name} data-lblring r="5" stroke="var(--ac2)" strokeWidth="1" fill="var(--carbon)" opacity="0" />)}
+        <path data-lead pathLength={1} strokeDasharray="1" stroke="rgb(244 244 237 / 0.55)" strokeWidth="1" opacity="0" />
+        <circle data-leadpin r="11" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
+        <circle data-leadpin r="4.5" fill="var(--ac2)" opacity="0" />
+        {plates.map(p => <path key={p.name} data-lblline stroke="rgb(244 244 237 / 0.4)" strokeWidth="1" opacity="0" />)}
+        {plates.map(p => <circle key={p.name} data-lblring r="9" stroke="var(--ac2)" strokeWidth="1" fill="rgb(11 11 12 / 0.6)" opacity="0" />)}
+        {plates.map(p => <circle key={p.name} data-lbldot r="3.5" fill="var(--ac2)" opacity="0" />)}
+        <path data-peekcrop stroke="var(--fg)" strokeWidth="1.5" opacity="0" />
+        {nextPlates.map(p => <path key={p.name} data-plblline stroke="rgb(244 244 237 / 0.4)" strokeWidth="1" opacity="0" />)}
+        {nextPlates.map(p => <circle key={p.name} data-plblring r="9" stroke="var(--ac2)" strokeWidth="1" fill="rgb(11 11 12 / 0.6)" opacity="0" />)}
+        {nextPlates.map(p => <circle key={p.name} data-plbldot r="3.5" fill="var(--ac2)" opacity="0" />)}
       </svg>
-      {plates.length > 0 && (
-        <div data-overlay aria-hidden="true" className="pointer-events-none fixed top-0 right-20 z-20 hidden w-[15rem] xl:block">
-          {plates.map(p => (
-            <div key={p.name} data-lbl className="absolute top-0 left-0 w-full opacity-0">
-              <p className="display text-[1.2rem] leading-tight">{p.name}</p>
-              <p className="label mt-1 truncate">{p.sub}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <Labels plates={plates} attr="data-lbl" />
+      <Labels plates={nextPlates} attr="data-plbl" />
 
       {/* The run (storyboard): a track with a tick per chapter, its name above, the playhead riding it; a readout under its end. */}
       <nav data-overlay aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-20 hidden bg-linear-to-t from-carbon from-55% to-carbon/0 px-20 pt-12 pb-[34px] lg:block">
@@ -223,9 +310,12 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
             <span className="absolute -top-[7px] -left-[5px] h-2 w-3 bg-ac2 [clip-path:polygon(0_0,100%_0,50%_100%)]" />
           </span>
           <p aria-hidden="true" data-readout className="td-k absolute right-0 -bottom-3 !text-[11px] tabular-nums opacity-0">Scroll <b data-pct>0%</b> <i>·</i> {t.featured ? `${t.layers!.length + 1} layers` : `${t.panels!.length} panels`}</p>
+          <p aria-hidden="true" data-upnext className="td-k absolute right-0 -bottom-3 !text-[11px] opacity-0">Up next <i>·</i> {nn((pos % total) + 1)} <i>·</i> <b>{next.name}</b> →</p>
           <p aria-hidden="true" data-cue className="td-k absolute right-0 -bottom-3 !text-[11px]">Scroll to run it, and take it apart <b>↓</b></p>
         </div>
       </nav>
+      {/* The film's grain and vignette over it all, as in every storyboard frame. */}
+      <div aria-hidden="true" className="td-grain pointer-events-none fixed inset-0 z-[35]" />
     </div>
   );
 }
