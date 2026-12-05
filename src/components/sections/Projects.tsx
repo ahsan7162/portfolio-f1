@@ -15,6 +15,9 @@ import { type MotionCtx, useSectionMotion } from '@/motion/useSectionMotion';
 import { twoDigits } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
+/** The project page is its own chunk (App): fetch it on hover or focus, so the click opens at once. */
+const prefetchPage = () => { void import('@/components/project/ProjectDialog'); };
+
 // Grid mode: each card sits at its own height and moves at its own scroll speed.
 const LAYOUT = [
   { col: 'lg:col-span-7', offset: 'lg:mt-0', speed: -6 },
@@ -127,7 +130,7 @@ export function Projects() {
                   </ul>
                   <div data-cardtxt className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
                     <span className="font-mono text-[0.9375rem] font-semibold text-ac2">{p.headline}</span>
-                    <button type="button" onClick={e => openDetails(p, { ...originOf(e), title: e.currentTarget.closest('[data-card]')?.querySelector('h3')?.getBoundingClientRect() })} data-details data-cursor="view" aria-label={`${p.company} details`}
+                    <button type="button" onClick={e => openDetails(p, { ...originOf(e), title: e.currentTarget.closest('[data-card]')?.querySelector('h3')?.getBoundingClientRect() })} data-details data-cursor="view" onPointerEnter={prefetchPage} onFocus={prefetchPage} aria-label={`${p.company} details`}
                       className="btn btn-ghost [.card:hover_&]:border-ac2 [.card:hover_&]:text-ac2"><span data-letter-roll>Details</span></button>
                   </div>
                 </div>
