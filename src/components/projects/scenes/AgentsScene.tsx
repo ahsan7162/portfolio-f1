@@ -1,6 +1,7 @@
 import { PALETTE } from '@/art/palette';
 import { AC, CARBON, clear, Cursor, DIM, FG, type Fx, INK, label, LINE, MUTE, PANEL, t } from '@/components/scene-kit';
 import { EASE } from '@/motion/tokens';
+import type { SceneProps } from '@/components/archive/scene';
 import { LoopingScene } from '../LoopingScene';
 
 // SuperAgent, the AI agent platform: build an agent in a form, deploy it, it answers in Slack
@@ -43,9 +44,9 @@ function buildAgents({ tl, q, qa, type, count, click }: Fx) {
   tl.fromTo(q('[data-live]'), { scale: 1 }, { scale: 1.12, transformOrigin: '100% 50%', duration: 0.12, yoyo: true, repeat: 1, ease: EASE.out }, post + 2.65);
 }
 
-export function AgentsScene() {
+export function AgentsScene(p: SceneProps) {
   return (
-    <LoopingScene build={buildAgents}>
+    <LoopingScene build={buildAgents} {...p}>
       <g data-form>
         <rect x="14" y="8" width="138" height="184" rx="4" fill={PANEL} stroke={LINE} />
         <text x="26" y="24" {...label()}>NEW AGENT</text>

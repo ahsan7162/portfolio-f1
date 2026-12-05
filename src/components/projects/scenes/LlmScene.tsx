@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { AC, CARBON, DIM, type Fx, INK, label, LINE, MUTE, PANEL, t } from '@/components/scene-kit';
 import { EASE } from '@/motion/tokens';
+import type { SceneProps } from '@/components/archive/scene';
 import { LoopingScene } from '../LoopingScene';
 
 // Multi-LLM API server: change one word, same request, another model answers
@@ -28,7 +29,7 @@ function buildLlm({ tl, q, type, scramble, from }: Fx) {
   });
 }
 
-export function LlmScene() {
+export function LlmScene(p: SceneProps) {
   const code = (n: number, y: number, body: ReactNode) => (
     <g key={n}>
       <text x="26" y={y} textAnchor="end" {...t(6.5, DIM)}>{n}</text>
@@ -36,7 +37,7 @@ export function LlmScene() {
     </g>
   );
   return (
-    <LoopingScene build={buildLlm}>
+    <LoopingScene build={buildLlm} {...p}>
       <g data-editor>
         <rect x="14" y="14" width="292" height="116" rx="4" fill={PANEL} stroke={LINE} />
         <text x="26" y="26.2" {...label()}>app.py</text>

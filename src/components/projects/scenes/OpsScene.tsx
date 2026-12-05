@@ -1,6 +1,7 @@
 import { PALETTE } from '@/art/palette';
 import { AC, CARBON, clear, Cursor, DIM, FG, type Fx, INK, label, LINE, MUTE, PANEL, t } from '@/components/scene-kit';
 import { EASE } from '@/motion/tokens';
+import type { SceneProps } from '@/components/archive/scene';
 import { LoopingScene } from '../LoopingScene';
 
 // Dineout partner operations dashboard: bookings arrive live, export a CSV, support chats fade away
@@ -41,9 +42,9 @@ function buildOps({ tl, q, qa, count, scramble, from, click }: Fx) {
   scramble(sup, '500+', '<20', 3.7, 0.5);
 }
 
-export function OpsScene() {
+export function OpsScene(p: SceneProps) {
   return (
-    <LoopingScene build={buildOps}>
+    <LoopingScene build={buildOps} {...p}>
       <g data-dash>
         <rect x="14" y="16" width="292" height="168" rx="4" fill={PANEL} stroke={LINE} />
         <text x="26" y="33" {...label()}>BOOKINGS TODAY</text>

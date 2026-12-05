@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { onPalette } from '@/art/palette';
+import { Scene, type SceneProps } from '@/components/archive/scene';
 import { finished, type Fx, makeFx, replayOnHover, SceneSvg, sceneText } from '@/components/scene-kit';
 import { ensureGsap, gsap, ScrollTrigger } from '@/motion/gsap';
 import { isTouch, motionEnabled } from '@/motion/prefs';
@@ -9,9 +10,15 @@ import { EASE } from '@/motion/tokens';
  * A featured project's scene. The markup is its last frame, so it reads the same
  * prerendered and with motion off. With motion it plays when the card comes into view,
  * then loops (desktop) only while on screen; hovering a resting card replays it.
- * Touch screens play it once.
+ * Touch screens play it once. Given `autoplay` or `handle` (the project page), it plays
+ * when told instead, once, like an archive scene.
  */
-export function LoopingScene({ build, children }: { build: (fx: Fx) => void; children: ReactNode }) {
+export function LoopingScene({ build, children, ...page }: SceneProps & { build: (fx: Fx) => void; children: ReactNode }) {
+  if (page.autoplay !== undefined || page.handle) return <Scene build={build} {...page}>{children}</Scene>;
+  return <Looping build={build}>{children}</Looping>;
+}
+
+function Looping({ build, children }: { build: (fx: Fx) => void; children: ReactNode }) {
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => {
     const svg = ref.current;
