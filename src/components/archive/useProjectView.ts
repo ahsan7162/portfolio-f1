@@ -78,7 +78,7 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     // The card's scene, lifted above the view while it shrinks back into place.
     gsap.set(tile, { visibility: 'visible', zIndex: 30 });
     gsap.timeline({ onComplete: () => { gsap.set(tile, { clearProps: 'visibility,zIndex' }); done(); } })
-      .to([bar.current, info.current, bg.current], { opacity: 0, duration: 0.25, ease: EASE.in }, 0)
+      .to([bar.current, info.current, bg.current, ...(pane.current?.querySelectorAll('[data-overlay]') ?? [])], { opacity: 0, duration: 0.25, ease: EASE.in }, 0)
       .add(Flip.from(state, { targets: tile, scale: true, ...MORPH }), 0);
   };
 

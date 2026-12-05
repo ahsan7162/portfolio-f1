@@ -145,7 +145,7 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
       </div>
 
       {/* Leaders, crops and plate labels: 2D, over the 3D stack, posed every frame. */}
-      <svg aria-hidden="true" className="pointer-events-none fixed inset-0 z-20 h-full w-full" fill="none">
+      <svg data-overlay aria-hidden="true" className="pointer-events-none fixed inset-0 z-20 h-full w-full" fill="none">
         <line data-beamline pathLength={1} strokeDasharray="1" stroke="var(--ac)" strokeWidth="2" opacity="0" style={{ filter: 'drop-shadow(0 0 6px var(--ac))' }} />
         <path data-lead pathLength={1} strokeDasharray="1" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
         {[0, 1, 2].map(i => <rect key={i} data-crop stroke="var(--ac2)" strokeWidth="1.25" opacity="0" />)}
@@ -163,7 +163,7 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
       )}
 
       {/* The run: one cell per chapter, the playhead moving across them with the scroll. */}
-      <nav aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-20 hidden bg-linear-to-t from-carbon from-60% to-transparent px-20 pt-10 pb-6 lg:block">
+      <nav data-overlay aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-20 hidden bg-linear-to-t from-carbon from-60% to-transparent px-20 pt-10 pb-6 lg:block">
         <ol className="grid border-b border-line" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {t.highlights.map((h, i) => (
             <li key={h.title}>
