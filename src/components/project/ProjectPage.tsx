@@ -42,9 +42,10 @@ const fit = (s: string, max: string, whole = false, room = 78): CSSProperties =>
 };
 const SEC = 'relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:pb-32 lg:pl-20 lg:pr-12';
 
-/** " · Ch 01 + 02": the chapters pinned to plate `i` (0 the product), if any. */
+/** " · Ch 01 + 02": the chapters pinned to plate `i` (a flagship's: 0 the product; else window i), if any. */
 function chapterRefs(t: Teardown, i: number) {
-  const on = t.chapters.flatMap((c, k) => (('layers' in c.pin ? c.pin.layers.includes(i) : i === 0) ? [nn(k + 1)] : []));
+  const at = (pin: Teardown['chapters'][number]['pin']) => ('layers' in pin ? pin.layers.includes(i) : t.featured ? i === 0 : (pin.panel ?? 0) === i);
+  const on = t.chapters.flatMap((c, k) => (at(c.pin) ? [nn(k + 1)] : []));
   return on.length ? ` · Ch ${on.join(' + ')}` : '';
 }
 
@@ -52,7 +53,7 @@ function chapterRefs(t: Teardown, i: number) {
 function railTag(t: Teardown, i: number) {
   const pin = t.chapters[i].pin;
   if ('layers' in pin) return pin.layers.map(n => `L${n}`).join('+');
-  return t.featured ? 'Product' : (t.panels![pin.panel ?? 0].name ?? 'Product');
+  return t.featured ? 'Product' : (t.panels![pin.panel ?? 0].name ?? `Panel ${(pin.panel ?? 0) + 1}`);
 }
 
 /** Where a chapter's number is pinned, as its label says it: the layers, else the window or the product. */
@@ -108,7 +109,8 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
   useTeardown(t, root, autoplay, scenes);
   // Each plate's label: its name, layer, role and the chapters pinned to it.
   const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))]
-    .map((p, i) => ({ ...p, sub: `${p.sub}${chapterRefs(t, i)}` })) : [];
+    .map((p, i) => ({ ...p, sub: `${p.sub}${chapterRefs(t, i)}` }))
+    : t.panels!.map((p, i, all) => ({ name: p.name ?? `Panel ${i + 1}`, sub: `Panel ${i + 1} of ${all.length}${chapterRefs(t, i)}` }));
   const n = t.highlights.length;
 
   // A rail click scrolls its chapter to where it pins (just above the middle).

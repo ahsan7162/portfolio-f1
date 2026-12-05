@@ -83,6 +83,7 @@ function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) 
             <div className="td-face"><S {...play(i + 1)} /></div>
             <span className="td-edge" style={rect(p)} />
             <Case posts={1.6} at={p} />
+            <span data-anchor className="td-anchor" style={{ left: pct(p.x + p.w, 320), top: pct(p.y + p.h / 2, 200), right: 'auto' }} />
           </div>
         );
       })}

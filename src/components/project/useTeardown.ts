@@ -185,13 +185,19 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const draw = () => {
       // Leaders need the room beside the stack (desktop), plate labels the room right of it (1280 up).
       const k = innerWidth >= 1280 ? clamp((pose() - 0.75) * 4) : 0;
+      // Each label level with its plate's anchor, pushed down clear of the one above it.
+      const at = anchors.map(a => a.getBoundingClientRect()), hs = labels.map(lb => lb.offsetHeight), ys: number[] = [];
+      at.map((_, j) => j).sort((i, j) => at[i].top - at[j].top).reduce((floor, j) => {
+        ys[j] = Math.max(at[j].top - hs[j] / 2, floor);
+        return ys[j] + hs[j] + 14;
+      }, -Infinity);
       labels.forEach((lb, j) => {
-        const a = anchors[j].getBoundingClientRect(), l = lb.getBoundingClientRect();
-        lb.style.transform = `translateY(${(a.top - l.height / 2).toFixed(1)}px)`;
+        const a = at[j], l = lb.getBoundingClientRect(), y = ys[j] + Math.min(hs[j] / 2, 12);
+        lb.style.transform = `translateY(${ys[j].toFixed(1)}px)`;
         lb.style.opacity = String(k);
         const line = lines[j], r = rings[j];
         line.setAttribute('x1', (a.left + 6).toFixed(1)); line.setAttribute('y1', a.top.toFixed(1));
-        line.setAttribute('x2', (l.left - 12).toFixed(1)); line.setAttribute('y2', a.top.toFixed(1));
+        line.setAttribute('x2', (l.left - 12).toFixed(1)); line.setAttribute('y2', y.toFixed(1));
         r.setAttribute('cx', a.left.toFixed(1)); r.setAttribute('cy', a.top.toFixed(1));
         line.style.opacity = r.style.opacity = String(k);
       });
