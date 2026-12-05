@@ -16,19 +16,37 @@
 .td-product > .td-face, .td-ground > .td-face { background: var(--carbon); }
 /* The scene fills its plate: no illustration inset here. */
 .td-plate .proj-scene { transform: none; }
-.td-plate.is-dim > .td-face { opacity: 0.28; }
+.td-plate.is-dim > .td-face { opacity: 0.5; }
 .td-plate.is-pin > .td-face { border-color: var(--ac2); }
 
-/* A layer the data names: its number, name, role and parts, engraved on the plate. */
-.td-layer > .td-face { background-image: radial-gradient(rgb(255 255 255 / 0.07) 0.6px, transparent 0.9px); background-size: 2.5cqw 2.5cqw; }
-.td-copy { position: absolute; left: 26%; right: 6%; top: 50%; translate: 0 -50%; }
-.td-lno, .td-lrole { font: 600 2.1cqw/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
-.td-lname { display: block; margin: 1.2cqw 0; font: 800 6cqw/0.92 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; text-transform: uppercase; color: var(--fg); }
-.td-items { display: flex; flex-wrap: wrap; gap: 1.2cqw; margin-top: 2.4cqw; }
-.td-items li { font: 600 2.2cqw/1 var(--font-mono); padding: 1cqw 1.8cqw; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); }
-.is-pin .td-items li { border-color: color-mix(in srgb, var(--ac2) 60%, transparent); }
-.td-pinpt { position: absolute; left: 13%; top: 50%; width: 3cqw; aspect-ratio: 1; translate: -50% -50%; border: 1px solid var(--line); border-radius: 50%; }
-.is-pin .td-pinpt { border-color: var(--ac2); background: radial-gradient(var(--ac2) 32%, transparent 36%); }
+/* A layer the data names, drawn as a working piece of the product (Stack's LayerFace), over its nameplate. */
+.td-layer > .td-face { background-image: radial-gradient(rgb(244 244 237 / 0.09) 0.6px, transparent 0.9px); background-size: 2.7cqw 2.7cqw; }
+.td-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.6cqw; padding: 4.5cqw; }
+.td-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; }
+.td-tiles li, .td-flow li {
+  position: relative; border: 1px solid rgb(244 244 237 / 0.2); border-radius: 1.2cqw; background: var(--carbon);
+  color: var(--fg); transition: border-color 0.35s;
+}
+.td-tiles li { min-height: 13cqw; padding: 2.2cqw 2.6cqw; font: 500 3.3cqw/1.2 var(--font-sans); }
+.td-tiles small, .td-flow small { display: block; margin-bottom: 1.4cqw; font: 600 2cqw/1 var(--font-mono); letter-spacing: 0.12em; color: var(--mute); }
+/* Each part's status light. */
+.td-tiles li::after { content: ''; position: absolute; right: 2.2cqw; top: 2.2cqw; width: 1.3cqw; aspect-ratio: 1; border-radius: 50%; background: var(--ac); box-shadow: 0 0 1.6cqw var(--ac); }
+.td-flow { display: flex; align-items: center; gap: 4.4cqw; }
+.td-flow li { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 11cqw; padding: 0 2.4cqw; font: 600 2.6cqw/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+/* The arrow from one step to the next. */
+.td-flow li + li::before { content: ''; position: absolute; right: calc(100% + 0.9cqw); top: 50%; width: 2.6cqw; height: 1px; background: var(--ac); }
+.td-flow li + li::after { content: ''; position: absolute; right: calc(100% + 0.9cqw); top: 50%; translate: 0 -50%; border: 0.7cqw solid transparent; border-left: 1cqw solid var(--ac); border-right: 0; }
+.td-chips { display: flex; flex-wrap: wrap; gap: 1.6cqw; }
+.td-chips li { padding: 1.3cqw 2.6cqw; border: 1px solid rgb(244 244 237 / 0.22); border-radius: 999px; font: 600 2.5cqw/1 var(--font-mono); color: var(--fg); transition: border-color 0.35s, background-color 0.35s, color 0.35s; }
+.td-note { font: 400 3.4cqw/1.35 var(--font-mono); color: var(--fg); padding: 2.2cqw 2.8cqw; border: 1px solid rgb(244 244 237 / 0.18); border-radius: 1.2cqw; background: var(--carbon); }
+.td-lname { font: 800 8cqw/0.92 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; text-transform: uppercase; color: var(--fg); }
+.td-lh { display: flex; align-items: center; gap: 1.8cqw; margin-top: 0.6cqw; font: 600 2.5cqw/1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg); }
+.td-lh u { margin-left: auto; text-decoration: none; color: var(--mute); }
+.td-pinpt { flex: none; width: 2.6cqw; aspect-ratio: 1; border: 1px solid rgb(244 244 237 / 0.35); border-radius: 50%; }
+.is-pin .td-pinpt { border-color: var(--ac2); background: radial-gradient(var(--ac2) 32%, transparent 38%); }
+/* The layer a chapter isolates lights its parts. */
+.is-pin .td-tiles li, .is-pin .td-flow li, .is-pin .td-note { border-color: color-mix(in srgb, var(--ac2) 70%, transparent); }
+.is-pin .td-chips li { border-color: var(--ac); background: var(--ac); color: var(--carbon); }
 .td-anchor { position: absolute; right: 0; top: 50%; width: 1px; height: 1px; }
 
 /* Under the lifted windows, the ground keeps their sockets: the dot grid and an outline where each sat. */

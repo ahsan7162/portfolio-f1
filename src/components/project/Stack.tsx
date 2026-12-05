@@ -3,7 +3,8 @@ import type { SceneApi, SceneProps } from '@/components/archive/scene';
 import { SCENES as ARCHIVE_SCENES } from '@/components/archive/scenes';
 import { SCENES as FEATURED_SCENES } from '@/components/projects/ProjectVisual';
 import type { ArchiveItem, Project } from '@/content/data';
-import type { Panel, Teardown } from '@/content/teardown';
+import type { Layer, Panel, Teardown } from '@/content/teardown';
+import { twoDigits as nn } from '@/lib/format';
 
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 const rect = (p: Panel): CSSProperties => ({ top: pct(p.y, 200), left: pct(p.x, 320), width: pct(p.w, 320), height: pct(p.h, 200) });
@@ -39,14 +40,7 @@ function Featured({ t, play }: { t: Teardown; play: (i: number) => SceneProps })
     <>
       {layers.map((l, i) => (
         <div key={l.name} data-plate={i + 1} data-z={layers.length - 1 - i} className="td-plate td-layer">
-          <div className="td-face">
-            <span data-pinpt className="td-pinpt" />
-            <div className="td-copy">
-              <span className="td-lno">L{i + 1}{l.role && ` · ${l.role}`}</span>
-              <span className="td-lname">{l.name}</span>
-              {l.items && <ul className="td-items">{l.items.map(s => <li key={s}>{s}</li>)}</ul>}
-            </div>
-          </div>
+          <div className="td-face"><LayerFace l={l} i={i} /></div>
           <span data-anchor className="td-anchor" />
         </div>
       ))}
@@ -76,5 +70,20 @@ function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) 
         );
       })}
     </>
+  );
+}
+
+/** A layer's plate as a working piece of the product: what it holds or runs, over its nameplate. */
+function LayerFace({ l, i }: { l: Layer; i: number }) {
+  const shows = l.items ?? l.flow ?? l.chips;
+  return (
+    <div className="td-in">
+      {l.items && <ul className="td-tiles">{l.items.map((s, k) => <li key={s}><small>{nn(k + 1)}</small>{s}</li>)}</ul>}
+      {l.flow && <ol className="td-flow">{l.flow.map((s, k) => <li key={s}><small>{nn(k + 1)}</small>{s}</li>)}</ol>}
+      {l.chips && <ul className="td-chips">{l.chips.map(s => <li key={s}>{s}</li>)}</ul>}
+      {!shows && <span className="td-lname">{l.name}</span>}
+      {l.note && <p className="td-note">{l.note}</p>}
+      <p className="td-lh"><span data-pinpt className="td-pinpt" />{shows ? <>{l.name}{l.role && ` · ${l.role}`}</> : l.role}<u>L{i + 1}</u></p>
+    </div>
   );
 }

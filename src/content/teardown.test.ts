@@ -21,7 +21,7 @@ void test('every project has a page, flagships first, one chapter per highlight'
 void test('a layer only says what data.ts says about that project', () => {
   for (const t of TEARDOWNS.filter(f => f.featured)) {
     const facts = JSON.stringify(projects.find(p => p.id === t.id)).toLowerCase();
-    for (const l of t.layers!) for (const s of [l.name, l.role, ...(l.items ?? [])].filter(Boolean) as string[])
+    for (const l of t.layers!) for (const s of [l.name, l.role, l.note, ...(l.items ?? []), ...(l.flow ?? []), ...(l.chips ?? [])].filter(Boolean) as string[])
       assert.ok(facts.includes(s.toLowerCase()), `${t.id}: "${s}" is not in data.ts`);
     assert.ok(facts.includes(t.top!.toLowerCase()), `${t.id}: top "${t.top}"`);
   }

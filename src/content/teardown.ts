@@ -6,8 +6,12 @@ import { archive, projects, type ArchiveItem, type Highlight, type Project } fro
 
 export type WorkId = Project['id'] | ArchiveItem['id'];
 
-/** A layer under a flagship's product: its name, what it does, and the parts it holds. */
-export type Layer = { name: string; role?: string; items?: string[] };
+/**
+ * A layer under a flagship's product, drawn as a working piece of it: its name and what it does,
+ * then what its plate shows: the parts it holds (tiles), the steps it runs (flow), what it
+ * handles (chips) and a line about it (note). Every string restates data.ts.
+ */
+export type Layer = { name: string; role?: string; items?: string[]; flow?: string[]; chips?: string[]; note?: string };
 /** A panel of an archive scene, in the scene's 320 × 200 units, and the title its window shows, if any. */
 export type Panel = { x: number; y: number; w: number; h: number; name?: string };
 
@@ -46,8 +50,8 @@ const FLAGSHIP: Record<Project['id'], Pick<Teardown, 'name' | 'top' | 'layers' |
     name: 'SuperAgent',
     top: 'React front end',
     layers: [
-      { name: 'Go services', role: 'platform core' },
-      { name: 'Python', role: 'agent runtime' },
+      { name: 'Go services', role: 'platform core', flow: ['Create', 'Version', 'Deploy'], note: 'Versioning built in from day one' },
+      { name: 'Python', role: 'agent runtime', chips: ['chat interface', 'semantic search', 'Slack integration'], note: 'Custom AI assistants' },
       { name: 'Deployment targets', items: ['CI/CD pipelines', 'Slack channels and threads', 'Jira automation', 'in-platform chat'] },
     ],
     chapters: [
@@ -61,8 +65,8 @@ const FLAGSHIP: Record<Project['id'], Pick<Teardown, 'name' | 'top' | 'layers' |
     name: 'Dineout',
     top: 'React microfrontend',
     layers: [
-      { name: 'OpenSearch' },
-      { name: 'Kafka', role: 'Events stream' },
+      { name: 'OpenSearch', chips: ['Real-time booking', 'walk-in visibility'] },
+      { name: 'Kafka', role: 'Events stream', flow: ['Kafka', 'OpenSearch'], note: 'Events stream through Kafka into OpenSearch' },
       { name: 'DynamoDB', role: 'source of truth' },
     ],
     chapters: [
@@ -77,8 +81,8 @@ const FLAGSHIP: Record<Project['id'], Pick<Teardown, 'name' | 'top' | 'layers' |
     top: 'single FastAPI contract',
     layers: [
       { name: 'FastAPI', items: ['Streaming responses', 'image input and output', 'Pydantic'] },
-      { name: 'Jinja2 prompt generation', role: 'Multi-step AI flows' },
-      { name: 'LangChain and LangGraph agents', role: 'tuned RAG pipeline' },
+      { name: 'Jinja2 prompt generation', role: 'Multi-step AI flows', note: 'for reliable outputs' },
+      { name: 'LangChain and LangGraph agents', role: 'tuned RAG pipeline', chips: ['LangChain', 'LangGraph', 'RAG'] },
       { name: 'LLM providers', items: ['OpenAI', 'Anthropic', 'Llama', 'HuggingFace'] },
     ],
     chapters: [
