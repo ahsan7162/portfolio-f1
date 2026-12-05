@@ -262,8 +262,9 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
                   <p data-in className="td-k hidden lg:block"><i>{nn(i + 1)}</i> / {nn(n)}{(h.delta ? [h.title.split(/[,:]/)[0], railTag(t, i)] : pinLabel(t, i)).map(s => <span key={s}><i> · </i>{s}</span>)}</p>
                   {h.delta && <p data-in className="lg:mt-6"><span className="td-was">{h.delta.fromLabel}<s data-strike /></span></p>}
                   <div className="flex flex-wrap items-end gap-x-[18px] gap-y-3 lg:block">
-                    <p data-stat className={cn('td-stat whitespace-nowrap lg:whitespace-normal', h.delta ? 'mt-3 lg:mt-[clamp(0.75rem,3svh,1.875rem)]' : 'lg:mt-[clamp(0.75rem,2.4svh,1.25rem)]')} style={statSize(h.stat)}>
-                      {h.stat.split(' ').map((w, k) => <Fragment key={w}>{k > 0 && ' '}<span className="inline-block overflow-hidden pb-[0.02em] lg:block"><span data-w className="inline-block">{w}</span></span></Fragment>)}
+                    <p data-stat className={cn('td-stat whitespace-nowrap lg:whitespace-normal', h.delta ? 'mt-3 lg:mt-[clamp(0.75rem,3svh,1.875rem)]' : 'lg:mt-[clamp(0.75rem,2.4svh,1.25rem)]')} style={statSize(h.delta ? `${h.stat}.` : h.stat)}>
+                      {/* A before-and-after chapter's number is its headline: it takes the red full stop. */}
+                      {h.stat.split(' ').map((w, k, ws) => <Fragment key={w}>{k > 0 && ' '}<span className="inline-block overflow-hidden pb-[0.02em] lg:block"><span data-w className="inline-block">{w}</span>{h.delta && k === ws.length - 1 && <span data-in aria-hidden="true" className="inline-block">.</span>}</span></Fragment>)}
                     </p>
                     {/* A before-and-after chapter tells it with the struck number and its track; its title stays for readers. */}
                     <h3 data-in className={h.delta ? 'sr-only' : 'display mb-0.5 text-[1.4375rem] leading-[0.94] lg:mt-[clamp(1rem,3svh,1.625rem)] lg:mb-0 lg:text-[clamp(1.5rem,min(3.1vw,5.2svh),2.875rem)] lg:leading-[0.92]'}
