@@ -6,6 +6,7 @@ import type { Teardown } from '@/content/teardown';
 import { twoDigits as nn } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { motionEnabled } from '@/motion/prefs';
+import { Mark } from './logos';
 import { Stack } from './Stack';
 import { useTeardown } from './useTeardown';
 import './project.css';
@@ -71,25 +72,26 @@ function pinLabel(t: Teardown, i: number) {
 export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autoplay, els, closeLabel, flipId, className, pane }: Props) {
   const { pane: paneRef, bg, bar, close } = els;
   const sub = t.full.replace(t.name, '').replace(/^[:\s]+/, '');
-  const btn = 'label inline-flex items-center gap-2 px-2 py-2 transition-colors duration-(--dur-hit) hover:text-fg focus-visible:text-fg';
+  const btn = 'td-k inline-flex min-h-11 items-center gap-2 px-2 !text-fg transition-opacity duration-(--dur-hit) hover:opacity-70';
   return (
     <div ref={paneRef} data-lenis-prevent {...pane} className={cn('fixed inset-0 overflow-y-auto overscroll-contain text-fg', className)}>
       <div ref={bg} aria-hidden="true" className="pointer-events-none fixed inset-0 bg-carbon" />
-      <div ref={bar} data-dhead className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-line bg-carbon/90 px-5 backdrop-blur-sm md:px-10 lg:px-20">
-        <p className="label flex min-w-0 items-center gap-4">
-          <span className="text-fg">Work</span>
-          <span className="tabular-nums">{nn(pos)} / {nn(total)}</span>
-          <span className="hidden truncate text-fg sm:inline">{t.name}</span>
+      <div ref={bar} data-dhead className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 bg-linear-to-b from-carbon from-55% to-carbon/0 px-5 md:px-10 lg:px-20">
+        <p className="td-k flex min-w-0 items-center gap-4 md:gap-7">
+          <span className="td-brand">AHSAN<i>.</i></span>
+          <span className="tabular-nums">Work <i>·</i> {nn(pos)} / {nn(total)}</span>
+          <b className="hidden truncate sm:inline">{t.name}</b>
         </p>
-        <div className="flex items-center gap-1 md:gap-3">
+        <div className="flex items-center gap-1 md:gap-4">
           <button type="button" onClick={() => onStep(-1)} className={btn} aria-label={`Previous project: ${prev.name}`}>
             <span aria-hidden="true" className="inline-block rotate-180"><Arrow /></span><span className="hidden md:inline">Prev</span>
           </button>
           <button type="button" onClick={() => onStep(1)} className={btn} aria-label={`Next project: ${next.name}`}>
             <span className="hidden md:inline">Next</span><Arrow />
           </button>
+          <span aria-hidden="true" className="td-k hidden px-2 lg:inline">Esc</span>
           <button ref={close} type="button" data-dclose onClick={onClose} aria-label={closeLabel}
-            className="group ml-2 grid size-11 place-items-center rounded-full border border-line transition-colors duration-(--dur-hit) hover:border-ac2">
+            className="group ml-1 grid size-11 place-items-center rounded-full bg-carbon/50 shadow-[inset_0_0_0_1px_rgb(244_244_237/0.28)] transition-shadow duration-(--dur-hit) hover:shadow-[inset_0_0_0_1px_var(--ac2)]">
             <span aria-hidden="true" className="relative block size-3.5 transition-transform duration-(--dur-hit) group-hover:rotate-90">
               <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 rotate-45 bg-fg" />
               <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 -rotate-45 bg-fg" />
@@ -139,15 +141,15 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
       <div ref={info} className="relative z-[2] lg:-mt-[calc(100svh-4rem)]">
         {/* The title card, set over the product across the full width (desktop), at the foot of the shot. */}
         <section data-intro className="@container relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:justify-end lg:px-20 lg:pb-36">
-          <p data-din className="label">{nn(pos)}{sub && ` · ${sub}`} · {t.where} · {t.when}</p>
-          <h2 id="projTitle" className="display mt-5 leading-[0.88]" style={{ fontSize: `min(${fit(t.name, '9.5rem', false, 92).fontSize}, 17svh)` }}>
+          <p data-din className="td-k">{[nn(pos), sub, t.where, t.when].filter(Boolean).map((s, i) => <span key={s}>{i > 0 && <i> · </i>}{s}</span>)}</p>
+          <h2 id="projTitle" className="display mt-5 leading-[0.88]" style={{ fontSize: `min(${fit(t.name, '12rem', false, 100).fontSize}, 20svh)` }}>
             <span className="-mb-[0.04em] block overflow-hidden pb-[0.04em]"><span data-title className="block">{t.name}<span className="text-ac2">.</span></span></span>
           </h2>
           <div className="mt-8 grid gap-x-6 gap-y-4 lg:grid-cols-12 lg:items-start">
-            <p data-din className="text-xl font-semibold font-stretch-semi-expanded md:text-2xl lg:col-span-5 lg:text-[1.75rem] lg:leading-tight">{t.headline}</p>
-            {t.lede && <p data-din className="max-w-[46ch] text-[17px] leading-relaxed text-fg/80 lg:col-span-4">{t.lede}</p>}
+            <p data-din className="text-[1.375rem] leading-[1.22] font-semibold tracking-[-0.01em] md:text-[1.625rem] lg:col-span-5">{t.headline}</p>
+            {t.lede && <p data-din className="max-w-[46ch] text-[17px] leading-[1.55] text-mute lg:col-span-4">{t.lede}</p>}
             <ul data-din className={cn('flex flex-wrap gap-2 lg:justify-end', t.lede ? 'lg:col-span-3' : 'lg:col-span-7')} aria-label={`${t.name} stack`}>
-              {t.stack.map(s => <li key={s} className="rounded-full border border-line bg-carbon/60 px-3 py-1 font-mono text-xs">{s}</li>)}
+              {t.stack.map(s => <li key={s} className="td-chip"><Mark name={s} />{s}</li>)}
             </ul>
           </div>
         </section>
