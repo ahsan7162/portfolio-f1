@@ -82,7 +82,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const fw = fly.offsetWidth, fh = fly.offsetHeight, room = innerHeight - 64 - 110;
       const cover = frame(Math.max(innerWidth / fw, innerHeight / fh), innerHeight / 2);
       const show = frame(Math.min((innerWidth * 0.78) / fw, (room * 0.9) / fh), 64 + room / 2);
-      const a = glide(clamp((st.p - 0.1) / 0.9)), b = glide(clamp((st.s - 0.35) / 0.5));
+      const a = glide(clamp(st.p)), b = glide(clamp((st.s - 0.35) / 0.5));
       const mix = (k: 'x' | 'y' | 'scale', rest: number) => (cover[k] + (show[k] - cover[k]) * a) * (1 - b) + rest * b;
       return { x: mix('x', 0), y: mix('y', 0), scale: mix('scale', 1), b };
     };
@@ -261,9 +261,10 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       if (motion) {
         // The title rises out of its mask once the page is in.
         gsap.fromTo(one('[data-title]'), { yPercent: 105 }, { yPercent: 0, duration: 1.2, ease: EASE.out, delay: delay * 0.7 });
-        gsap.to(st, { p: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: intro, start: 'top top', end: 'bottom 30%', scrub: 0.35 } });
-        // It ends as the run starts, so the stack is apart when the overview comes in.
-        gsap.to(st, { s: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: one('[data-show]'), start: 'top 30%', end: 'bottom top', scrub: 0.35 } });
+        gsap.to(st, { p: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: intro, start: 'top top', end: 'bottom 30%', scrub: true } });
+        // It ends as the run starts, so the stack is apart when the overview comes in. No scrub: the stepper
+        // already eases the scroll, and a scrub's catch-up would only trail it.
+        gsap.to(st, { s: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: one('[data-show]'), start: 'top 30%', end: 'bottom top', scrub: true } });
       } else {
         // No tweens: the opening shot cuts to the product, centred, then to the stack, apart.
         const cut = (k: 'p' | 's', trigger: string, start: string, end: string) => ScrollTrigger.create({ scroller, trigger: one(trigger), start, end, onUpdate: self => {
@@ -297,7 +298,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       // Its last line clear of the thumb row, but no further than the title's top under the stage.
       const end = intro.lastElementChild!.getBoundingClientRect().bottom - pr.top + y0, room = vh - (wide() ? 0 : 80);
       if (end > room + 8) out.push({ y: Math.min(end - room, yOf(one('#projTitle')) - (stage.getBoundingClientRect().bottom - pr.top) - 6), f: -1 });
-      if (wide()) { const sh = one('[data-show]'); out.push({ y: yOf(sh) - 0.3 * vh + 0.2 * (sh.offsetHeight + 0.3 * vh), f: -1 }); }
+      // The beat stands just short of where the camera moves on (s 0.35), so the next step moves it at once.
+      if (wide()) { const sh = one('[data-show]'); out.push({ y: yOf(sh) - 0.3 * vh + 0.32 * (sh.offsetHeight + 0.3 * vh), f: -1 }); }
       const r = yOf(run), span = run.offsetHeight - vh;
       shown.forEach((_, k) => out.push({ y: r + ((k + 0.5) * span) / shown.length, f: k }));
       return out;
