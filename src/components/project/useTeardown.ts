@@ -241,10 +241,14 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       setActive(f ? secs.indexOf(f) : -1);
       aim(f);
     };
-    // The run's progress picks the frame; the rail's playhead runs across the chapters' stretch of it.
+    // The run's progress picks the frame (or a step frame to frame has: it's up at once); the rail's playhead
+    // runs across the chapters' stretch of it.
+    let forced: number | null = null;
+    // The stepper's state (below): the run's trigger, a step under way and the stop it's headed for, the wheel's last event.
+    let runST: ScrollTrigger | undefined, busy = false, goal = 0, last = -1e9, armed = false, ty = 0, settle = 0;
     const step = (self: ScrollTrigger) => {
       const F = shown.length, x = self.progress * F;
-      show(self.isActive || self.progress === 1 ? Math.min(F - 1, Math.floor(x)) : -1);
+      show(forced ?? (self.isActive || self.progress === 1 ? Math.min(F - 1, Math.floor(x)) : -1));
       const r = clamp((x - shown.indexOf(secs[0])) / secs.length);
       heads.forEach(h => { h.style.transform = `scaleX(${r.toFixed(4)})`; });
       if (tip) tip.style.left = `${(r * 100).toFixed(2)}%`;
@@ -256,9 +260,9 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       if (motion) {
         // The title rises out of its mask once the page is in.
         gsap.fromTo(one('[data-title]'), { yPercent: 105 }, { yPercent: 0, duration: 1.2, ease: EASE.out, delay: delay * 0.7 });
-        gsap.to(st, { p: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: intro, start: 'top top', end: 'bottom 30%', scrub: 0.6 } });
+        gsap.to(st, { p: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: intro, start: 'top top', end: 'bottom 30%', scrub: 0.35 } });
         // It ends as the run starts, so the stack is apart when the overview comes in.
-        gsap.to(st, { s: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: one('[data-show]'), start: 'top 30%', end: 'bottom top', scrub: 0.6 } });
+        gsap.to(st, { s: 1, ease: EASE.none, onUpdate: mark, scrollTrigger: { scroller, trigger: one('[data-show]'), start: 'top 30%', end: 'bottom top', scrub: 0.35 } });
       } else {
         // No tweens: the opening shot cuts to the product, centred, then to the stack, apart.
         const cut = (k: 'p' | 's', trigger: string, start: string, end: string) => ScrollTrigger.create({ scroller, trigger: one(trigger), start, end, onUpdate: self => {
@@ -268,7 +272,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         cut('p', '[data-intro]', 'top top', 'bottom 30%');
         cut('s', '[data-show]', 'top 30%', 'bottom top');
       }
-      ScrollTrigger.create({
+      runST = ScrollTrigger.create({
         scroller, trigger: run, start: 'top top', end: 'bottom bottom', onUpdate: step, onToggle: step,
         // A resize can show or hide the overview: start the frames over.
         onRefresh: self => {
@@ -279,6 +283,69 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         },
       });
     });
+
+    // One stop a gesture (a wheel's turn, a swipe, a key): the title, the rest of it where it runs past the
+    // screen (phones), the product's beat (desktop), then each frame of the run. Frame to frame the new
+    // frame is up at once and the scroll only carries the playhead; into and out of the run the scroll
+    // plays the shot (the camera pulls back, the product comes apart). A scroll that isn't a step (the
+    // scrollbar) settles on the nearest stop.
+    const stops = () => {
+      const pr = scroller.getBoundingClientRect(), y0 = scroller.scrollTop, vh = scroller.clientHeight;
+      const yOf = (e: Element) => e.getBoundingClientRect().top - pr.top + y0;
+      const out = [{ y: 0, f: -1 }];
+      // Its last line clear of the thumb row, but no further than the title's top under the stage.
+      const end = intro.lastElementChild!.getBoundingClientRect().bottom - pr.top + y0, room = vh - (wide() ? 0 : 80);
+      if (end > room + 8) out.push({ y: Math.min(end - room, yOf(one('#projTitle')) - (stage.getBoundingClientRect().bottom - pr.top) - 6), f: -1 });
+      if (wide()) { const sh = one('[data-show]'); out.push({ y: yOf(sh) - 0.3 * vh + 0.2 * (sh.offsetHeight + 0.3 * vh), f: -1 }); }
+      const r = yOf(run), span = run.offsetHeight - vh;
+      shown.forEach((_, k) => out.push({ y: r + ((k + 0.5) * span) / shown.length, f: k }));
+      return out;
+    };
+    const nearest = (ss: ReturnType<typeof stops>) => ss.reduce((b, x, i) => (Math.abs(x.y - scroller.scrollTop) < Math.abs(ss[b].y - scroller.scrollTop) ? i : b), 0);
+    const to = (i: number, ss = stops()) => {
+      i = Math.max(0, Math.min(ss.length - 1, i));
+      const from = busy ? goal : nearest(ss);
+      if (i === from && Math.abs(ss[i].y - scroller.scrollTop) < 2) return;
+      const inRun = ss[i].f >= 0 && ss[from].f >= 0, y = { v: scroller.scrollTop };
+      goal = i; busy = true;
+      forced = inRun ? ss[i].f : null;
+      if (runST && forced !== null) step(runST);
+      ctx.add(() => gsap.to(y, { v: ss[i].y, duration: motion ? (inRun ? 0.6 : 1.2) : 0, ease: 'power2.inOut', overwrite: true,
+        onUpdate: () => { scroller.scrollTop = y.v; }, onComplete: () => { scroller.scrollTop = y.v; busy = false; forced = null; } }));
+    };
+    const stepBy = (d: number) => { const ss = stops(); to((busy ? goal : nearest(ss)) + d, ss); };
+    // A trackpad's swipe runs on (inertia) long after it starts: one step a gesture, a new one after a pause.
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      if (e.timeStamp - last > 160) armed = true;
+      last = e.timeStamp;
+      if (armed && !busy && Math.abs(e.deltaY) >= 4) { armed = false; stepBy(Math.sign(e.deltaY)); }
+    };
+    const onStart = (e: TouchEvent) => { ty = e.touches[0].clientY; };
+    const onMove = (e: TouchEvent) => { if (e.touches.length === 1) e.preventDefault(); };
+    const onEnd = (e: TouchEvent) => { const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) stepBy(Math.sign(dy)); };
+    const onKey = (e: KeyboardEvent) => {
+      const on = e.target as HTMLElement;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || on.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      const k = e.key, space = k === ' ' && !on.closest?.('button, a');
+      if (k === 'Home' || k === 'End') { e.preventDefault(); const ss = stops(); to(k === 'Home' ? 0 : ss.length - 1, ss); return; }
+      const d = k === 'ArrowDown' || k === 'PageDown' || (space && !e.shiftKey) ? 1 : k === 'ArrowUp' || k === 'PageUp' || (space && e.shiftKey) ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      stepBy(d);
+    };
+    const onScroll = () => {
+      if (busy) return;
+      clearTimeout(settle);
+      settle = window.setTimeout(() => { if (!busy) { const ss = stops(); to(nearest(ss), ss); } }, 200);
+    };
+    scroller.addEventListener('wheel', onWheel, { passive: false });
+    scroller.addEventListener('touchstart', onStart, { passive: true });
+    scroller.addEventListener('touchmove', onMove, { passive: false });
+    scroller.addEventListener('touchend', onEnd);
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKey);
 
     // A set of plate labels at opacity k: each name level with its plate's anchor, pushed down clear of the one above it,
     // a ring on the plate's edge and a line across to the label, then level into it.
@@ -360,6 +427,13 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     gsap.ticker.add(draw);
 
     return () => {
+      scroller.removeEventListener('wheel', onWheel);
+      scroller.removeEventListener('touchstart', onStart);
+      scroller.removeEventListener('touchmove', onMove);
+      scroller.removeEventListener('touchend', onEnd);
+      scroller.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKey);
+      clearTimeout(settle);
       gsap.ticker.remove(draw);
       ro.disconnect();
       ctx.revert();
