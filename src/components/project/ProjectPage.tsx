@@ -42,6 +42,12 @@ const fit = (s: string, max: string, whole = false, room = 78): CSSProperties =>
 };
 const SEC = 'relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:pb-32 lg:pl-20 lg:pr-12';
 
+/** " · Ch 01 + 02": the chapters pinned to plate `i` (0 the product), if any. */
+function chapterRefs(t: Teardown, i: number) {
+  const on = t.chapters.flatMap((c, k) => (('layers' in c.pin ? c.pin.layers.includes(i) : i === 0) ? [nn(k + 1)] : []));
+  return on.length ? ` · Ch ${on.join(' + ')}` : '';
+}
+
 /** Where a chapter's number is pinned, as its label says it: the layers, else the window or the product. */
 function pinLabel(t: Teardown, i: number) {
   const pin = t.chapters[i].pin;
@@ -93,7 +99,9 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
   const { big, info } = els;
   const [scenes] = useState(() => new Set<SceneApi>());
   useTeardown(t, root, autoplay, scenes);
-  const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))] : [];
+  // Each plate's label: its name, layer, role and the chapters pinned to it.
+  const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))]
+    .map((p, i) => ({ ...p, sub: `${p.sub}${chapterRefs(t, i)}` })) : [];
   const n = t.highlights.length;
 
   // A rail click scrolls its chapter to where it pins (just above the middle).
@@ -165,14 +173,18 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
       <svg data-overlay aria-hidden="true" className="pointer-events-none fixed inset-0 z-20 h-full w-full" fill="none">
         <line data-beamline pathLength={1} strokeDasharray="1" stroke="var(--ac)" strokeWidth="2" opacity="0" style={{ filter: 'drop-shadow(0 0 6px var(--ac))' }} />
         <path data-lead pathLength={1} strokeDasharray="1" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
-        {[0, 1, 2].map(i => <rect key={i} data-crop stroke="var(--ac2)" strokeWidth="1.25" opacity="0" />)}
-        {plates.map(p => <line key={p.name} data-lblline stroke="var(--line)" strokeWidth="1" opacity="0" />)}
+        {[0, 1, 2, 3, 4, 5].map(i => <circle key={i} data-beamdot r="4" fill="var(--ac)" opacity="0" style={{ filter: 'drop-shadow(0 0 6px var(--ac))' }} />)}
+        <path data-crop stroke="var(--fg)" strokeWidth="1.5" opacity="0" />
+        <circle data-leadpin r="10" stroke="var(--ac2)" strokeWidth="1" opacity="0" />
+        <circle data-leadpin r="3.5" fill="var(--ac2)" opacity="0" />
+        {plates.map(p => <line key={p.name} data-lblline stroke="rgb(244 244 237 / 0.35)" strokeWidth="1" opacity="0" />)}
+        {plates.map(p => <circle key={p.name} data-lblring r="5" stroke="var(--ac2)" strokeWidth="1" fill="var(--carbon)" opacity="0" />)}
       </svg>
       {plates.length > 0 && (
         <div data-overlay aria-hidden="true" className="pointer-events-none fixed top-0 right-20 z-20 hidden w-[15rem] xl:block">
           {plates.map(p => (
             <div key={p.name} data-lbl className="absolute top-0 left-0 w-full opacity-0">
-              <p className="display text-[1.05rem] leading-tight">{p.name}</p>
+              <p className="display text-[1.2rem] leading-tight">{p.name}</p>
               <p className="label mt-1 truncate">{p.sub}</p>
             </div>
           ))}

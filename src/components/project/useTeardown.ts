@@ -34,8 +34,10 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const rig = one('[data-rig]'), cap = one('[data-cap]'), foot = one('[data-foot]');
     const plates = all('[data-plate]'), zs = plates.map(p => Number(p.dataset.z)), top = Math.max(...zs);
     const secs = all('[data-chapter]'), cells = all('[data-cell]');
-    const lead = one<SVGPathElement>('[data-lead]'), beam = one<SVGLineElement>('[data-beamline]'), crops = all<SVGRectElement>('[data-crop]');
-    const labels = all('[data-lbl]'), lines = all<SVGLineElement>('[data-lblline]');
+    const lead = one<SVGPathElement>('[data-lead]'), beam = one<SVGLineElement>('[data-beamline]'), crop = one<SVGPathElement>('[data-crop]');
+    const labels = all('[data-lbl]'), lines = all<SVGLineElement>('[data-lblline]'), rings = all<SVGCircleElement>('[data-lblring]');
+    const [ring, dot] = all<SVGCircleElement>('[data-leadpin]'), beamDots = all<SVGCircleElement>('[data-beamdot]');
+    const heights = [...new Set(zs)].sort((a, b) => a - b);
     const anchors = all('[data-anchor]').sort((a, b) => Number(a.parentElement!.dataset.plate) - Number(b.parentElement!.dataset.plate));
 
     const fly = rig.parentElement!, cam = fly.parentElement!, stage = cam.parentElement!, shade = el.querySelector<HTMLElement>('[data-shade]'), cue = el.querySelector<HTMLElement>('[data-cue]'), intro = one('[data-intro]');
@@ -102,10 +104,11 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const pin = t.chapters[i].pin;
       if ('layers' in pin) {
         const on = pin.layers.map(n => one(`[data-plate="${n}"]`));
-        return { on, at: on.map(p => p.querySelector<HTMLElement>('[data-pinpt]')!), point: false };
+        return { on, at: on.map(p => p.querySelector<HTMLElement>('.td-in')!), dot: on[0].querySelector<HTMLElement>('[data-pinpt]')!, point: false };
       }
       const host = one(`[data-plate="${t.featured ? 0 : pin.panel}"]`);
-      return { on: [host], at: [host.querySelector<HTMLElement>(pin.el)!], point: true };
+      const at = host.querySelector<HTMLElement>(pin.el)!;
+      return { on: [host], at: [at], dot: at, point: true };
     };
     const seen = new Set<number>(), restores: (() => void)[] = [];
     let active = -1, beamOn = false;
@@ -177,35 +180,47 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         const a = anchors[j].getBoundingClientRect(), l = lb.getBoundingClientRect();
         lb.style.transform = `translateY(${(a.top - l.height / 2).toFixed(1)}px)`;
         lb.style.opacity = String(k);
-        const line = lines[j];
-        line.setAttribute('x1', a.left.toFixed(1)); line.setAttribute('y1', a.top.toFixed(1));
+        const line = lines[j], r = rings[j];
+        line.setAttribute('x1', (a.left + 6).toFixed(1)); line.setAttribute('y1', a.top.toFixed(1));
         line.setAttribute('x2', (l.left - 12).toFixed(1)); line.setAttribute('y2', a.top.toFixed(1));
-        line.style.opacity = String(k);
+        r.setAttribute('cx', a.left.toFixed(1)); r.setAttribute('cy', a.top.toFixed(1));
+        line.style.opacity = r.style.opacity = String(k);
       });
       const pin = active < 0 ? null : pinOf(active);
-      crops.forEach((c, j) => {
-        const at = pin?.at[j];
-        if (!at) { c.style.opacity = '0'; return; }
-        const b = at.getBoundingClientRect(), pad = pin.point ? 6 : 4;
-        c.setAttribute('x', (b.left - pad).toFixed(1)); c.setAttribute('y', (b.top - pad).toFixed(1));
-        c.setAttribute('width', (b.width + pad * 2).toFixed(1)); c.setAttribute('height', (b.height + pad * 2).toFixed(1));
-        c.setAttribute('rx', pin.point ? '4' : String((b.width + pad * 2) / 2));
-        c.style.opacity = String(ld.p);
-      });
+      // The crop: a camera's corner brackets around the part, or around all the plates the chapter isolates.
+      const rs = pin?.at.map(e => e.getBoundingClientRect()) ?? [];
+      if (!pin || !rs.length) crop.style.opacity = '0';
+      else {
+        const p = pin.point ? 8 : 10, m0 = 14;
+        const x0 = Math.min(...rs.map(r => r.left)) - p, y0 = Math.min(...rs.map(r => r.top)) - p, x1 = Math.max(...rs.map(r => r.right)) + p, y1 = Math.max(...rs.map(r => r.bottom)) + p;
+        const m = Math.min(m0, (x1 - x0) / 4, (y1 - y0) / 4);
+        crop.setAttribute('d', `M${x0} ${y0 + m}V${y0}H${x0 + m}M${x1 - m} ${y0}H${x1}V${y0 + m}M${x1} ${y1 - m}V${y1}H${x1 - m}M${x0 + m} ${y1}H${x0}V${y1 - m}`);
+        crop.style.opacity = String(ld.p);
+      }
       if (beamOn) {
         const a = cap.getBoundingClientRect(), b = foot.getBoundingClientRect();
         beam.setAttribute('x1', a.left.toFixed(1)); beam.setAttribute('y1', a.top.toFixed(1));
         beam.setAttribute('x2', b.left.toFixed(1)); beam.setAttribute('y2', b.top.toFixed(1));
         beam.style.strokeDashoffset = String(1 - ld.p);
-      }
+        // A light where the beam passes each plate, lit as the beam reaches it (it drops from the top).
+        beamDots.forEach((d, j) => {
+          const z = heights[j];
+          if (z === undefined) { d.style.opacity = '0'; return; }
+          const f = z / top;
+          d.setAttribute('cx', (b.left + (a.left - b.left) * f).toFixed(1)); d.setAttribute('cy', (b.top + (a.top - b.top) * f).toFixed(1));
+          d.style.opacity = ld.p >= 1 - f - 0.02 ? '1' : '0';
+        });
+      } else beamDots.forEach(d => { d.style.opacity = '0'; });
       beam.style.opacity = beamOn ? String(clamp(pose() * 2)) : '0';
       const stat = active < 0 ? null : secs[active].querySelector('[data-stat]')!.getBoundingClientRect();
-      if (!pin || !stat || !wide() || stat.top < 64 || stat.top > innerHeight) { lead.style.opacity = '0'; return; }
-      const b = pin.at[0].getBoundingClientRect(), ax = stat.right + 24, ay = stat.top + stat.height / 2;
-      const bx = b.left + b.width / 2 - (pin.point ? b.width / 2 + 6 : 0), by = b.top + b.height / 2;
+      if (!pin || !stat || !wide() || stat.top < 64 || stat.top > innerHeight) { lead.style.opacity = ring.style.opacity = dot.style.opacity = '0'; return; }
+      // The leader lands on a part's left edge, or on a layer's pin, with a red ring and dot.
+      const b = pin.dot.getBoundingClientRect(), ax = stat.right + 24, ay = stat.top + stat.height / 2;
+      const bx = pin.point ? b.left - 8 : b.left + b.width / 2, by = b.top + b.height / 2;
       lead.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)}H${(ax + (bx - ax) * 0.4).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`);
       lead.style.strokeDashoffset = String(1 - ld.p);
       lead.style.opacity = '1';
+      for (const c of [ring, dot]) { c.setAttribute('cx', bx.toFixed(1)); c.setAttribute('cy', by.toFixed(1)); c.style.opacity = String(clamp(ld.p * 3 - 2)); }
     };
     gsap.ticker.add(draw);
 
