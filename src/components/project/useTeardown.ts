@@ -320,13 +320,14 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         onUpdate: () => { scroller.scrollTop = y.v; }, onComplete: () => { scroller.scrollTop = y.v; busy = false; forced = null; } }));
     };
     const stepBy = (d: number) => { const ss = stops(); to((busy ? goal : nearest(ss)) + d, ss); };
-    // A trackpad's swipe runs on (inertia) long after it starts: one step a gesture, a new one after a pause.
+    // A trackpad's swipe runs on (inertia) long after it starts: one step a gesture, a new one after a pause, at
+    // once even mid-step (on from where that step is headed, as keys and swipes go), never held to fire late.
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       e.preventDefault();
       if (e.timeStamp - last > 160) armed = true;
       last = e.timeStamp;
-      if (armed && !busy && Math.abs(e.deltaY) >= 4) { armed = false; stepBy(Math.sign(e.deltaY)); }
+      if (armed && Math.abs(e.deltaY) >= 4) { armed = false; stepBy(Math.sign(e.deltaY)); }
     };
     const onStart = (e: TouchEvent) => { ty = e.touches[0].clientY; };
     const onMove = (e: TouchEvent) => { if (e.touches.length === 1) e.preventDefault(); };
