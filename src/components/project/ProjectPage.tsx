@@ -35,9 +35,9 @@ type Props = {
 };
 
 /** Display words sized to the column (cqw), less its padding: the longest word fits (Hubot at 125%: ~0.79em a capital on average, M and W wider). */
-const fit = (s: string, max: string, whole = false): CSSProperties => {
+const fit = (s: string, max: string, whole = false, room = 78): CSSProperties => {
   const longest = whole ? s.length : Math.max(...s.split(/\s+/).map(w => w.length)) + 1;
-  return { fontSize: `min(${max}, ${(78 / (longest * 0.88)).toFixed(2)}cqw)` };
+  return { fontSize: `min(${max}, ${(room / (longest * 0.88)).toFixed(2)}cqw)` };
 };
 const SEC = 'relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:pb-32 lg:pl-20 lg:pr-12';
 
@@ -90,7 +90,7 @@ export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autopl
 function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<Props, 't' | 'next' | 'pos' | 'total' | 'onStep' | 'autoplay' | 'els' | 'flipId'> & { sub: string }) {
   const root = useRef<HTMLDivElement>(null);
   const { big, info } = els;
-  useTeardown(t, root);
+  useTeardown(t, root, autoplay);
   const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))] : [];
   const n = t.highlights.length;
 
@@ -104,24 +104,36 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
 
   return (
     <div ref={root} className="relative">
-      {/* The stage: sticky beside the text on desktop, above it on phones. */}
+      {/* The opening shot's light (desktop): a vignette, and a dark, blurred foot for the title. Lit only while the camera is in. */}
+      <div data-shade aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] hidden lg:block">
+        <div className="absolute inset-0 bg-[radial-gradient(120%_120%_at_40%_30%,transparent_50%,rgb(0_0_0/0.6)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--carbon)_0,color-mix(in_srgb,var(--carbon)_90%,transparent)_50%,transparent_72%)] backdrop-blur-[6px] [mask-image:linear-gradient(to_top,#000_50%,transparent_72%)]" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-carbon/80 to-transparent" />
+      </div>
+      {/* The stage: sticky beside the text on desktop, above it on phones. data-cam is the camera: in on the product, edge to edge, as the page opens. */}
       <div aria-hidden="true" className="td-stage pointer-events-none sticky top-16 z-10 h-[42svh] bg-carbon lg:z-0 lg:ml-[42%] lg:h-[calc(100svh-4rem)] lg:bg-transparent">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)]" />
-        <Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} />
+        <div data-cam className="absolute inset-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} /></div>
         <span className="absolute inset-x-0 bottom-0 h-px bg-line lg:hidden"><span data-head className="block h-full origin-left bg-ac2" /></span>
       </div>
 
-      <div ref={info} className="@container relative lg:-mt-[calc(100svh-4rem)] lg:w-[42%]">
-        <section data-intro className={SEC}>
+      <div ref={info} className="relative z-[2] lg:-mt-[calc(100svh-4rem)]">
+        {/* The title card, set over the product across the full width (desktop), at the foot of the shot. */}
+        <section data-intro className="@container relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:justify-end lg:px-20 lg:pb-36">
           <p data-din className="label">{nn(pos)}{sub && ` · ${sub}`} · {t.where} · {t.when}</p>
-          <h2 id="projTitle" data-din className="display mt-6 leading-[0.9]" style={fit(t.name, '7.5rem')}>{t.name}<span className="text-ac2">.</span></h2>
-          <p data-din className="mt-8 text-xl font-semibold font-stretch-semi-expanded md:text-2xl">{t.headline}</p>
-          {t.lede && <p data-din className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-mute">{t.lede}</p>}
-          <ul data-din className="mt-7 flex flex-wrap gap-2" aria-label={`${t.name} stack`}>
-            {t.stack.map(s => <li key={s} className="rounded-full border border-line px-3 py-1 font-mono text-xs">{s}</li>)}
-          </ul>
-          <p data-din className="label mt-14 hidden items-center gap-2 lg:flex">Scroll to run it, and take it apart <span aria-hidden="true" className="inline-block rotate-90"><Arrow /></span></p>
+          <h2 id="projTitle" className="display mt-5 leading-[0.88]" style={{ fontSize: `min(${fit(t.name, '9.5rem', false, 92).fontSize}, 17svh)` }}>
+            <span className="-mb-[0.04em] block overflow-hidden pb-[0.04em]"><span data-title className="block">{t.name}<span className="text-ac2">.</span></span></span>
+          </h2>
+          <div className="mt-8 grid gap-x-6 gap-y-4 lg:grid-cols-12 lg:items-start">
+            <p data-din className="text-xl font-semibold font-stretch-semi-expanded md:text-2xl lg:col-span-5 lg:text-[1.75rem] lg:leading-tight">{t.headline}</p>
+            {t.lede && <p data-din className="max-w-[46ch] text-[17px] leading-relaxed text-fg/80 lg:col-span-4">{t.lede}</p>}
+            <ul data-din className={cn('flex flex-wrap gap-2 lg:justify-end', t.lede ? 'lg:col-span-3' : 'lg:col-span-7')} aria-label={`${t.name} stack`}>
+              {t.stack.map(s => <li key={s} className="rounded-full border border-line bg-carbon/60 px-3 py-1 font-mono text-xs">{s}</li>)}
+            </ul>
+          </div>
         </section>
+
+        <div className="@container lg:w-[42%]">
 
         <div data-chapters>
           {t.highlights.map((h, i) => (
@@ -142,6 +154,7 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
           <p className="mt-6 text-xl font-semibold font-stretch-semi-expanded">{next.headline}</p>
           <div><button type="button" onClick={() => onStep(1)} className="btn btn-primary mt-10">Open {next.name} <Arrow /></button></div>
         </section>
+        </div>
       </div>
 
       {/* Leaders, crops and plate labels: 2D, over the 3D stack, posed every frame. */}
@@ -175,6 +188,7 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
           ))}
         </ol>
         <span aria-hidden="true" className="absolute inset-x-20 bottom-6 block h-0.5"><span data-head className="block h-full origin-left bg-ac2" /></span>
+        <p data-cue aria-hidden="true" className="label absolute right-20 bottom-1 flex items-center gap-2">Scroll to run it, and take it apart <span className="inline-block rotate-90"><Arrow /></span></p>
       </nav>
     </div>
   );
