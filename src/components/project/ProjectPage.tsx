@@ -34,10 +34,10 @@ type Props = {
   pane?: HTMLAttributes<HTMLDivElement>;
 };
 
-/** Display words sized to the column (cqw), less its padding: the longest word fits (Hubot at 125% is ~0.79em a capital). */
+/** Display words sized to the column (cqw), less its padding: the longest word fits (Hubot at 125%: ~0.79em a capital on average, M and W wider). */
 const fit = (s: string, max: string, whole = false): CSSProperties => {
   const longest = whole ? s.length : Math.max(...s.split(/\s+/).map(w => w.length)) + 1;
-  return { fontSize: `min(${max}, ${(78 / (longest * 0.8)).toFixed(2)}cqw)` };
+  return { fontSize: `min(${max}, ${(78 / (longest * 0.88)).toFixed(2)}cqw)` };
 };
 const SEC = 'relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:pb-32 lg:pl-20 lg:pr-12';
 
