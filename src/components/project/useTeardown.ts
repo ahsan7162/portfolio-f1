@@ -73,7 +73,9 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       // The product's beat: it plays on a loop while it holds the screen alone.
       const beat = motion && wide() && st.p > 0.6 && st.s < 0.45;
       if (beat !== looping) { looping = beat; scenes.forEach(s => s.loop(beat)); }
-      const e = pose(), gap = W * (t.featured ? 0.3 : 0.26), s = 1 - 0.24 * e;
+      // A glass case: wide gaps, closer with more layers and on short screens, so it fits the stage.
+      const e = pose(), s = 1 - 0.2 * e, gap = Math.min(W * (t.featured ? 0.34 : 0.3), (0.4 * stage.offsetHeight) / (top * 0.82 * 0.8));
+      rig.style.setProperty('--gap', `${(gap * e).toFixed(1)}px`);
       const dy = (top * gap * e * Math.sin((TILT.x * Math.PI) / 180) * s) / 2;
       rig.style.transform = `translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)}) rotateX(${(TILT.x * e).toFixed(2)}deg) rotateZ(${(TILT.z * e).toFixed(2)}deg)`;
       plates.forEach((p, i) => {
@@ -81,9 +83,10 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         // Layers and lifted windows appear as they part; the ground dims under its windows.
         if (p.classList.contains('td-ground')) {
           (p.firstElementChild as HTMLElement).style.opacity = String(1 - e);
-          (p.lastElementChild as HTMLElement).style.opacity = String(e);
+          p.querySelector<HTMLElement>('.td-sockets')!.style.opacity = String(e);
         }
-        else if (zs[i] < top || p.classList.contains('td-clip')) p.style.opacity = String(clamp(e * 5));
+        else if (zs[i] < top || p.classList.contains('td-clip')) p.style.setProperty('--in', String(clamp(e * 5)));
+        // (On its children: opacity on the plate itself would flatten its posts and edges.)
       });
       cap.style.transform = `translateZ(${(top * gap * e).toFixed(1)}px)`;
       // Only once it slides: the archive's Flip moves this box as the page opens.

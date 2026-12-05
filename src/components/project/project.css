@@ -4,19 +4,29 @@
 .td-fly { --w: min(92cqw, 140cqh); position: absolute; inset: 0; margin: auto; width: var(--w); height: calc(var(--w) * 0.625); }
 @media (min-width: 1024px) { .td-fly { --w: min(84cqw, 120cqh); } }
 /* Room on the right for the plate labels. */
-@media (min-width: 1280px) { .td-fly { --w: min(66cqw, 120cqh); right: 26cqw; } }
+@media (min-width: 1280px) { .td-fly { --w: min(60cqw, 105cqh); right: 30cqw; } }
 .td-rig, .td-plate { position: absolute; inset: 0; transform-style: preserve-3d; }
 .td-rig { transform-origin: 50% 50%; }
-.td-plate { container-type: inline-size; }
+/* Not on the plate: containment there could flatten its posts and edges. */
+.td-face { container-type: inline-size; }
+/* --in fades a plate in as it parts (useTeardown), on its children so the plate stays 3D. */
+.td-plate > * { opacity: var(--in, 1); }
 .td-face {
-  position: absolute; inset: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px;
+  position: absolute; inset: 0; overflow: hidden; border: 1px solid rgb(244 244 237 / 0.16); border-radius: 6px;
   background: var(--panel); box-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.9);
   transition: opacity 0.35s, border-color 0.35s;
 }
 .td-product > .td-face, .td-ground > .td-face { background: var(--carbon); }
 /* The scene fills its plate: no illustration inset here. */
 .td-plate .proj-scene { transform: none; }
-.td-plate.is-dim > .td-face { opacity: 0.5; }
+.td-plate.is-dim > .td-face { opacity: calc(var(--in, 1) * 0.5); }
+/* Light across each plate's glass. */
+.td-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(150deg, rgb(244 244 237 / 0.06), transparent 38%); }
+/* The case: each plate's thickness (its front and left edges, seen once it tilts) and the posts down to the plate under it. */
+.td-eb, .td-el, .td-po { position: absolute; pointer-events: none; }
+.td-eb { left: 0; right: 0; top: 100%; height: 7px; transform-origin: top; transform: rotateX(-90deg); border-top: 1px solid rgb(244 244 237 / 0.55); border-radius: 0 0 4px 4px; background: linear-gradient(#26262b, #0e0e10); }
+.td-el { top: 0; bottom: 0; right: 100%; width: 7px; transform-origin: right; transform: rotateY(-90deg); border-right: 1px solid rgb(244 244 237 / 0.3); background: linear-gradient(to left, #26262b, #0e0e10); }
+.td-po { width: 1px; height: calc(var(--gap, 0px) * var(--dz, 1)); transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(rgb(244 244 237 / 0.45), rgb(244 244 237 / 0.1)); }
 .td-plate.is-pin > .td-face { border-color: var(--ac2); }
 
 /* A layer the data names, drawn as a working piece of the product (Stack's LayerFace), over its nameplate. */

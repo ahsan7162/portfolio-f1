@@ -7,6 +7,19 @@ import type { Layer, Panel, Teardown } from '@/content/teardown';
 import { twoDigits as nn } from '@/lib/format';
 
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const CORNERS = [[0, 0], [1, 0], [0, 1], [1, 1]];
+
+/** A plate's case: its edges, and posts at the corners of `at` (a panel, else the plate) down `dz` gaps to the plate under it. */
+function Case({ edges = false, posts, at }: { edges?: boolean; posts?: number; at?: Panel }) {
+  return (
+    <>
+      {edges && <><i className="td-eb" /><i className="td-el" /></>}
+      {posts !== undefined && CORNERS.map(([x, y]) => (
+        <i key={`${x}${y}`} className="td-po" style={{ '--dz': posts, left: at ? pct(at.x + x * at.w, 320) : `${x * 100}%`, top: at ? pct(at.y + y * at.h, 200) : `${y * 100}%` } as CSSProperties} />
+      ))}
+    </>
+  );
+}
 const rect = (p: Panel): CSSProperties => ({ top: pct(p.y, 200), left: pct(p.x, 320), width: pct(p.w, 320), height: pct(p.h, 200) });
 
 /**
@@ -41,11 +54,13 @@ function Featured({ t, play }: { t: Teardown; play: (i: number) => SceneProps })
       {layers.map((l, i) => (
         <div key={l.name} data-plate={i + 1} data-z={layers.length - 1 - i} className="td-plate td-layer">
           <div className="td-face"><LayerFace l={l} i={i} /></div>
+          <Case edges posts={i < layers.length - 1 ? 1 : undefined} />
           <span data-anchor className="td-anchor" />
         </div>
       ))}
       <div data-plate={0} data-z={layers.length} className="td-plate td-product">
         <div className="td-face"><S {...play(0)} /></div>
+        <Case edges posts={1} />
         <span data-anchor className="td-anchor" />
       </div>
     </>
@@ -59,6 +74,7 @@ function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) 
       <div data-plate="ground" data-z={0} className="td-plate td-ground">
         <div className="td-face"><S {...play(0)} /></div>
         <div className="td-sockets">{t.panels!.map(p => <span key={`${p.x} ${p.y}`} style={rect(p)} />)}</div>
+        <Case edges />
       </div>
       {t.panels!.map((p, i) => {
         const box = { '--t': pct(p.y, 200), '--l': pct(p.x, 320), '--b': pct(200 - p.y - p.h, 200), '--r': pct(320 - p.x - p.w, 320) } as CSSProperties;
@@ -66,6 +82,7 @@ function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) 
           <div key={`${p.x} ${p.y}`} data-plate={i} data-z={1.6} className="td-plate td-clip" style={box}>
             <div className="td-face"><S {...play(i + 1)} /></div>
             <span className="td-edge" style={rect(p)} />
+            <Case posts={1.6} at={p} />
           </div>
         );
       })}
