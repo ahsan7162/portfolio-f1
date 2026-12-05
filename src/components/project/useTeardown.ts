@@ -187,11 +187,11 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const zl = pin && 'layers' in pin ? pin.layers.map(n => zs[plates.indexOf(inCam(`[data-plate="${n}"]`))]) : [];
       const open = zl.length > 0 && zl.length < (t.layers?.length ?? 0), per = open ? Math.min(1.1, 1.6 / zl.length) : 0;
       const to: Shot = !pin ? { ...CASE, lab: f === overview ? 1 : 0 }
-        : open ? { rx: 60, rz: -42, g: 0.5, x: 0.15, y: 0, k: 0.92, lab: 0 }
-        : 'layers' in pin ? { rx: 52, rz: -36, g: 0.8, x: 0.15, y: 0, k: 0.9, lab: 0 }
-        : t.featured ? { rx: 52, rz: -36, g: 0.7, x: 0.15, y: 0, k: 0.9, lab: 0 } : { rx: 50, rz: -28, g: 1, x: 0.1, y: 0, k: 0.95, lab: 0 };
+        : open ? { rx: 60, rz: -42, g: 0.5, x: 0.12, y: 0, k: 1.08, lab: 0 }
+        : 'layers' in pin ? { rx: 52, rz: -36, g: 0.8, x: 0.12, y: 0, k: 1.05, lab: 0 }
+        : t.featured ? { rx: 52, rz: -36, g: 0.7, x: 0.12, y: 0, k: 1.05, lab: 0 } : { rx: 50, rz: -28, g: 1, x: 0.08, y: 0, k: 1.08, lab: 0 };
       // A before-and-after chapter keeps the foot of the frame for its track.
-      if (t.highlights[i]?.delta) Object.assign(to, { k: to.k * 0.82, y: -0.07 });
+      if (t.highlights[i]?.delta) Object.assign(to, { k: to.k * 0.9, y: -0.08 });
       const v = zs.map(z => zl.filter(y => y < z).length * per), f1 = f === next ? 1 : 0;
       if (!motion) { Object.assign(shot, to); lift.v = v; fold.f = nx.v = f1; mark(); return; }
       ctx.add(() => {
