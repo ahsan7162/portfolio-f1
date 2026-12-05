@@ -194,12 +194,14 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       if (t.highlights[i]?.delta) Object.assign(to, { k: to.k * 0.9, y: -0.08 });
       const v = zs.map(z => zl.filter(y => y < z).length * per), f1 = f === next ? 1 : 0;
       if (!motion) { Object.assign(shot, to); lift.v = v; fold.f = nx.v = f1; mark(); return; }
+      // The shot moves off at once (an out ease): a gesture answered late reads as lag. The fold keeps its in-out, so
+      // it doesn't fold flat at once and crawl off.
       ctx.add(() => {
-        gsap.to(shot, { ...to, duration: 1.5, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
+        gsap.to(shot, { ...to, duration: 1.2, ease: 'power3.out', overwrite: true, onUpdate: mark });
         // endArray: a plain array prop would tween as a string ("0,0.5,1"), and the stack's transform go NaN until it lands.
-        gsap.to(lift.v, { endArray: v, duration: 1.5, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
-        gsap.to(fold, { f: f1, duration: 1.4, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
-        gsap.to(nx, { v: f1, duration: 1.4, delay: f1 ? 0.45 : 0, ease: 'expo.inOut', overwrite: true, onUpdate: mark });
+        gsap.to(lift.v, { endArray: v, duration: 1.2, ease: 'power3.out', overwrite: true, onUpdate: mark });
+        gsap.to(fold, { f: f1, duration: 1.2, ease: 'power2.inOut', overwrite: true, onUpdate: mark });
+        gsap.to(nx, { v: f1, duration: 1.2, delay: f1 ? 0.45 : 0, ease: 'power2.inOut', overwrite: true, onUpdate: mark });
       });
     };
 
@@ -313,7 +315,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       goal = i; busy = true;
       forced = inRun ? ss[i].f : null;
       if (runST && forced !== null) step(runST);
-      ctx.add(() => gsap.to(y, { v: ss[i].y, duration: motion ? (inRun ? 0.6 : 1.2) : 0, ease: 'power2.inOut', overwrite: true,
+      ctx.add(() => gsap.to(y, { v: ss[i].y, duration: motion ? (inRun ? 0.6 : 1.4) : 0, ease: inRun ? 'power3.out' : 'power2.out', overwrite: true,
         onUpdate: () => { scroller.scrollTop = y.v; }, onComplete: () => { scroller.scrollTop = y.v; busy = false; forced = null; } }));
     };
     const stepBy = (d: number) => { const ss = stops(); to((busy ? goal : nearest(ss)) + d, ss); };
