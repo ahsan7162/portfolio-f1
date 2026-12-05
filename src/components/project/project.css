@@ -29,6 +29,10 @@
 .is-pin .td-pinpt { border-color: var(--ac2); background: radial-gradient(var(--ac2) 32%, transparent 36%); }
 .td-anchor { position: absolute; right: 0; top: 50%; width: 1px; height: 1px; }
 
+/* Under the lifted windows, the ground keeps their sockets: the dot grid and an outline where each sat. */
+.td-sockets { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 6px; opacity: 0; background: radial-gradient(rgb(255 255 255 / 0.08) 0.6px, transparent 0.9px) 0 0 / 2.5cqw 2.5cqw; }
+.td-sockets span { position: absolute; border: 1px dashed rgb(255 255 255 / 0.16); border-radius: 4px; }
+
 /* An archive window lifted off its ground: the scene again, clipped to that window. */
 .td-clip > .td-face { border: 0; background: var(--carbon); clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 4px); }
 .td-edge { position: absolute; border: 1px solid transparent; border-radius: 4px; transition: border-color 0.35s; }

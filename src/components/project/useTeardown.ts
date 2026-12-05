@@ -47,7 +47,10 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>)
       plates.forEach((p, i) => {
         p.style.transform = `translateZ(${(zs[i] * gap * e).toFixed(1)}px)`;
         // Layers and lifted windows appear as they part; the ground dims under its windows.
-        if (p.classList.contains('td-ground')) p.style.opacity = String(1 - 0.85 * e);
+        if (p.classList.contains('td-ground')) {
+          (p.firstElementChild as HTMLElement).style.opacity = String(1 - e);
+          (p.lastElementChild as HTMLElement).style.opacity = String(e);
+        }
         else if (zs[i] < top || p.classList.contains('td-clip')) p.style.opacity = String(clamp(e * 5));
       });
       cap.style.transform = `translateZ(${(top * gap * e).toFixed(1)}px)`;

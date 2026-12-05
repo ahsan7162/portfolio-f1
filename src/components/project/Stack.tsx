@@ -2,9 +2,10 @@ import type { CSSProperties, Ref } from 'react';
 import { SCENES as ARCHIVE_SCENES } from '@/components/archive/scenes';
 import { SCENES as FEATURED_SCENES } from '@/components/projects/ProjectVisual';
 import type { ArchiveItem, Project } from '@/content/data';
-import type { Teardown } from '@/content/teardown';
+import type { Panel, Teardown } from '@/content/teardown';
 
 const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const rect = (p: Panel): CSSProperties => ({ top: pct(p.y, 200), left: pct(p.x, 320), width: pct(p.w, 320), height: pct(p.h, 200) });
 
 /**
  * The product as a stack of plates, top first; `data-z` is each plate's height in gaps when
@@ -53,13 +54,16 @@ function Archive({ t, autoplay }: { t: Teardown; autoplay: number }) {
   const S = ARCHIVE_SCENES[t.id as ArchiveItem['id']];
   return (
     <>
-      <div data-plate="ground" data-z={0} className="td-plate td-ground"><div className="td-face"><S autoplay={autoplay} /></div></div>
+      <div data-plate="ground" data-z={0} className="td-plate td-ground">
+        <div className="td-face"><S autoplay={autoplay} /></div>
+        <div className="td-sockets">{t.panels!.map(p => <span key={`${p.x} ${p.y}`} style={rect(p)} />)}</div>
+      </div>
       {t.panels!.map((p, i) => {
         const box = { '--t': pct(p.y, 200), '--l': pct(p.x, 320), '--b': pct(200 - p.y - p.h, 200), '--r': pct(320 - p.x - p.w, 320) } as CSSProperties;
         return (
           <div key={`${p.x} ${p.y}`} data-plate={i} data-z={1.6} className="td-plate td-clip" style={box}>
             <div className="td-face"><S autoplay={autoplay} /></div>
-            <span className="td-edge" style={{ top: pct(p.y, 200), left: pct(p.x, 320), width: pct(p.w, 320), height: pct(p.h, 200) }} />
+            <span className="td-edge" style={rect(p)} />
           </div>
         );
       })}
