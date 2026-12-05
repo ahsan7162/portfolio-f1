@@ -153,7 +153,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>)
       }
       beam.style.opacity = beamOn ? String(clamp(pose() * 2)) : '0';
       const stat = active < 0 ? null : secs[active].querySelector('[data-stat]')!.getBoundingClientRect();
-      if (!pin || !stat || !wide || stat.bottom < 64 || stat.top > innerHeight) { lead.style.opacity = '0'; return; }
+      if (!pin || !stat || !wide || stat.top < 64 || stat.top > innerHeight) { lead.style.opacity = '0'; return; }
       const b = pin.at[0].getBoundingClientRect(), ax = stat.right + 24, ay = stat.top + stat.height / 2;
       const bx = b.left + b.width / 2 - (pin.point ? b.width / 2 + 6 : 0), by = b.top + b.height / 2;
       lead.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)}H${(ax + (bx - ax) * 0.4).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`);
