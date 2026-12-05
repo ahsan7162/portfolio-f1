@@ -1,4 +1,5 @@
-import type { CSSProperties, Ref } from 'react';
+import { useMemo, type CSSProperties, type Ref } from 'react';
+import type { SceneApi, SceneProps } from '@/components/archive/scene';
 import { SCENES as ARCHIVE_SCENES } from '@/components/archive/scenes';
 import { SCENES as FEATURED_SCENES } from '@/components/projects/ProjectVisual';
 import type { ArchiveItem, Project } from '@/content/data';
@@ -13,19 +14,26 @@ const rect = (p: Panel): CSSProperties => ({ top: pct(p.y, 200), left: pct(p.x, 
  * project: each of its scene's windows lifted off a ground that is the whole scene, dimmed.
  * At rest (every height 0) it is the card's scene, flat. useTeardown poses it.
  */
-export function Stack({ t, autoplay, fly, flipId }: { t: Teardown; autoplay: number; fly?: Ref<HTMLDivElement>; flipId?: string }) {
+export function Stack({ t, autoplay, fly, flipId, scenes }: { t: Teardown; autoplay: number; fly?: Ref<HTMLDivElement>; flipId?: string; scenes: Set<SceneApi> }) {
+  // Every copy of the scene on the plates hands its controls to `scenes` (useTeardown loops them).
+  const n = t.featured ? 1 : 1 + t.panels!.length;
+  const handles = useMemo(() => Array.from({ length: n }, () => {
+    let mine: SceneApi | null = null;
+    return (api: SceneApi | null) => { if (mine) scenes.delete(mine); mine = api; if (api) scenes.add(api); };
+  }), [n, scenes]);
+  const play = (i: number): SceneProps => ({ autoplay, handle: handles[i] });
   return (
     <div ref={fly} className="td-fly" data-flip-id={flipId}>
       <div data-rig className="td-rig">
         {/* Where the beam meets the top of the stack and its floor (useTeardown draws it in 2D between them). */}
         <span data-cap className="td-mark" /><span data-foot className="td-mark" />
-        {t.featured ? <Featured t={t} autoplay={autoplay} /> : <Archive t={t} autoplay={autoplay} />}
+        {t.featured ? <Featured t={t} play={play} /> : <Archive t={t} play={play} />}
       </div>
     </div>
   );
 }
 
-function Featured({ t, autoplay }: { t: Teardown; autoplay: number }) {
+function Featured({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) {
   const S = FEATURED_SCENES[t.id as Project['id']], layers = t.layers!;
   return (
     <>
@@ -43,26 +51,26 @@ function Featured({ t, autoplay }: { t: Teardown; autoplay: number }) {
         </div>
       ))}
       <div data-plate={0} data-z={layers.length} className="td-plate td-product">
-        <div className="td-face"><S autoplay={autoplay} /></div>
+        <div className="td-face"><S {...play(0)} /></div>
         <span data-anchor className="td-anchor" />
       </div>
     </>
   );
 }
 
-function Archive({ t, autoplay }: { t: Teardown; autoplay: number }) {
+function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) {
   const S = ARCHIVE_SCENES[t.id as ArchiveItem['id']];
   return (
     <>
       <div data-plate="ground" data-z={0} className="td-plate td-ground">
-        <div className="td-face"><S autoplay={autoplay} /></div>
+        <div className="td-face"><S {...play(0)} /></div>
         <div className="td-sockets">{t.panels!.map(p => <span key={`${p.x} ${p.y}`} style={rect(p)} />)}</div>
       </div>
       {t.panels!.map((p, i) => {
         const box = { '--t': pct(p.y, 200), '--l': pct(p.x, 320), '--b': pct(200 - p.y - p.h, 200), '--r': pct(320 - p.x - p.w, 320) } as CSSProperties;
         return (
           <div key={`${p.x} ${p.y}`} data-plate={i} data-z={1.6} className="td-plate td-clip" style={box}>
-            <div className="td-face"><S autoplay={autoplay} /></div>
+            <div className="td-face"><S {...play(i + 1)} /></div>
             <span className="td-edge" style={rect(p)} />
           </div>
         );

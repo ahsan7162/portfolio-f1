@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
+import type { SceneApi } from '@/components/archive/scene';
 import type { Teardown } from '@/content/teardown';
 import { digitRoll } from '@/motion/digitRoll';
 import { ensureGsap, gsap, ScrollTrigger } from '@/motion/gsap';
@@ -6,19 +7,21 @@ import { motionEnabled } from '@/motion/prefs';
 import { DUR, EASE } from '@/motion/tokens';
 
 const clamp = gsap.utils.clamp(0, 1);
+const glide = gsap.parseEase('power2.inOut');
 /** The angle the stack is seen from once it is apart. */
 const TILT = { x: 55, z: -32 };
 
 /**
  * The page's motion, all of it driven by the pane's scroll (ProjectPage). It opens on a camera
- * shot (desktop): the product edge to edge under its title; scrolling through the intro pulls the
- * camera back to the stage and takes the product apart (plates rise to their heights, the stack tilts to the exploded
+ * shot (desktop): the product edge to edge under its title. Scrolling dissolves the title, and the
+ * camera pulls back to the product whole and centred, playing on a loop; then on to the stage,
+ * taking the product apart as it lands (plates rise to their heights, the stack tilts to the exploded
  * view); each chapter pins its number to the part or layer it came from (a leader from the
  * number, a crop on the part, a beam through the stack when the result runs through it all) and
  * moves the rail's playhead; the next-project section folds the stack flat again. With motion
  * off the stack stays apart and chapters still pin, with nothing tweened: the shot cuts to the stack, apart.
  */
-export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>, delay: number) {
+export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>, delay: number, scenes: Set<SceneApi>) {
   useLayoutEffect(() => {
     // The pane scrolls the page; its ref isn't attached yet when a child's layout effect runs.
     const el = root.current, scroller = el?.parentElement;
@@ -35,29 +38,41 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const labels = all('[data-lbl]'), lines = all<SVGLineElement>('[data-lblline]');
     const anchors = all('[data-anchor]').sort((a, b) => Number(a.parentElement!.dataset.plate) - Number(b.parentElement!.dataset.plate));
 
-    const fly = rig.parentElement!, cam = fly.parentElement!, shade = el.querySelector<HTMLElement>('[data-shade]'), cue = el.querySelector<HTMLElement>('[data-cue]'), intro = one('[data-intro]');
-    // p: through the intro; f: folded back flat (first 60%), then slid off, for the next project.
-    const st = { p: 0, f: 0 }, ld = { p: motion ? 0 : 1 };
-    // The camera shot needs the full-width title card: desktop only. There the camera pulls back
-    // first (c: 1 in on the product, 0 at the stage) and the product comes apart as it lands (e).
+    const fly = rig.parentElement!, cam = fly.parentElement!, stage = cam.parentElement!, shade = el.querySelector<HTMLElement>('[data-shade]'), cue = el.querySelector<HTMLElement>('[data-cue]'), intro = one('[data-intro]');
+    // p: through the intro; s: through the product's beat (desktop); f: folded back flat (first 60%), then slid off, for the next project.
+    const st = { p: 0, s: 0, f: 0 }, ld = { p: motion ? 0 : 1 };
+    // The camera shot needs the full-width title card: desktop only. There the title dissolves
+    // (p), the camera pulls back to the product whole and centred (p), holds while it plays
+    // (s < 0.35), then goes on to the stage (s) as the product comes apart (e). Phones explode on p.
     const wide = () => innerWidth >= 1024;
-    const camOf = () => (wide() ? 1 - clamp(st.p / 0.55) : 0);
-    const pose = () => (wide() ? clamp((st.p - 0.3) / 0.7) : st.p) * (1 - clamp(st.f / 0.6));
-    let W = rig.offsetWidth, slid = false, shot = false;
-    // The camera's transform that sets the stack's box edge to edge on the screen (cover).
-    const cover = (c: number) => {
-      const box = cam.getBoundingClientRect(), fw = fly.offsetWidth, fh = fly.offsetHeight;
-      const k = Math.max(innerWidth / fw, innerHeight / fh), s = 1 + c * (k - 1);
-      const x = (innerWidth - k * fw) / 2 - box.left - k * fly.offsetLeft, y = (innerHeight - k * fh) / 2 - box.top - k * fly.offsetTop;
-      return { x: c * x, y: c * y, scale: s };
+    const pose = () => (wide() ? clamp((st.s - 0.4) / 0.6) : st.p) * (1 - clamp(st.f / 0.6));
+    let W = rig.offsetWidth, slid = false, shot = false, looping = false;
+    // The camera's transform that puts the stack's box at scale k, centred across the screen at height cy.
+    const frame = (k: number, cy: number) => {
+      const box = stage.getBoundingClientRect(), fw = fly.offsetWidth, fh = fly.offsetHeight;
+      return { x: (innerWidth - k * fw) / 2 - box.left - k * fly.offsetLeft, y: cy - (k * fh) / 2 - box.top - k * fly.offsetTop, scale: k };
+    };
+    const camera = () => {
+      const fw = fly.offsetWidth, fh = fly.offsetHeight, room = innerHeight - 64 - 110;
+      const cover = frame(Math.max(innerWidth / fw, innerHeight / fh), innerHeight / 2);
+      const show = frame(Math.min((innerWidth * 0.78) / fw, (room * 0.9) / fh), 64 + room / 2);
+      const a = glide(clamp((st.p - 0.1) / 0.9)), b = glide(clamp((st.s - 0.35) / 0.5));
+      const mix = (k: 'x' | 'y' | 'scale', rest: number) => (cover[k] + (show[k] - cover[k]) * a) * (1 - b) + rest * b;
+      return { x: mix('x', 0), y: mix('y', 0), scale: mix('scale', 1), b };
     };
     const apply = () => {
-      const c = camOf();
-      if (c > 0 || shot) { shot = c > 0; gsap.set(cam, { transformOrigin: '0 0', ...cover(c) }); }
-      if (shade) { shade.style.opacity = String(c); shade.style.visibility = c > 0 ? '' : 'hidden'; }
-      if (cue) cue.style.opacity = String(c);
-      // The title card dissolves as the camera starts back, so the stack lands on a clear stage.
-      intro.style.opacity = wide() ? String(1 - clamp(st.p / 0.35)) : '';
+      if (wide()) {
+        const { b, ...at } = camera();
+        if (b < 1 || shot) { shot = b < 1; gsap.set(cam, { transformOrigin: '0 0', ...at }); }
+      } else if (shot) { shot = false; gsap.set(cam, { x: 0, y: 0, scale: 1 }); }
+      // The title card, its light and the cue dissolve as the camera starts back.
+      const card = wide() ? 1 - clamp(st.p / 0.45) : 1;
+      if (shade) { shade.style.opacity = String(card); shade.style.visibility = card > 0 ? '' : 'hidden'; }
+      if (cue) cue.style.opacity = String(card);
+      intro.style.opacity = wide() ? String(card) : '';
+      // The product's beat: it plays on a loop while it holds the screen alone.
+      const beat = motion && wide() && st.p > 0.6 && st.s < 0.45;
+      if (beat !== looping) { looping = beat; scenes.forEach(s => s.loop(beat)); }
       const e = pose(), gap = W * (t.featured ? 0.3 : 0.26), s = 1 - 0.24 * e;
       const dy = (top * gap * e * Math.sin((TILT.x * Math.PI) / 180) * s) / 2;
       rig.style.transform = `translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)}) rotateX(${(TILT.x * e).toFixed(2)}deg) rotateZ(${(TILT.z * e).toFixed(2)}deg)`;
@@ -132,13 +147,17 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         gsap.set(all('[data-stat]'), { autoAlpha: 0 });
         gsap.set(all('[data-chapter] [data-bar]'), { scaleX: 0 });
         gsap.to(st, { p: 1, ease: EASE.none, onUpdate: apply, scrollTrigger: { scroller, trigger: one('[data-intro]'), start: 'top top', end: 'bottom 30%', scrub: 0.6 } });
+        // It ends as the first chapter pins (top 62%), so the stack is apart when the numbers start.
+        gsap.to(st, { s: 1, ease: EASE.none, onUpdate: apply, scrollTrigger: { scroller, trigger: one('[data-show]'), start: 'top 30%', end: 'bottom 62%', scrub: 0.6 } });
         gsap.to(st, { f: 1, ease: EASE.none, onUpdate: apply, scrollTrigger: { scroller, trigger: one('[data-next]'), start: 'top 95%', end: 'top 35%', scrub: 0.6 } });
       } else {
-        // No tweens: the opening shot holds at the top and cuts to the stack, apart, past the intro.
-        ScrollTrigger.create({ scroller, trigger: one('[data-intro]'), start: 'top top', end: 'bottom 30%', onUpdate: self => {
-          const p = self.progress > 0.5 ? 1 : 0;
-          if (p !== st.p) { st.p = p; apply(); }
+        // No tweens: the opening shot cuts to the product, centred, then to the stack, apart.
+        const cut = (k: 'p' | 's', trigger: string, start: string, end: string) => ScrollTrigger.create({ scroller, trigger: one(trigger), start, end, onUpdate: self => {
+          const v = self.progress > 0.5 ? 1 : 0;
+          if (v !== st[k]) { st[k] = v; apply(); }
         } });
+        cut('p', '[data-intro]', 'top top', 'bottom 30%');
+        cut('s', '[data-show]', 'top 30%', 'bottom 62%');
       }
       gsap.fromTo(all('[data-head]'), { scaleX: 0 }, { scaleX: 1, ease: EASE.none, scrollTrigger: { scroller, trigger: one('[data-chapters]'), start: 'top 62%', end: 'bottom 38%', scrub: true } });
       secs.forEach((sec, i) => ScrollTrigger.create({
@@ -193,5 +212,5 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       ctx.revert();
       restores.forEach(r => r());
     };
-  }, [t, root, delay]);
+  }, [t, root, delay, scenes]);
 }

@@ -1,5 +1,6 @@
-import { useRef, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
+import { useRef, useState, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
 import { Arrow } from '@/components/Arrow';
+import type { SceneApi } from '@/components/archive/scene';
 import { Bars } from '@/components/dialogs/Bars';
 import type { Teardown } from '@/content/teardown';
 import { twoDigits as nn } from '@/lib/format';
@@ -90,7 +91,8 @@ export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autopl
 function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<Props, 't' | 'next' | 'pos' | 'total' | 'onStep' | 'autoplay' | 'els' | 'flipId'> & { sub: string }) {
   const root = useRef<HTMLDivElement>(null);
   const { big, info } = els;
-  useTeardown(t, root, autoplay);
+  const [scenes] = useState(() => new Set<SceneApi>());
+  useTeardown(t, root, autoplay, scenes);
   const plates = t.featured ? [{ name: t.top!, sub: 'The product' }, ...t.layers!.map((l, i) => ({ name: l.name, sub: `L${i + 1}${l.role ? ` · ${l.role}` : ''}` }))] : [];
   const n = t.highlights.length;
 
@@ -113,7 +115,7 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
       {/* The stage: sticky beside the text on desktop, above it on phones. data-cam is the camera: in on the product, edge to edge, as the page opens. */}
       <div aria-hidden="true" className="td-stage pointer-events-none sticky top-16 z-10 h-[42svh] bg-carbon lg:z-0 lg:ml-[42%] lg:h-[calc(100svh-4rem)] lg:bg-transparent">
         <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)]" />
-        <div data-cam className="absolute inset-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} /></div>
+        <div data-cam className="absolute inset-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} scenes={scenes} /></div>
         <span className="absolute inset-x-0 bottom-0 h-px bg-line lg:hidden"><span data-head className="block h-full origin-left bg-ac2" /></span>
       </div>
 
@@ -132,6 +134,8 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
             </ul>
           </div>
         </section>
+        {/* The product's beat (desktop): the title card gone, the product whole and centred, playing on a loop, before it comes apart. */}
+        <div data-show className="hidden h-[130svh] lg:block" />
 
         <div className="@container lg:w-[42%]">
 
