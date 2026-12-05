@@ -336,7 +336,11 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
           <span aria-hidden="true" data-tip className="absolute bottom-1 left-0 -ml-px h-7 w-0.5 bg-ac2 shadow-[0_0_18px_rgb(255_36_56/0.7)]">
             <span className="absolute -top-[7px] -left-[5px] h-2 w-3 bg-ac2 [clip-path:polygon(0_0,100%_0,50%_100%)]" />
           </span>
-          <p aria-hidden="true" data-readout className="td-k absolute right-0 -bottom-3 !text-[11px] tabular-nums opacity-0">Scroll <b data-pct>0%</b> <i>·</i> {t.featured ? `${t.layers!.length + 1} layers` : `${t.panels!.length} panels`}</p>
+          <p aria-hidden="true" data-readout className="td-k absolute right-0 -bottom-3 !text-[11px] tabular-nums opacity-0">Scroll <b data-pct>0%</b>
+            {/* What the shot does once a chapter is up (d4): "L3 · Layer isolated"; before it, what the stack holds. */}
+            <span data-at={-1}> <i>·</i> {t.featured ? `${t.layers!.length + 1} layers` : `${t.panels!.length} panels`}</span>
+            {t.chapters.map((c, i) => <span key={t.highlights[i].title} data-at={i} hidden> <i>·</i> {railTag(t, i)} <i>·</i> {thumbNote(t, c.pin)}</span>)}
+          </p>
           <p aria-hidden="true" data-upnext className="td-k absolute right-0 -bottom-3 !text-[11px] opacity-0">Up next <i>·</i> {nn((pos % total) + 1)} <i>·</i> <b>{next.name}</b> →</p>
           <p aria-hidden="true" data-cue className="td-k absolute right-0 -bottom-3 !text-[11px]">Scroll to run it, and take it apart <b>↓</b></p>
         </div>
