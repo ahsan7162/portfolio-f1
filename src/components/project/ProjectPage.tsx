@@ -202,27 +202,29 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
         </div>
       )}
 
-      {/* The run: one cell per chapter, the playhead moving across them with the scroll. */}
-      <nav data-overlay aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-20 hidden bg-linear-to-t from-carbon from-60% to-transparent px-20 pt-10 pb-6 lg:block">
-        <ol className="grid border-b border-line" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-          {t.highlights.map((h, i) => (
-            <li key={h.title}>
-              <button type="button" data-cell onClick={() => go(i)}
-                className="label group block w-full truncate border-l border-line px-3 pt-2 pb-3 text-left transition-colors duration-(--dur-hit) hover:text-fg data-[on]:text-fg">
-                <span className="text-mute group-data-[on]:text-ac2">{nn(i + 1)}</span> {h.title} <span className="text-mute/60">{railTag(t, i)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <span aria-hidden="true" className="absolute inset-x-20 bottom-6 block h-0.5">
-          <span data-head className="block h-full origin-left bg-ac2" />
-          {/* The playhead: a needle through the run, a red triangle on it. */}
-          <span data-tip className="absolute -top-0.5 left-0 -ml-px h-3.5 w-0.5 bg-ac2 shadow-[0_0_14px_var(--ac)]">
-            <span className="absolute -top-1.5 -left-[5px] h-2 w-3 bg-ac2 [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+      {/* The run (storyboard): a track with a tick per chapter, its name above, the playhead riding it; a readout under its end. */}
+      <nav data-overlay aria-label="Chapters" className="fixed inset-x-0 bottom-0 z-20 hidden bg-linear-to-t from-carbon from-55% to-carbon/0 px-20 pt-12 pb-[34px] lg:block">
+        <div className="relative h-16">
+          <span aria-hidden="true" className="absolute inset-x-0 bottom-4 h-px bg-fg/20" />
+          <span aria-hidden="true" data-head className="absolute inset-x-0 bottom-4 h-px origin-left bg-ac2" />
+          <ol>
+            {t.highlights.map((h, i) => (
+              <li key={h.title} className="absolute bottom-4" style={{ left: `${(100 * i) / n}%`, width: `${100 / n}%` }}>
+                <button type="button" data-cell onClick={() => go(i)}
+                  className="td-k group relative flex h-11 w-full items-start gap-2.5 truncate pl-3.5 text-left !text-[11px] !tracking-[0.1em] transition-colors duration-(--dur-hit) before:absolute before:bottom-0 before:left-0 before:h-4 before:w-px before:bg-fg/40 hover:text-fg data-[on]:text-fg data-[past]:text-fg">
+                  <b className="!text-mute group-data-[on]:!text-ac2 group-data-[past]:!text-fg">{nn(i + 1)}</b>
+                  <span className="truncate">{h.title} <span className="text-mute/60">{railTag(t, i)}</span></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          {/* The playhead: a red needle through the track, a triangle on it. */}
+          <span aria-hidden="true" data-tip className="absolute bottom-1 left-0 -ml-px h-7 w-0.5 bg-ac2 shadow-[0_0_18px_rgb(255_36_56/0.7)]">
+            <span className="absolute -top-[7px] -left-[5px] h-2 w-3 bg-ac2 [clip-path:polygon(0_0,100%_0,50%_100%)]" />
           </span>
-        </span>
-        <p data-readout aria-hidden="true" className="label absolute right-20 bottom-1 tabular-nums opacity-0" />
-        <p data-cue aria-hidden="true" className="label absolute right-20 bottom-1 flex items-center gap-2">Scroll to run it, and take it apart <span className="inline-block rotate-90"><Arrow /></span></p>
+          <p aria-hidden="true" data-readout className="td-k absolute right-0 -bottom-3 !text-[11px] tabular-nums opacity-0">Scroll <b data-pct>0%</b> <i>·</i> {t.featured ? `${t.layers!.length + 1} layers` : `${t.panels!.length} panels`}</p>
+          <p aria-hidden="true" data-cue className="td-k absolute right-0 -bottom-3 !text-[11px]">Scroll to run it, and take it apart <b>↓</b></p>
+        </div>
       </nav>
     </div>
   );

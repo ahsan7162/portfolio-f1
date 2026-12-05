@@ -137,7 +137,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         p.classList.toggle('is-pin', on);
         p.classList.toggle('is-dim', !!pin && !on && !p.classList.contains('td-ground'));
       });
-      cells.forEach((c, k) => c.toggleAttribute('data-on', k === i));
+      cells.forEach((c, k) => { c.toggleAttribute('data-on', k === i); c.toggleAttribute('data-past', k < i); });
       beamOn = !!pin && !!t.chapters[i].beam;
       if (pin && beamOn) {
         const b = pin.point ? (pin.at[0] as unknown as SVGGraphicsElement).getBBox() : null;
@@ -170,10 +170,10 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       }
       gsap.fromTo(all('[data-head]'), { scaleX: 0 }, { scaleX: 1, ease: EASE.none, scrollTrigger: { scroller, trigger: one('[data-chapters]'), start: 'top 62%', end: 'bottom 38%', scrub: true } });
       // The playhead's tip rides the end of the run; the readout counts it.
-      const parts = t.featured ? `${top + 1} layers` : `${t.panels!.length} panels`;
+      const pct = readout?.querySelector('[data-pct]');
       ScrollTrigger.create({ scroller, trigger: one('[data-chapters]'), start: 'top 62%', end: 'bottom 38%', onUpdate: self => {
         if (tip) tip.style.left = `${(self.progress * 100).toFixed(2)}%`;
-        if (readout) readout.textContent = `Run ${Math.round(self.progress * 100)}% · ${parts}`;
+        if (pct) pct.textContent = `${Math.round(self.progress * 100)}%`;
       } });
       secs.forEach((sec, i) => ScrollTrigger.create({
         scroller, trigger: sec, start: 'top 62%', end: 'bottom 38%',
