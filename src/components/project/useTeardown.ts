@@ -250,6 +250,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     let forced: number | null = null;
     // The stepper's state (below): the run's trigger, a step under way and the stop it's headed for, the wheel's last event.
     let runST: ScrollTrigger | undefined, busy = false, goal = 0, last = -1e9, armed = false, ty = 0, settle = 0;
+    // The last frame drawn, and the last stall (over 100 ms between frames: draw runs every frame).
+    let tickAt = performance.now(), stall = [0, 0];
     const step = (self: ScrollTrigger) => {
       const F = shown.length, x = self.progress * F;
       show(forced ?? (self.isActive || self.progress === 1 ? Math.min(F - 1, Math.floor(x)) : -1));
@@ -322,10 +324,13 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const stepBy = (d: number) => { const ss = stops(); to((busy ? goal : nearest(ss)) + d, ss); };
     // A trackpad's swipe runs on (inertia) long after it starts: one step a gesture, a new one after a pause, at
     // once even mid-step (on from where that step is headed, as keys and swipes go), never held to fire late.
+    // The hand's pause is the gap since the last event less any stall in it (the page held its events back,
+    // maybe still is): a stall doesn't split a swipe in two.
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       e.preventDefault();
-      if (e.timeStamp - last > 160) armed = true;
+      const now = performance.now(), [a, b] = now - tickAt > 100 ? [tickAt, now] : stall;
+      if (e.timeStamp - last - Math.max(0, Math.min(e.timeStamp, b) - Math.max(last, a)) > 160) armed = true;
       last = e.timeStamp;
       if (armed && Math.abs(e.deltaY) >= 4) { armed = false; stepBy(Math.sign(e.deltaY)); }
     };
@@ -376,6 +381,9 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
 
     // Leaders, crops and plate labels follow the plates every frame: they are 2D over the 3D stack.
     const draw = () => {
+      const now = performance.now();
+      if (now - tickAt > 100) stall = [tickAt, now];
+      tickAt = now;
       if (stale) { stale = false; apply(); }
       // Plate labels need the room right of the stack (1280 up): this project's in the overview, the next one's in what's next.
       const xl = innerWidth >= 1280;
