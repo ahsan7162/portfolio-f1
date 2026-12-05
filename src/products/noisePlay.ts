@@ -58,9 +58,9 @@ export function startNoise(curtain: HTMLElement, label: HTMLElement, p: Product)
       const el = cells[i];
       el.textContent = letters[(Math.random() * letters.length) | 0];
       el.dataset.hot = '';
-      window.setTimeout(() => { delete el.dataset.hot; }, 160);
+      window.setTimeout(() => { delete el.dataset.hot; }, 420);
     }
-  }, 90);
+  }, 180);
   const timers: number[] = [];
   let tl: gsap.core.Timeline | null = null;
 
@@ -88,33 +88,35 @@ export function startNoise(curtain: HTMLElement, label: HTMLElement, p: Product)
     const rest = cells.map((el, i) => ({ el, i })).filter(x => !isName.has(x.i)).sort((a, b) => dist(a.i) - dist(b.i));
 
     tl = gsap.timeline({ onComplete: () => { field.remove(); resolve(); } });
-    // found, left to right: each letter tumbles through a few others, then locks with a small settle
+    // found, left to right, at an unhurried pace: each letter tumbles through a few others, then locks with a soft settle
+    const STEP = 0.07, TUMBLE = 4, TICK = 65;
     found.forEach((i, k) => {
-      const at = k * 0.04;
+      const at = k * STEP;
       tl!.call(() => {
         locked.add(i);
         const el = cells[i];
         let n = 0;
         const step = () => {
-          if (n++ < 3) { el.textContent = SCRAMBLE[(Math.random() * 26) | 0]; timers.push(window.setTimeout(step, 34)); return; }
+          if (n++ < TUMBLE) { el.textContent = SCRAMBLE[(Math.random() * 26) | 0]; timers.push(window.setTimeout(step, TICK)); return; }
           el.textContent = name[k];
           el.dataset.on = '';
         };
         step();
       }, undefined, at)
-        .fromTo(cells[i], { scale: 1.5 }, { scale: 1, duration: 0.4, ease: 'expo.out' }, at + 0.12);
+        .fromTo(cells[i], { scale: 1.25 }, { scale: 1, duration: 0.8, ease: 'power3.out' }, at + (TUMBLE * TICK) / 1000);
     });
-    const t = found.length * 0.04 + 0.16;
+    // the found name holds a beat before the field goes
+    const t = found.length * STEP + (TUMBLE * TICK) / 1000 + 0.3;
     tl.call(() => window.clearInterval(shimmer), undefined, t)
       // the field dissolves outward from the name
-      .to(rest.map(x => x.el), { autoAlpha: 0, duration: 0.3, ease: 'power2.out', stagger: { amount: 0.3 } }, t)
+      .to(rest.map(x => x.el), { autoAlpha: 0, duration: 0.6, ease: 'sine.out', stagger: { amount: 0.6 } }, t)
       // the found row becomes the title: the curtain's name grows out of the row's exact place and size
       .fromTo(label, {
         autoAlpha: 0, '--wdth': 125, scale: rowW / Math.max(1, wide),
         // the name sits at the curtain's centre at any width, so it starts that far from the found row
         x: rowX - curtain.clientWidth / 2, y: rowY - curtain.clientHeight / 2,
-      }, { autoAlpha: 1, '--wdth': 64, scale: 1, x: 0, y: 0, duration: 0.56, ease: 'power3.inOut' }, t + 0.1)
-      .to(rowEls, { autoAlpha: 0, duration: 0.18, ease: 'power1.in' }, t + 0.12);
+      }, { autoAlpha: 1, '--wdth': 64, scale: 1, x: 0, y: 0, duration: 0.9, ease: 'power3.inOut' }, t + 0.15)
+      .to(rowEls, { autoAlpha: 0, duration: 0.35, ease: 'power1.inOut' }, t + 0.2);
   });
 
   return { slug: p.slug, reveal, kill };

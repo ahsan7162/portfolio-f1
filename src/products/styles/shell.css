@@ -46,7 +46,7 @@
 /* Name in the noise (noisePlay.ts): a first visit's field of the product's own letters, behind the name */
 .pp-noise { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); align-content: center; padding-inline: var(--pad); font: var(--w-semibold) clamp(13px, 1.4vw, 21px) / 2.1 var(--mono); color: color-mix(in oklch, var(--ink) 16%, transparent); pointer-events: none; mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, var(--black) 35%, transparent 100%); }
 .pp-noise i { font-style: normal; text-align: center; transition: color var(--t-400) var(--ease); }
-.pp-noise i[data-hot] { color: color-mix(in oklch, var(--ink) 55%, transparent); transition-duration: var(--t-70); }
+.pp-noise i[data-hot] { color: color-mix(in oklch, var(--ink) 55%, transparent); transition-duration: var(--t-200); }
 .pp-noise i[data-on] { color: oklch(from var(--brand) max(l, 0.82) c h); text-shadow: 0 0 1em color-mix(in oklch, var(--brand) 70%, transparent); }
 
 .pp-cursor {
