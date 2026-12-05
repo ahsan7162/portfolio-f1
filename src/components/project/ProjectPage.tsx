@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
+import { Fragment, useRef, useState, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
 import { Arrow } from '@/components/Arrow';
 import type { SceneApi } from '@/components/archive/scene';
 import type { Delta } from '@/content/data';
@@ -41,15 +41,15 @@ const fit = (s: string, max: string, whole = false, room = 78): CSSProperties =>
   const longest = whole ? s.length : Math.max(...s.split(/\s+/).map(w => w.length)) + 1;
   return { fontSize: `min(${max}, ${(room / (longest * 0.88)).toFixed(2)}cqw)` };
 };
-/** The stat, a block per word (as large as the column's width and the screen's height allow): "10 min" runs to two lines. */
+/** The stat, as large as the column's width and the screen's height allow: on desktop a block per word ("10 min" runs to two lines), on phones one line. */
 const statSize = (stat: string): CSSProperties => {
   const words = stat.split(' '), longest = Math.max(...words.map(w => w.length)), one = words.length === 1;
-  const w = `${(100 / (longest * 0.86)).toFixed(2)}cqw`;
-  return { '--sd': `min(${one ? '20rem' : '10.5rem'}, ${one ? 31 : 17}svh, ${w})`, '--sp': `min(${one ? 13 : 8}svh, ${w})` } as CSSProperties;
+  const w = (n: number) => `${(100 / (n * 0.86)).toFixed(2)}cqw`;
+  return { '--sd': `min(${one ? '20rem' : '10.5rem'}, ${one ? 31 : 17}svh, ${w(longest)})`, '--sp': `min(${one ? 16 : 11}svh, ${w(stat.length)})` } as CSSProperties;
 };
 /** A frame's note: the left column on desktop, under the stack on phones. */
 const NOTE = 'px-5 md:px-10 lg:w-[42%] lg:px-0 lg:pt-[clamp(5.5rem,14svh,8rem)] lg:pr-12 lg:pl-20';
-const FRAME = 'td-frame absolute inset-0 pt-[calc(4rem+42svh+1.25rem)] lg:pt-0';
+const FRAME = 'td-frame absolute inset-0 pt-[calc(4rem+2.75rem+var(--stg)+1.25rem)] lg:pt-0';
 
 /** "Ch 01 + 02": the chapters pinned to plate `i` (a flagship's: 0 the product; else window i), if any. */
 function chapterRefs(t: Teardown, i: number) {
@@ -82,6 +82,12 @@ function railTag(t: Teardown, i: number) {
   const pin = t.chapters[i].pin;
   if ('layers' in pin) return pin.layers.map(n => `L${n}`).join('+');
   return t.featured ? 'Product' : (t.panels![pin.panel ?? 0].name ?? `Panel ${(pin.panel ?? 0) + 1}`);
+}
+
+/** What a chapter's shot does, for the phone's thumb row: a layer isolated, a part pinned, a window lifted. */
+function thumbNote(t: Teardown, pin: Teardown['chapters'][number]['pin']) {
+  if ('layers' in pin) return pin.layers.length > 1 ? 'Isolated' : 'Layer isolated';
+  return t.featured ? 'Part pinned' : 'Window lifted';
 }
 
 /** Where a chapter's number is pinned, as its label says it: the layers, else the product or the window. (A before-and-after chapter's says what it measures: its title, up to the first comma.) */
@@ -118,16 +124,16 @@ export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autopl
     <div ref={paneRef} data-lenis-prevent {...pane} className={cn('fixed inset-0 overflow-y-auto overscroll-contain text-fg', className)}>
       <div ref={bg} aria-hidden="true" className="pointer-events-none fixed inset-0 bg-carbon" />
       <div ref={bar} data-dhead className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 bg-linear-to-b from-carbon from-55% to-carbon/0 px-5 md:px-10 lg:px-20">
-        <p className="td-k flex min-w-0 items-center gap-4 md:gap-7">
-          <span className="td-brand">AHSAN<i>.</i></span>
-          <span className="tabular-nums">Work <i>·</i> {nn(pos)} / {nn(total)}</span>
-          <b className="hidden truncate sm:inline">{t.name}</b>
+        <p className="td-k flex min-w-0 items-center gap-3.5 max-md:!text-[11px] md:gap-7">
+          <span className="td-brand max-md:!text-base">AHSAN<i>.</i></span>
+          <span className="whitespace-nowrap tabular-nums"><span className="hidden md:inline">Work <i>·</i> </span>{nn(pos)} / {nn(total)}</span>
+          <b className="-ml-1.5 truncate md:ml-0"><i className="md:hidden">· </i>{t.name}</b>
         </p>
         <div className="flex items-center gap-1 md:gap-4">
-          <button type="button" onClick={() => onStep(-1)} className={btn} aria-label={`Previous project: ${prev.name}`}>
+          <button type="button" onClick={() => onStep(-1)} className={cn(btn, 'max-md:hidden')} aria-label={`Previous project: ${prev.name}`}>
             <span aria-hidden="true" className="inline-block rotate-180"><Arrow /></span><span className="hidden md:inline">Prev</span>
           </button>
-          <button type="button" onClick={() => onStep(1)} className={btn} aria-label={`Next project: ${next.name}`}>
+          <button type="button" onClick={() => onStep(1)} className={cn(btn, 'max-md:hidden')} aria-label={`Next project: ${next.name}`}>
             <span className="hidden md:inline">Next</span><Arrow />
           </button>
           <span aria-hidden="true" className="td-k hidden px-2 lg:inline">Esc</span>
@@ -140,7 +146,7 @@ export function ProjectPage({ t, next, prev, pos, total, onClose, onStep, autopl
           </button>
         </div>
       </div>
-      <Body key={t.id} {...{ t, next, pos, total, onStep, autoplay, els, flipId, sub }} />
+      <Body key={t.id} {...{ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, btn }} />
     </div>
   );
 }
@@ -150,7 +156,7 @@ function Track({ d, ticks }: { d: Delta; ticks?: string[] }) {
   const max = Math.max(d.from, d.to), before = (100 * d.from) / max;
   const marks = ticks?.length ? ticks.map((s, k) => [s, (before * (k + 1)) / ticks.length] as const) : [[d.fromLabel, before] as const];
   return (
-    <div aria-hidden="true" data-track className="relative mt-8 h-[4.5rem] lg:absolute lg:inset-x-20 lg:bottom-[8.25rem] lg:mt-0">
+    <div aria-hidden="true" data-track className="relative mt-5 h-[3.75rem] [@media(max-height:720px)]:mt-3 lg:absolute lg:inset-x-20 lg:bottom-[8.25rem] lg:mt-0 lg:h-[4.5rem]">
       {marks.map(([s, at]) => (
         <span key={s} data-tick className={cn('td-k absolute top-0 flex h-[22px] items-start', at > 99 ? 'border-r border-fg/30 pr-2.5' : 'border-l border-fg/30 pl-2.5')}
           style={at > 99 ? { right: 0 } : { left: `${at}%` }}>{s}</span>
@@ -164,7 +170,7 @@ function Track({ d, ticks }: { d: Delta; ticks?: string[] }) {
   );
 }
 
-function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<Props, 't' | 'next' | 'pos' | 'total' | 'onStep' | 'autoplay' | 'els' | 'flipId'> & { sub: string }) {
+function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, btn }: Pick<Props, 't' | 'next' | 'prev' | 'pos' | 'total' | 'onStep' | 'autoplay' | 'els' | 'flipId'> & { sub: string; btn: string }) {
   const root = useRef<HTMLDivElement>(null);
   const { big, info } = els;
   const [scenes] = useState(() => new Set<SceneApi>()), [peekScenes] = useState(() => new Set<SceneApi>());
@@ -193,17 +199,34 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
         <div className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-carbon/80 to-transparent" />
       </div>
       {/* The stage: sticky beside the text on desktop, above it on phones. data-cam is the camera: in on the product, edge to edge, as the page opens. */}
-      <div aria-hidden="true" className="td-stage pointer-events-none sticky top-16 z-10 h-[42svh] bg-carbon lg:z-0 lg:ml-[42%] lg:h-[calc(100svh-4rem)] lg:bg-transparent">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)]" />
-        <div data-cam className="absolute inset-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} scenes={scenes} /></div>
+      <div aria-hidden="true" className="td-stage pointer-events-none sticky top-16 z-10 h-[calc(var(--stg)+2.75rem)] bg-carbon lg:z-0 lg:ml-[42%] lg:h-[calc(100svh-4rem)] lg:bg-transparent">
+        <div className="absolute inset-0 top-11 bg-[radial-gradient(60%_50%_at_45%_60%,color-mix(in_srgb,var(--ac)_9%,transparent),transparent_70%)] lg:top-0" />
+        <div data-cam className="absolute inset-0 top-11 lg:top-0"><Stack t={t} autoplay={autoplay} fly={big} flipId={flipId} scenes={scenes} /></div>
         {/* What's next (d6): the next project's stack, apart, waiting to slide in as this one slides off. */}
-        <div data-peek className="absolute inset-0"><Stack t={next} autoplay={autoplay} scenes={peekScenes} /></div>
-        <span className="absolute inset-x-0 bottom-0 h-px bg-line lg:hidden"><span data-head className="block h-full origin-left bg-ac2" /></span>
+        <div data-peek className="absolute inset-0 top-11 lg:top-0"><Stack t={next} autoplay={autoplay} scenes={peekScenes} /></div>
+        {/* The run on phones (d7): the rail as a progress bar, a tick where each chapter starts, the chapter and how far under it. */}
+        <div className="absolute inset-x-0 top-0 h-11 px-5 md:px-10 lg:hidden">
+          <div className="relative h-3.5">
+            <span className="absolute inset-x-0 top-1.5 h-0.5 bg-fg/20" />
+            <span data-head className="absolute inset-x-0 top-1.5 h-0.5 origin-left bg-ac2 shadow-[0_0_10px_rgb(255_36_56/0.6)]" style={{ transform: 'scaleX(0)' }} />
+            {Array.from({ length: n + 1 }, (_, i) => (
+              <span key={i} data-pip className="absolute top-0.5 h-2.5 w-px bg-fg/45 data-[on]:-ml-px data-[on]:w-0.5 data-[on]:bg-ac2" style={{ left: `${(100 * i) / n}%` }} />
+            ))}
+          </div>
+          <div className="mt-2 flex justify-between gap-4">
+            <p className="td-k min-w-0 truncate !text-[11px]">
+              <span data-at={-1}>Scroll to take it apart <b>↓</b></span>
+              {t.highlights.map((h, i) => <span key={h.title} data-at={i} hidden><i>{nn(i + 1)}</i> / {nn(n)} <i>·</i> <b>{h.title.split(/[,:]/)[0]}</b></span>)}
+              <span data-at={n} hidden>Up next <i>·</i> {nn((pos % total) + 1)} <i>·</i> <b>{next.name}</b></span>
+            </p>
+            <p className="td-k !text-[11px] tabular-nums" data-pct>0%</p>
+          </div>
+        </div>
       </div>
 
       <div ref={info} className="relative z-[2] lg:-mt-[calc(100svh-4rem)]">
         {/* The title card, set over the product across the full width (desktop), at the foot of the shot. */}
-        <section data-intro className="@container relative flex min-h-[62svh] flex-col justify-center px-5 py-16 md:px-10 lg:min-h-[calc(100svh-4rem)] lg:justify-end lg:px-20 lg:pb-36">
+        <section data-intro className="@container relative flex min-h-[62svh] flex-col justify-start px-5 pt-8 pb-16 md:px-10 lg:pt-16 lg:min-h-[calc(100svh-4rem)] lg:justify-end lg:px-20 lg:pb-36">
           <p data-din className="td-k"><Dots parts={[nn(pos), sub, t.where, t.when].filter(Boolean)} /></p>
           <h2 id="projTitle" className="display mt-5 leading-[0.88]" style={{ fontSize: `min(${fit(t.name, '12rem', false, 100).fontSize}, 20svh)` }}>
             <span className="-mb-[0.04em] block overflow-hidden pb-[0.04em]"><span data-title className="block">{t.name}<span className="text-ac2">.</span></span></span>
@@ -236,14 +259,17 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
             {t.highlights.map((h, i) => (
               <section key={h.title} data-frame data-chapter className={FRAME}>
                 <div className={NOTE}><div className="@container">
-                  <p data-in className="td-k"><i>{nn(i + 1)}</i> / {nn(n)}{(h.delta ? [h.title.split(/[,:]/)[0], railTag(t, i)] : pinLabel(t, i)).map(s => <span key={s}><i> · </i>{s}</span>)}</p>
-                  {h.delta && <p data-in className="mt-6"><span className="td-was">{h.delta.fromLabel}<s data-strike /></span></p>}
-                  <p data-stat className={cn('td-stat', h.delta ? 'mt-[clamp(0.75rem,3svh,1.875rem)]' : 'mt-[clamp(0.75rem,2.4svh,1.25rem)]')} style={statSize(h.stat)}>
-                    {h.stat.split(' ').map(w => <span key={w} className="block overflow-hidden pb-[0.02em]"><span data-w className="inline-block">{w}</span></span>)}
-                  </p>
-                  {/* A before-and-after chapter tells it with the struck number and its track; its title stays for readers. */}
-                  <h3 data-in className={h.delta ? 'sr-only' : 'display mt-[clamp(1rem,3svh,1.625rem)] text-[clamp(1.5rem,min(3.1vw,5.2svh),2.875rem)] leading-[0.92]'}>{h.title}<span className="text-ac2">.</span></h3>
-                  <p data-in className="mt-[clamp(0.75rem,2.4svh,1.5rem)] max-w-[30rem] text-[17px] leading-normal text-fg/80 lg:text-lg"><Emph text={h.text} parts={parts} /></p>
+                  <p data-in className="td-k hidden lg:block"><i>{nn(i + 1)}</i> / {nn(n)}{(h.delta ? [h.title.split(/[,:]/)[0], railTag(t, i)] : pinLabel(t, i)).map(s => <span key={s}><i> · </i>{s}</span>)}</p>
+                  {h.delta && <p data-in className="lg:mt-6"><span className="td-was">{h.delta.fromLabel}<s data-strike /></span></p>}
+                  <div className="flex flex-wrap items-end gap-x-[18px] gap-y-3 lg:block">
+                    <p data-stat className={cn('td-stat whitespace-nowrap lg:whitespace-normal', h.delta ? 'mt-3 lg:mt-[clamp(0.75rem,3svh,1.875rem)]' : 'lg:mt-[clamp(0.75rem,2.4svh,1.25rem)]')} style={statSize(h.stat)}>
+                      {h.stat.split(' ').map((w, k) => <Fragment key={w}>{k > 0 && ' '}<span className="inline-block overflow-hidden pb-[0.02em] lg:block"><span data-w className="inline-block">{w}</span></span></Fragment>)}
+                    </p>
+                    {/* A before-and-after chapter tells it with the struck number and its track; its title stays for readers. */}
+                    <h3 data-in className={h.delta ? 'sr-only' : 'display mb-0.5 text-[1.4375rem] leading-[0.94] lg:mt-[clamp(1rem,3svh,1.625rem)] lg:mb-0 lg:text-[clamp(1.5rem,min(3.1vw,5.2svh),2.875rem)] lg:leading-[0.92]'}
+                      style={{ flex: `1 0 ${(Math.max(...h.title.split(' ').map(s => s.length)) * 0.84).toFixed(2)}em` }}>{h.title}<span className="text-ac2">.</span></h3>
+                  </div>
+                  <p data-in className="mt-5 max-w-[30rem] text-base [@media(max-height:720px)]:mt-3 leading-normal text-fg/80 lg:mt-[clamp(0.75rem,2.4svh,1.5rem)] lg:text-lg"><Emph text={h.text} parts={parts} /></p>
                 </div></div>
                 {h.delta && <div className="px-5 md:px-10 lg:p-0"><Track d={h.delta} ticks={t.chapters[i].scale} /></div>}
               </section>
@@ -252,19 +278,19 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
             {/* Up next (d6): the run complete, the next project's title card. */}
             <section data-frame data-next className={FRAME}>
               <div className={NOTE}><div className="@container">
-                <p data-in className="td-k"><b>{nn(pos)} {t.name}</b> <i>·</i> Run complete <i>·</i> {nn(n)} / {nn(n)}</p>
-                <p data-in className="display mt-4 leading-[0.88]" style={fit(next.name, 'min(6rem, 11svh)', false, 100)}>{next.name}<span className="text-ac2">.</span></p>
-                {nextSub && <p data-in className="td-k mt-[clamp(1.5rem,6svh,3.5rem)] !text-fg">{nextSub}</p>}
+                <p data-in className="td-k hidden lg:block"><b>{nn(pos)} {t.name}</b> <i>·</i> Run complete <i>·</i> {nn(n)} / {nn(n)}</p>
+                <p data-in className="display leading-[0.88] lg:mt-4" style={fit(next.name, 'min(6rem, 11svh)', false, 100)}>{next.name}<span className="text-ac2">.</span></p>
+                {nextSub && <p data-in className="td-k mt-[clamp(1.5rem,6svh,3.5rem)] hidden !text-fg lg:block">{nextSub}</p>}
                 <p data-in className="mt-4 text-[1.625rem] leading-[1.22] font-semibold tracking-[-0.01em]">{next.headline}</p>
-                {next.lede && <p data-in className="mt-3 max-w-[46ch] text-[17px] leading-[1.55] text-mute">{next.lede}</p>}
-                <ul data-in className="mt-6 flex flex-wrap gap-2">{next.stack.map(s => <li key={s} className="td-chip"><Mark name={s} />{s}</li>)}</ul>
-                <div data-in className="mt-7">
+                {next.lede && <p data-in className="mt-3 hidden max-w-[46ch] text-[17px] leading-[1.55] text-mute lg:block">{next.lede}</p>}
+                <ul data-in className="mt-6 hidden flex-wrap gap-2 lg:flex">{next.stack.map(s => <li key={s} className="td-chip"><Mark name={s} />{s}</li>)}</ul>
+                <div data-in className="mt-6 lg:mt-7">
                   <button type="button" onClick={() => onStep(1)} className="pointer-events-auto inline-flex min-h-12 items-center gap-3 rounded-full px-5 font-semibold shadow-[inset_0_0_0_1px_rgb(244_244_237/0.28)] transition-shadow duration-(--dur-hit) hover:shadow-[inset_0_0_0_1px_var(--ac2)]">
                     Take {next.name} apart <span aria-hidden="true" className="text-ac2">↓</span>
                   </button>
                 </div>
               </div></div>
-              <p data-in data-peeknote className="td-k mt-6 px-5 md:px-10 lg:absolute lg:mt-0 lg:p-0"><Dots parts={['Up next', `${nn((pos % total) + 1)} / ${nn(total)}`, next.where, next.when].filter(Boolean)} /></p>
+              <p data-in data-peeknote className="td-k hidden lg:absolute lg:block"><Dots parts={['Up next', `${nn((pos % total) + 1)} / ${nn(total)}`, next.where, next.when].filter(Boolean)} /></p>
             </section>
           </div>
         </div>
@@ -312,6 +338,22 @@ function Body({ t, next, pos, total, onStep, autoplay, els, flipId, sub }: Pick<
           <p aria-hidden="true" data-readout className="td-k absolute right-0 -bottom-3 !text-[11px] tabular-nums opacity-0">Scroll <b data-pct>0%</b> <i>·</i> {t.featured ? `${t.layers!.length + 1} layers` : `${t.panels!.length} panels`}</p>
           <p aria-hidden="true" data-upnext className="td-k absolute right-0 -bottom-3 !text-[11px] opacity-0">Up next <i>·</i> {nn((pos % total) + 1)} <i>·</i> <b>{next.name}</b> →</p>
           <p aria-hidden="true" data-cue className="td-k absolute right-0 -bottom-3 !text-[11px]">Scroll to run it, and take it apart <b>↓</b></p>
+        </div>
+      </nav>
+      {/* The thumb row (phones, d7): Prev and Next in reach, what the frame shows between them. */}
+      <nav aria-label="Projects" className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-carbon from-60% to-carbon/0 px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:hidden">
+        <div className="flex h-11 items-center justify-between gap-2 border-t border-line">
+          <button type="button" onClick={() => onStep(-1)} className={cn(btn, '-ml-2')} aria-label={`Previous project: ${prev.name}`}>
+            <span aria-hidden="true" className="inline-block rotate-180"><Arrow /></span>Prev
+          </button>
+          <p aria-hidden="true" className="td-k min-w-0 truncate !text-[11px]">
+            <span data-at={-1}>{nn(pos)} / {nn(total)}</span>
+            {t.chapters.map((c, i) => <span key={t.highlights[i].title} data-at={i} hidden>{railTag(t, i)} <i>·</i> {thumbNote(t, c.pin)}</span>)}
+            <span data-at={n} hidden>Run complete</span>
+          </p>
+          <button type="button" onClick={() => onStep(1)} className={cn(btn, '-mr-2')} aria-label={`Next project: ${next.name}`}>
+            Next<Arrow />
+          </button>
         </div>
       </nav>
       {/* The film's grain and vignette over it all, as in every storyboard frame. */}

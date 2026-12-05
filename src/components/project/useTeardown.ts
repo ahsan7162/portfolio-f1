@@ -58,10 +58,11 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const peek = one('[data-peek]'), prig = peek.querySelector<HTMLElement>('[data-rig]')!, pfly = prig.parentElement!;
     const pplates = [...peek.querySelectorAll<HTMLElement>('[data-plate]')], pzs = pplates.map(p => Number(p.dataset.z)), ptop = Math.max(...pzs), pground = peek.querySelector<HTMLElement>('.td-ground');
     const own = marks('lbl', byPlate(plates)), theirs = marks('plbl', byPlate(pplates)), pcrop = one<SVGPathElement>('[data-peekcrop]'), upnext = el.querySelector<HTMLElement>('[data-upnext]'), peeknote = el.querySelector<HTMLElement>('[data-peeknote]');
-    const heads = all('[data-head]');
+    // The rail's fill (desktop) and the phone's progress bar; its ticks, and the lines that say which frame is up (phones).
+    const heads = all('[data-head]'), pips = all('[data-pip]'), ats = all('[data-at]'), pcts = all('[data-pct]');
 
     const fly = rig.parentElement!, stage = cam.parentElement!, shade = el.querySelector<HTMLElement>('[data-shade]'), cue = el.querySelector<HTMLElement>('[data-cue]'), intro = one('[data-intro]');
-    const tip = el.querySelector<HTMLElement>('[data-tip]'), readout = el.querySelector<HTMLElement>('[data-readout]'), pct = readout?.querySelector('[data-pct]');
+    const tip = el.querySelector<HTMLElement>('[data-tip]'), readout = el.querySelector<HTMLElement>('[data-readout]');
     // p: through the intro; s: through the product's beat (desktop); f: folded back flat (first 60%), then slid off, for what's next.
     const st = { p: 0, s: 0 }, fold = { f: 0 }, nx = { v: 0 }, ld = { p: motion ? 0 : 1 };
     // The shot, and each plate's extra height (in gaps): the stack opens above the layers a chapter isolates.
@@ -168,6 +169,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         p.classList.toggle('is-dim', !!pin && !on && !p.classList.contains('td-ground'));
       });
       cells.forEach((c, k) => { c.toggleAttribute('data-on', k === i); c.toggleAttribute('data-past', k < i); });
+      pips.forEach((c, k) => c.toggleAttribute('data-on', k === i));
       beamOn = !!pin && !!t.chapters[i].beam;
       if (pin && beamOn) {
         const b = pin.point ? (pin.at[0] as unknown as SVGGraphicsElement).getBBox() : null;
@@ -234,6 +236,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       if (f) { if (motion) reveal(f); else f.style.opacity = '1'; }
       // What's next can be tabbed to only while it's on the screen.
       next.inert = f !== next;
+      const at = f === next ? secs.length : f ? secs.indexOf(f) : -1;
+      ats.forEach(a => { a.hidden = Number(a.dataset.at) !== at; });
       setActive(f ? secs.indexOf(f) : -1);
       aim(f);
     };
@@ -244,7 +248,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const r = clamp((x - shown.indexOf(secs[0])) / secs.length);
       heads.forEach(h => { h.style.transform = `scaleX(${r.toFixed(4)})`; });
       if (tip) tip.style.left = `${(r * 100).toFixed(2)}%`;
-      if (pct) pct.textContent = `${Math.round(r * 100)}%`;
+      pcts.forEach(p => { p.textContent = `${Math.round(r * 100)}%`; });
     };
     next.inert = true;
 
@@ -341,11 +345,14 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       beam.style.opacity = beamOn ? String(clamp(pose() * 2)) : '0';
       // The leader starts from the number's first word.
       const w = active < 0 ? null : secs[active].querySelector('[data-w]')!.getBoundingClientRect();
-      if (!pin || !w || !wide() || w.top < 64 || w.top > innerHeight) { lead.style.opacity = ring.style.opacity = dot.style.opacity = '0'; return; }
-      // Level out of the number, then across to the part's left edge or the layer's pin, a red ring and dot on it.
-      const b = pin.dot.getBoundingClientRect(), ax = w.right + 16, ay = w.top + w.height / 2;
-      const bx = pin.point ? b.left - 8 : b.left + b.width / 2, by = b.top + b.height / 2;
-      lead.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)}H${(ax + 36).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`);
+      if (!pin || !w || w.top < 64 || w.top > innerHeight) { lead.style.opacity = ring.style.opacity = dot.style.opacity = '0'; return; }
+      const b = pin.dot.getBoundingClientRect(), bx = pin.point ? b.left - 8 : b.left + b.width / 2, by = b.top + b.height / 2;
+      // Desktop: level out of the number, then across to the part's left edge or the layer's pin, a red ring and dot on it.
+      // Phones (d7): out of the number's top and straight up to it, or up from over the note when it's above the number.
+      const ax = w.right + 16, ay = wide() ? w.top + w.height / 2 : w.top + w.height * 0.2;
+      const nt = secs[active].querySelector('[class*="@container"]')!.getBoundingClientRect().top - 10;
+      lead.setAttribute('d', wide() ? `M${ax.toFixed(1)} ${ay.toFixed(1)}H${(ax + 36).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`
+        : bx > ax + 12 && nt > w.top - 20 ? `M${ax.toFixed(1)} ${ay.toFixed(1)}H${bx.toFixed(1)}V${by.toFixed(1)}` : `M${bx.toFixed(1)} ${nt.toFixed(1)}V${by.toFixed(1)}`);
       lead.style.strokeDashoffset = String(1 - ld.p);
       lead.style.opacity = '1';
       for (const c of [ring, dot]) { c.setAttribute('cx', bx.toFixed(1)); c.setAttribute('cy', by.toFixed(1)); c.style.opacity = String(clamp(ld.p * 3 - 2)); }

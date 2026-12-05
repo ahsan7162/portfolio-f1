@@ -88,11 +88,15 @@
 .td-run { height: calc(var(--f) * 75svh + 100svh); }
 @media (min-width: 1024px) { .td-run { height: calc((var(--f) + 1) * 75svh + 100svh); } }
 .td-frame { opacity: 0; }
+/* The stage's height on phones (the frame's note starts under it): less on short screens. */
+.td-stage, .td-frame { --stg: 40svh; }
+@media (max-height: 720px) { .td-stage, .td-frame { --stg: 32svh; } }
 /* A chapter's number (d3, d4): Hubot at its heaviest, red, tight. */
 .td-stat { font: 900 var(--sp)/0.84 var(--font-display); font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase; color: var(--ac2); margin-left: -0.04em; }
 @media (min-width: 1024px) { .td-stat { font-size: var(--sd); } }
 /* The before, struck in red (d3). */
 .td-was { position: relative; display: inline-block; font: 800 clamp(1.75rem, 5.8svh, 3.25rem)/0.9 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; word-spacing: 0.12em; text-transform: uppercase; color: #5d5d58; }
+@media (max-width: 1023px) { .td-was { font-size: clamp(1.375rem, 4.4svh, 2rem); white-space: nowrap; } }
 .td-was s { position: absolute; left: -6px; right: -6px; top: 46%; height: 3px; background: var(--ac2); transform-origin: 0 50%; }
 /* The to-scale track's before: a hatched run. */
 .td-hatch { background: repeating-linear-gradient(-45deg, rgb(244 244 237 / 0.16) 0 1px, transparent 1px 7px); box-shadow: inset 0 0 0 1px rgb(244 244 237 / 0.18); }
