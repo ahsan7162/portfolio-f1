@@ -8,8 +8,8 @@ import { motionEnabled } from '@/motion/prefs';
 import type { SceneApi } from './scene';
 
 const N = RUN.length;
-/** A row's height in storyboard pixels (run.css --row on a desktop): a scene's frame and the gap under it. */
-const RH = 488.5;
+/** A row's height in storyboard pixels (run.css --row on a desktop): its name, its scene's frame and the gap under it. */
+const RH = 694.5;
 
 /** The part a project's lead number is pinned to on its flat scene: its first chapter's (a layer's pin names the part of the product that shows its number). */
 function pinOf(fly: HTMLElement, t: Teardown) {
