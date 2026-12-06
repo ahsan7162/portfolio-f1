@@ -9,7 +9,7 @@ import type { SceneApi } from './scene';
 
 const N = RUN.length;
 /** A row's height in storyboard pixels (run.css --row on a desktop): its name, its scene's frame and the gap under it. */
-const RH = 694.5;
+const RH = 560;
 
 /** The part a project's lead number is pinned to on its flat scene: its first chapter's (a layer's pin names the part of the product that shows its number). */
 function pinOf(fly: HTMLElement, t: Teardown) {
@@ -66,7 +66,7 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       const m = got.getBoundingClientRect(), h = part.getBoundingClientRect(), u = R / RH, ph = phone.matches;
       // ring radius, crop margin and arm, ring and crop offsets left of the part (B's sizes; d7's on a phone)
       const [r, gap, a, ro, co] = ph ? [8, 5, 6, 10, 21] : [11, 7, 9, 13, 27], by = (h.top + h.bottom) / 2, bx = h.left - ro;
-      path.setAttribute('d', ph ? '' : `M${m.right + 16 * u} ${(m.top + m.bottom) / 2}H${720 * u}V${by}H${bx - r}`);
+      path.setAttribute('d', ph ? '' : `M${m.right + 16 * u} ${(m.top + m.bottom) / 2}H${788 * u}V${by}H${bx - r}`);
       ring.setAttribute('r', String(r));
       dot.setAttribute('r', String(ph ? 3.5 : 4.5));
       const x0 = h.left - co, y0 = h.top - gap, x1 = h.right + gap, y1 = h.bottom + gap;

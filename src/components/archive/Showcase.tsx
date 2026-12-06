@@ -38,12 +38,11 @@ const Row = memo(function Row({ i, on, hidden, scenes, box, tile, onOpen, onFocu
     <li data-runrow={i} data-on={on || undefined} className="run-row">
       <div className="run-label">
         <i aria-hidden="true" />
-        <p className="run-no td-k">{nn(i + 1)}{t.featured && <> <i>·</i> <b>Featured</b></>}</p>
+        <p className="run-no td-k">{nn(i + 1)}{t.featured && <> <i>·</i> <b>Featured</b></>} <i>·</i> {t.when}<span className="run-wh"> <i>·</i> {t.where}</span></p>
         <span aria-hidden="true" className="run-op td-k">Open <Arrow /></span>
         <div className="run-hd">
           {/* Hidden while its page is open: it flew into the page's title (useProjectView). */}
-          <h3 className={cn('run-name', hidden && 'invisible')}>{t.name}<span className="text-ac2">.</span></h3>
-          <p className="td-k">{t.when}<span className="run-wh"> <i>·</i> {t.where}</span></p>
+          <h3 className={cn('display run-name', hidden && 'invisible')}>{t.name}<span className="text-ac2">.</span></h3>
         </div>
         {/* What it achieved: the number and what it counts (the leader runs from here to the part it came from). */}
         <p data-lm className="run-got"><b className="run-mark">{h.stat}</b> <span className="run-cap">{h.title}</span></p>
