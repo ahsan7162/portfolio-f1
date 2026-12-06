@@ -47,6 +47,8 @@ const Row = memo(function Row({ i, on, hidden, scenes, box, tile, onOpen, onFocu
         {/* What it achieved: the number and what it counts (the leader runs from here to the part it came from). */}
         <p data-lm className="run-got"><b className="run-mark">{h.stat}</b> <span className="run-cap">{h.title}</span></p>
         <p className="run-st td-k">{t.stack.map((s, k) => <span key={s}>{k > 0 && <i> · </i>}{s}</span>)}</p>
+        {/* A line on what it is: a flagship's summary, else its first highlight's. */}
+        <p className="run-ds">{t.lede || h.text}</p>
       </div>
       {/* Its scene, flat (a stack at rest): the same object the page opens on. */}
       <div aria-hidden="true" className={cn('run-case', hidden && 'invisible')}>

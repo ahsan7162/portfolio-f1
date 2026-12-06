@@ -31,6 +31,9 @@
 .run-mark { font: 800 calc(24 * var(--u))/0.9 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; color: rgb(163 163 156 / 0.55); transition: color 0.35s; }
 .run-cap { font: 500 calc(16 * var(--u))/1.3 var(--font-sans); color: var(--mute); transition: color 0.35s; }
 .run-st { position: absolute; left: 0; top: calc(206 * var(--u)); }
+/* Last and quietest, a line on what it is, in the column beside the scene. */
+.run-ds { position: absolute; left: 0; top: calc(246 * var(--u)); width: calc(420 * var(--u)); font: 400 max(13px, calc(15 * var(--u)))/1.55 var(--font-sans); color: rgb(163 163 156 / 0.55); text-wrap: pretty; transition: color 0.35s; }
+.run-row[data-on] .run-ds { color: var(--mute); }
 /* The storyboard's mono labels are 11 px. */
 :is(.run-label, .run-rail) .td-k { font-size: max(10px, calc(11 * var(--u))); }
 .run-row[data-on] .run-label > i { background: var(--ac2); }
@@ -113,7 +116,8 @@
   .run-label { position: relative; left: auto; right: auto; top: auto; width: calc(335 * var(--u)); height: auto; padding-top: calc(12 * var(--u)); display: grid; grid-template-columns: auto 1fr; align-items: baseline; }
   .run-hd { display: contents; }
   .run-label .run-no { position: static; grid-area: 1 / 1 / 2 / 3; white-space: nowrap; }
-  .run-wh, .run-label .run-op { display: none; }
+  /* The scene comes straight under the label: no room for the line on what it is. */
+  .run-wh, .run-label .run-op, .run-ds { display: none; }
   .run-name { grid-area: 2 / 1 / 3 / 3; margin-top: calc(10 * var(--u)); font-size: calc(24 * var(--u)); }
   .run-got { position: static; grid-area: 3 / 1 / 4 / 3; margin-top: calc(12 * var(--u)); translate: none; gap: calc(10 * var(--u)); white-space: normal; }
   .run-mark { font-size: calc(18 * var(--u)); }
