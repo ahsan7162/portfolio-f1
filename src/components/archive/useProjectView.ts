@@ -19,6 +19,8 @@ type Cases = {
   fold: (i: number, then: () => void) => void;
   /** Brings case i under the needle at once, flat, for the page to shrink back into (useRun). */
   land: (i: number) => void;
+  /** What else moves as a project opens (useRun's hand-over), if anything. */
+  handOver?: () => gsap.core.Timeline | null;
 };
 
 /** A window keydown handler (capture phase) that always sees the latest render; true = handled. */
@@ -38,7 +40,7 @@ function useKeys(handler: (e: KeyboardEvent) => boolean) {
  * step to the next or previous project in the run. Returns the view, its actions, and the elements
  * its markup attaches (ProjectView).
  */
-export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, boxes, fold, land }: Cases) {
+export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, boxes, fold, land, handOver }: Cases) {
   const [view, setView] = useState<View | null>(null);
   const pane = useRef<HTMLDivElement>(null), bg = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
   const big = useRef<HTMLDivElement>(null), info = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -52,8 +54,10 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
       flushSync(() => setView({ origin: i, sel: i }));
       back.current?.focus({ preventScroll: true });
       if (!state) { busy.current = false; return; }
-      gsap.timeline({ onComplete: () => { busy.current = false; } })
-        .add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
+      const tl = gsap.timeline({ onComplete: () => { busy.current = false; } });
+      const swing = handOver?.();
+      if (swing) tl.add(swing, 0);
+      tl.add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
         .fromTo(bg.current, { opacity: 0 }, { opacity: 1, duration: DUR.split, ease: EASE.out }, 0)
         .fromTo([bar.current, info.current], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: DUR.wipe, ease: EASE.out, stagger: 0.06, clearProps: 'transform' }, 0.15);
     });

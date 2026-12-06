@@ -79,7 +79,7 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
     tile: (el: HTMLButtonElement | null) => { tiles.current[i] = el; },
   })), [boxes, tiles]);
   const run = useRun(dref, boxes, scenes);
-  const { view, open, close, step, els } = useProjectView(dref, { tiles, boxes, fold: run.fold, land: run.land });
+  const { view, open, close, step, els } = useProjectView(dref, { tiles, boxes, fold: run.fold, land: run.land, handOver: run.handOver });
   const { resume } = run;
   // The windows of the cases near the needle are built in a render that yields (React's deferred), not in the step's own.
   const near = useDeferredValue(run.at);

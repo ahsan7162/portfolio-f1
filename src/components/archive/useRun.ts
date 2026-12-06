@@ -58,7 +58,7 @@ function pinOf(fly: HTMLElement, t: Teardown) {
   return { plate, at: plate.querySelector<HTMLElement>(pin.el)!, part: true };
 }
 
-type Ctl = { activate: (i: number) => void; fold: (i: number, then: () => void) => void; land: (i: number) => void; resume: () => void; go: (i: number) => void };
+type Ctl = { activate: (i: number) => void; fold: (i: number, then: () => void) => void; land: (i: number) => void; resume: () => void; go: (i: number) => void; handOver: () => gsap.core.Timeline | null };
 
 /**
  * The run's motion (All projects, storyboard d2-d5). The dialog's scroll is the playhead: the rows
@@ -229,6 +229,16 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       },
       resume: () => { if (!held) return; held = false; activate(cur); },
       go,
+      // The hand-over (d6, desktop): the career rail swings down from upright about its foot onto the page's chapter rail.
+      handOver: () => {
+        if (!motion || innerWidth < 1024) return null;
+        const u = R / 345, line = document.createElement('i'), len = innerWidth - 160;
+        line.className = 'run-swing';
+        el.append(line);
+        return gsap.timeline({ onComplete: () => line.remove() })
+          .fromTo(line, { x: 272 * u - 80, rotation: -90, scaleX: (innerHeight - 50 - 136 * u) / len }, { x: 0, rotation: 0, scaleX: 1, duration: 0.6, ease: 'power3.inOut' })
+          .to(line, { opacity: 0, duration: 0.25, ease: 'power1.out' });
+      },
     };
     return () => {
       ctl.current = null;
@@ -250,5 +260,6 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
     land: useCallback((i: number) => ctl.current?.land(i), []),
     resume: useCallback(() => ctl.current?.resume(), []),
     go: useCallback((i: number) => ctl.current?.go(i), []),
+    handOver: useCallback(() => ctl.current?.handOver() ?? null, []),
   };
 }
