@@ -26,9 +26,10 @@ const rect = (p: Panel): CSSProperties => ({ top: pct(p.y, 200), left: pct(p.x, 
  * The product as a stack of plates, top first; `data-z` is each plate's height in gaps when
  * exploded. A flagship: its scene on top, the layers data.ts names under it. An archive
  * project: each of its scene's windows lifted off a ground that is the whole scene, dimmed.
- * At rest (every height 0) it is the card's scene, flat. useTeardown poses it.
+ * At rest (every height 0) it is the card's scene, flat. useTeardown poses it. `windows` false: an
+ * archive project's ground alone, its windows not built (a closed case in All projects shows only that).
  */
-export function Stack({ t, autoplay, fly, flipId, scenes }: { t: Teardown; autoplay?: number; fly?: Ref<HTMLDivElement>; flipId?: string; scenes: Set<SceneApi> }) {
+export function Stack({ t, autoplay, fly, flipId, scenes, windows = true }: { t: Teardown; autoplay?: number; fly?: Ref<HTMLDivElement>; flipId?: string; scenes: Set<SceneApi>; windows?: boolean }) {
   // Every copy of the scene on the plates hands its controls to `scenes` (useTeardown loops them).
   const n = t.featured ? 1 : 1 + t.panels!.length;
   const handles = useMemo(() => Array.from({ length: n }, () => {
@@ -41,7 +42,7 @@ export function Stack({ t, autoplay, fly, flipId, scenes }: { t: Teardown; autop
       <div data-rig className="td-rig">
         {/* Where the beam meets the top of the stack and its floor (useTeardown draws it in 2D between them). */}
         <span data-cap className="td-mark" /><span data-foot className="td-mark" />
-        {t.featured ? <Featured t={t} play={play} /> : <Archive t={t} play={play} />}
+        {t.featured ? <Featured t={t} play={play} /> : <Archive t={t} play={play} windows={windows} />}
       </div>
     </div>
   );
@@ -67,7 +68,7 @@ function Featured({ t, play }: { t: Teardown; play: (i: number) => SceneProps })
   );
 }
 
-function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) {
+function Archive({ t, play, windows }: { t: Teardown; play: (i: number) => SceneProps; windows: boolean }) {
   const S = ARCHIVE_SCENES[t.id as ArchiveItem['id']];
   return (
     <>
@@ -76,7 +77,7 @@ function Archive({ t, play }: { t: Teardown; play: (i: number) => SceneProps }) 
         <div className="td-sockets">{t.panels!.map(p => <span key={`${p.x} ${p.y}`} style={rect(p)} />)}</div>
         <Case edges />
       </div>
-      {t.panels!.map((p, i) => {
+      {windows && t.panels!.map((p, i) => {
         const box = { '--t': pct(p.y, 200), '--l': pct(p.x, 320), '--b': pct(200 - p.y - p.h, 200), '--r': pct(320 - p.x - p.w, 320) } as CSSProperties;
         return (
           <div key={`${p.x} ${p.y}`} data-plate={i} data-z={1.6} className="td-plate td-clip" style={box}>
