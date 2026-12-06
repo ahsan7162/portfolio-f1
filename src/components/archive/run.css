@@ -1,0 +1,74 @@
+/* All projects as the run (storyboard d1-d7): every size is the storyboard's at 1440 x 900, scaled by --u
+   (one storyboard pixel). The scroll is the playhead: the rows glide under a needle fixed at the reading
+   line (LINE 360), one row (345) a step, each row's lead mark centred on the line (206 below its top). */
+.run {
+  --u: min(calc(100vw / 1440), calc(100dvh / 900));
+  --row: calc(345 * var(--u));
+  --top: calc((360 - 206) * var(--u));
+  --rail: calc(36 * var(--u));
+  scroll-snap-type: y mandatory;
+  scroll-timeline: --run y;
+}
+/* The scroll runs exactly a row per project: the last row can reach the line, and no further. */
+.run-list { padding-top: var(--top); padding-bottom: calc(100dvh - var(--top) - var(--row)); }
+.run-row { position: relative; height: var(--row); scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: var(--top); }
+
+/* A row's museum label (C): number, name, when and where, the lead mark, its caption and stack. */
+.run-label { position: absolute; left: calc(297 * var(--u)); top: 0; width: calc(343 * var(--u)); height: calc(310 * var(--u)); border-top: 1px solid var(--line); }
+.run-label > i { position: absolute; left: 0; top: -1px; width: calc(28 * var(--u)); height: 1px; background: rgb(244 244 237 / 0.4); transition: background-color 0.35s; }
+.run-label .run-no { position: absolute; left: 0; top: calc(18 * var(--u)); }
+.run-label .run-op { position: absolute; right: 0; top: calc(18 * var(--u)); transition: color 0.35s; }
+.run-hd { position: absolute; left: 0; right: 0; top: calc(46 * var(--u)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); }
+.run-name { font: 900 calc(28 * var(--u))/0.92 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; text-transform: uppercase; color: var(--mute); transition: color 0.35s; }
+.run-mark { position: absolute; left: calc(-4 * var(--u)); top: calc(206 * var(--u)); translate: 0 -50%; font: 900 calc(84 * var(--u))/0.86 var(--font-display); font-stretch: 125%; letter-spacing: -0.04em; white-space: nowrap; color: rgb(163 163 156 / 0.3); transition: color 0.35s; }
+.run-cap { position: absolute; left: 0; top: calc(258 * var(--u)); font: 500 calc(17 * var(--u))/1.4 var(--font-sans); white-space: nowrap; color: var(--mute); transition: color 0.35s; }
+.run-st { position: absolute; left: 0; top: calc(296 * var(--u)); }
+/* The storyboard's mono labels are 11 px. */
+:is(.run-label, .run-rail) .td-k { font-size: max(10px, calc(11 * var(--u))); }
+.run-row[data-on] .run-label > i { background: var(--ac2); }
+.run-row[data-on] :is(.run-name, .run-cap, .run-op) { color: var(--fg); }
+.run-row[data-on] .run-mark { color: var(--ac2); }
+/* The row's button covers it all; its focus ring goes round the label. */
+.run-row:has(> button:focus-visible) .run-label { outline: 1px solid var(--ac2); outline-offset: calc(10 * var(--u)); }
+
+/* The end of the run (d5), under the last row. */
+.run-end { position: absolute; left: calc(297 * var(--u)); right: calc(80 * var(--u)); top: calc(445 * var(--u)); display: flex; justify-content: space-between; align-items: center; padding-top: calc(22 * var(--u)); border-top: 1px solid var(--line); }
+.run-end.td-k { font-size: max(10px, calc(11 * var(--u))); }
+
+/* A row's glass case (B): one size for every project, centred in the room right of the leader's turn. */
+.run-case { position: absolute; left: calc(720 * var(--u)); right: 0; top: calc(234 * var(--u) - 143.75 * var(--u)); height: calc(287.5 * var(--u)); container-type: size; perspective: 2600px; perspective-origin: 50% 35%; }
+.run-case .td-fly { --w: calc(460 * var(--u)); right: 0; bottom: 0; }
+/* A closed case's windows wait unseen on its ground until it opens (the pose fades them in). */
+.run-case .td-clip { --in: 0; }
+
+/* The rail (C): years and places down the left, sliding under the fixed needle a tick per project. */
+.run-rail { position: absolute; left: 0; top: 0; width: calc(297 * var(--u)); height: 100%; mask-image: linear-gradient(transparent calc(92 * var(--u)), #000 calc(136 * var(--u)), #000 calc(100% - 104 * var(--u)), transparent calc(100% - 16 * var(--u))); }
+.run-rl { position: absolute; left: calc(272 * var(--u)); top: 0; width: 1px; height: 100%; background: rgb(244 244 237 / 0.16); }
+/* The labels pass under the readout unseen. */
+.run-labs { position: absolute; inset: 0; mask-image: linear-gradient(#000 0, #000 calc(290 * var(--u)), transparent calc(308 * var(--u)), transparent calc(444 * var(--u)), #000 calc(462 * var(--u))); }
+.run-trk { position: absolute; left: 0; top: calc(360 * var(--u)); width: 100%; }
+@supports (animation-timeline: scroll()) {
+  .run-trk { animation: run-rail linear both; animation-timeline: --run; }
+}
+@keyframes run-rail { to { translate: 0 calc(-12 * var(--rail)); } }
+.run-tk { position: absolute; left: calc(264 * var(--u)); width: calc(9 * var(--u)); height: 1px; background: rgb(244 244 237 / 0.32); }
+.run-bd { position: absolute; left: calc(271 * var(--u)); width: 3px; border-radius: 2px; background: rgb(244 244 237 / 0.22); transition: background-color 0.35s; }
+.run-bd[data-on] { background: rgb(244 244 237 / 0.75); }
+.run-yr, .run-plc { position: absolute; pointer-events: auto; cursor: pointer; white-space: nowrap; transition: color 0.2s; }
+.run-yr { right: calc(57 * var(--u)); translate: 0 -50%; }
+.run-plc { right: calc(109 * var(--u)); translate: 0 -50%; font: 500 calc(14 * var(--u))/1 var(--font-sans); color: var(--mute); }
+.run-plc b { margin-left: calc(8 * var(--u)); font: 600 max(10px, calc(11 * var(--u)))/1 var(--font-mono); letter-spacing: 0.08em; color: rgb(163 163 156 / 0.7); }
+.run-plc[data-on], .run-plc:hover, .run-yr:hover { color: var(--fg); }
+.run-head { position: absolute; left: calc(80 * var(--u)); width: calc(160 * var(--u)); top: calc(-209 * var(--u)); text-align: right; }
+.run-head > p:first-child { font: 900 calc(18 * var(--u))/1.18 var(--font-display); font-stretch: 125%; text-transform: uppercase; word-spacing: 0.14em; white-space: nowrap; color: var(--fg); }
+
+/* The playhead (C): a red needle at the reading line, the year, the place and the count beside it. */
+.run-nd { position: absolute; left: calc(262 * var(--u)); top: calc(359 * var(--u)); width: calc(30 * var(--u)); height: 2px; background: var(--ac2); box-shadow: 0 0 18px rgb(255 36 56 / 0.7); }
+.run-nd::before { content: ''; position: absolute; left: -7px; top: -5px; width: 8px; height: 12px; background: var(--ac2); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.run-ro { position: absolute; right: calc(57 * var(--u)); top: calc(341 * var(--u)); text-align: right; }
+.run-yy { display: block; font: 900 calc(44 * var(--u))/0.9 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--fg); }
+.run-pp { display: block; margin-top: calc(14 * var(--u)); font: 600 calc(15 * var(--u))/1.2 var(--font-sans); color: var(--fg); }
+.run-ro .td-k { display: block; margin-top: calc(8 * var(--u)); }
+
+/* The light the open case stands in. */
+.run-bloom { position: absolute; left: calc(700 * var(--u)); top: calc(60 * var(--u)); width: calc(760 * var(--u)); height: calc(620 * var(--u)); border-radius: 50%; background: radial-gradient(closest-side, rgb(255 36 56 / 0.15), rgb(255 36 56 / 0.04) 55%, transparent); }

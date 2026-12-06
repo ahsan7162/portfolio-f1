@@ -1,12 +1,11 @@
 import { ProjectPage } from '@/components/project/ProjectPage';
-import { archive } from '@/content/data';
-import { teardownOf } from '@/content/teardown';
+import { RUN } from '@/content/run';
 import { DUR } from '@/motion/tokens';
 import { MORPH, N, type View, type ViewEls } from './useProjectView';
 
-const at = (i: number) => teardownOf(archive[(i + N) % N].id);
+const at = (i: number) => RUN[(i + N) % N].t;
 
-/** One archive project, full size over the grid: its page, which the card's scene Flips into. */
+/** A project in the run, full size over it: its page, which its case Flips into. */
 export function ProjectView({ view, els, onClose, onStep }: { view: View; els: ViewEls; onClose: () => void; onStep: (d: 1 | -1) => void }) {
   const t = at(view.sel);
   return (
