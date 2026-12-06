@@ -108,20 +108,20 @@ const ARCHIVE: Record<ArchiveItem['id'], Pick<Teardown, 'panels' | 'chapters'>> 
   },
   booking: {
     panels: [{ x: 14, y: 14, w: 292, h: 124, name: 'booking #4821' }, { x: 14, y: 146, w: 292, h: 40 }],
-    chapters: [{ pin: { el: '[data-tx]', panel: 0 } }, { pin: { el: '[data-paid]', panel: 1 } }],
+    chapters: [{ pin: { el: '[data-tx]', panel: 1 } }, { pin: { el: '[data-paid]', panel: 1 } }],
   },
   react19: {
     panels: [{ x: 14, y: 14, w: 184, h: 124, name: 'package.json' }, { x: 206, y: 14, w: 100, h: 70, name: 'openapi.yaml' },
       { x: 206, y: 92, w: 100, h: 46 }, { x: 14, y: 146, w: 292, h: 40 }],
-    chapters: [{ pin: { el: '[data-ver]', panel: 0 } }, { pin: { el: '[data-gen]', panel: 2 } }, { pin: { el: '[data-tests]', panel: 3 } }],
+    chapters: [{ pin: { el: '[data-ver]', panel: 0 } }, { pin: { el: '[data-gen]', panel: 3 } }, { pin: { el: '[data-tests]', panel: 2 } }],
   },
   xtel: {
     panels: [{ x: 14, y: 14, w: 292, h: 100, name: 'contract_2025.docx' }, { x: 14, y: 122, w: 292, h: 64 }],
-    chapters: [{ pin: { el: '[data-x8]', panel: 1 } }, { pin: { el: '[data-check]', panel: 1 } }, { pin: { el: '[data-bar]', panel: 1 } }],
+    chapters: [{ pin: { el: '[data-x8]', panel: 0 } }, { pin: { el: '[data-check]', panel: 1 } }, { pin: { el: '[data-bar]', panel: 0 } }],
   },
   etl: {
     panels: [{ x: 14, y: 14, w: 292, h: 112, name: 'workflow · partner_sync' }, { x: 14, y: 134, w: 292, h: 52 }],
-    chapters: [{ pin: { el: '[data-pub]', panel: 1 } }, { pin: { el: '[data-lock]', panel: 1 } }],
+    chapters: [{ pin: { el: '[data-pub]', panel: 0 } }, { pin: { el: '[data-lock]', panel: 1 } }],
   },
   catalog: {
     panels: [{ x: 14, y: 14, w: 128, h: 172, name: 'CATALOG' }, { x: 150, y: 14, w: 156, h: 172, name: 'SHARE · sales_2023' }],
@@ -132,8 +132,8 @@ const ARCHIVE: Record<ArchiveItem['id'], Pick<Teardown, 'panels' | 'chapters'>> 
     chapters: [{ pin: { el: '[data-frame]', panel: 0 } }, { pin: { el: '[data-tech]', panel: 0 } }],
   },
   telemetry: {
-    panels: [{ x: 14, y: 14, w: 292, h: 118, name: 'TRACE · GET /catalog' }, { x: 164, y: 142, w: 142, h: 44 }],
-    chapters: [{ pin: { el: '[data-less]', panel: 0 } }, { pin: { el: '[data-alert]', panel: 1 } }],
+    panels: [{ x: 14, y: 14, w: 292, h: 118, name: 'TRACE · GET /catalog' }, { x: 164, y: 142, w: 142, h: 44 }, { x: 14, y: 142, w: 142, h: 44, name: 'ROOT CAUSE' }],
+    chapters: [{ pin: { el: '[data-less]', panel: 2 } }, { pin: { el: '[data-alert]', panel: 1 } }],
   },
   i18n: {
     panels: [{ x: 34, y: 14, w: 252, h: 172, name: 'resources.resx' }],

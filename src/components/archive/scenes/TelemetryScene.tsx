@@ -56,7 +56,8 @@ export function TelemetryScene(p: SceneProps) {
         <text x="184" y="158.4" {...t(6.8, FG, 700)}>Alert · latency anomaly</text>
         <text x="174" y="176" {...label()}>AZURE MONITOR</text>
       </g>
-      <text data-cause x="24" y="152" {...label()}>ROOT CAUSE</text>
+      {/* The cause, in its own card beside the alert. */}
+      <g data-cause><Win x={14} y={142} w={142} h={44} /><text x="24" y="152" {...label()}>ROOT CAUSE</text></g>
       <text data-why x="24" y="166" {...t(7)}>Slow SQL query</text>
       <text data-less x="24" y="180" {...label(INK)}>TROUBLESHOOTING −30%</text>
     </Scene>
