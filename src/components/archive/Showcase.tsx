@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { Arrow } from '@/components/Arrow';
 import type { DialogProps } from '@/components/dialogs/DialogFrame';
 import { useDialogIn } from '@/components/dialogs/useDialogIn';
@@ -14,34 +14,26 @@ import { useRun } from './useRun';
 import '@/components/project/project.css';
 import './run.css';
 
-// The All projects screen as the run (storyboard d1-d7), in its own code chunk (ArchiveGate): every
-// project newest first, each a museum label and its glass case; the scroll is the playhead.
+// The All projects screen as the run (storyboard C, with D's one row height), in its own code chunk
+// (ArchiveGate): every project newest first, each a museum label and its scene; the scroll is the playhead.
 
 /** Where each year starts in the run, newest first. */
 const YEARS = RUN.flatMap((e, i) => (i === 0 || RUN[i - 1].year !== e.year ? [{ year: e.year, i }] : []));
 const [FIRST, LAST] = [RUN[0].year, RUN.at(-1)!.year];
-/** The head of the run: on the rail (desktop), over the first case (phone). */
-const HEAD = <><p>{N} projects<br />{PLACES.length} places<br />{LAST} to now<span className="text-ac2">.</span></p><p className="td-k mt-4">Newest first</p></>;
 /** Where row i sits: down the rail (--i ticks) and along the phone's strip (--x of its width). */
 const along = (i: number, more?: object) => ({ '--i': i, '--x': i / (N - 1), ...more }) as CSSProperties;
 
 type RowProps = {
-  i: number; on: boolean;
-  /** Its windows built (archive): the case at the needle and its neighbours. */
-  full: boolean;
-  hidden: boolean;
+  i: number; on: boolean; hidden: boolean;
   scenes: Set<SceneApi>; box: Ref<HTMLDivElement>; tile: Ref<HTMLButtonElement>;
-  posed: (i: number) => void; onOpen: (i: number) => void;
+  onOpen: (i: number) => void;
   /** Brings row i under the needle. */
   onFocusRow: (i: number) => void;
 };
 
-/** A project in the run: its label (number, name, when and where, lead mark, caption, stack) and its case. */
-const Row = memo(function Row({ i, on, full, hidden, scenes, box, tile, posed, onOpen, onFocusRow }: RowProps) {
+/** A project in the run: its label (what it is, what it achieved, what it is built with) and its scene. */
+const Row = memo(function Row({ i, on, hidden, scenes, box, tile, onOpen, onFocusRow }: RowProps) {
   const { t } = RUN[i], h = t.highlights[0];
-  // A case's plates take its pose as they are built (its windows come and go with `full`).
-  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `full` rebuilds the plates
-  useLayoutEffect(() => { posed(i); }, [full, posed, i]);
   return (
     <li data-runrow={i} data-on={on || undefined} className="run-row">
       <div className="run-label">
@@ -52,12 +44,13 @@ const Row = memo(function Row({ i, on, full, hidden, scenes, box, tile, posed, o
           <h3 className="run-name">{t.name}<span className="text-ac2">.</span></h3>
           <p className="td-k">{t.when}<span className="run-wh"> <i>·</i> {t.where}</span></p>
         </div>
-        <b data-lm aria-hidden="true" className="run-mark">{h.stat}</b>
-        <p className="run-cap">{h.title}</p>
+        {/* What it achieved: the number and what it counts (the leader runs from here to the part it came from). */}
+        <p data-lm className="run-got"><b className="run-mark">{h.stat}</b> <span className="run-cap">{h.title}</span></p>
         <p className="run-st td-k">{t.stack.map((s, k) => <span key={s}>{k > 0 && <i> · </i>}{s}</span>)}</p>
       </div>
+      {/* Its scene, flat (a stack at rest): the same object the page opens on. */}
       <div aria-hidden="true" className={cn('run-case', hidden && 'invisible')}>
-        <Stack t={t} fly={box} flipId={`arch-${i}`} scenes={scenes} windows={full} />
+        <Stack t={t} fly={box} flipId={`arch-${i}`} scenes={scenes} windows={false} />
       </div>
       {/* The whole row opens its page. */}
       <button type="button" ref={tile} data-cursor="view" aria-label={`Open ${t.name}`} onClick={() => onOpen(i)}
@@ -83,11 +76,9 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
     tile: (el: HTMLButtonElement | null) => { tiles.current[i] = el; },
   })), [boxes, tiles]);
   const run = useRun(dref, boxes, scenes);
-  const { view, open, close, step, els } = useProjectView(dref, { tiles, boxes, fold: run.fold, land: run.land, handOver: run.handOver });
+  const { view, open, close, step, els } = useProjectView(dref, { tiles, boxes, hold: run.hold, land: run.land, handOver: run.handOver });
   const { resume } = run;
-  // The windows of the cases near the needle are built in a render that yields (React's deferred), not in the step's own.
-  const near = useDeferredValue(run.at);
-  // The run lifts its case again once the page has gone.
+  // The run takes up its leader and scene again once the page has gone.
   useEffect(() => { if (!view) resume(); }, [view, resume]);
   // Stable for the rows (memo): the latest open.
   const opener = useRef(open);
@@ -113,7 +104,7 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
           </div>
           <div className="run-labs">
             <div data-trk className="run-trk">
-              <div className="run-head">{HEAD}</div>
+              <div className="run-head"><p>{N} projects<br />{PLACES.length} places<br />{LAST} to now<span className="text-ac2">.</span></p><p className="td-k mt-4">Newest first</p></div>
               {YEARS.map((y, k) => (
                 <button key={y.year} type="button" data-yr={y.year} onClick={() => run.go(y.i)} className="run-yr td-k"
                   style={along(y.i, { '--al': k === 0 ? '0%' : k === YEARS.length - 1 ? '-100%' : '-50%' })}>{y.year}</button>
@@ -155,12 +146,10 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
         <div aria-hidden="true" className="td-grain absolute inset-0" />
       </div>
 
-      {/* The head of the run on a phone, over the first case (its rail is a strip). */}
-      <div className="run-phd">{HEAD}</div>
       <ol inert={!!view || undefined} aria-label="Projects, newest first" className="run-list">
         {RUN.map((e, i) => (
-          <Row key={e.t.id} i={i} on={i === run.at} full={Math.abs(i - near) <= 1} hidden={view?.origin === i}
-            scenes={scenes[i]} box={refs[i].box} tile={refs[i].tile} posed={run.posed} onOpen={onOpen} onFocusRow={run.go} />
+          <Row key={e.t.id} i={i} on={i === run.at} hidden={view?.origin === i}
+            scenes={scenes[i]} box={refs[i].box} tile={refs[i].tile} onOpen={onOpen} onFocusRow={run.go} />
         ))}
       </ol>
 

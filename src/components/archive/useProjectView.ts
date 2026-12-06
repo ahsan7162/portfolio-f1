@@ -6,18 +6,18 @@ import { motionEnabled } from '@/motion/prefs';
 import { DUR, EASE } from '@/motion/tokens';
 
 export const N = RUN.length;
-/** Opening and closing a project: one shape between its case and the page. */
+/** Opening and closing a project: one shape between its scene in the run and the page. */
 export const MORPH = { duration: 0.55, ease: EASE.out };
 
-/** origin: the case the view opened from (hidden while it is open); sel: the project shown. */
+/** origin: the scene the view opened from (hidden while it is open); sel: the project shown. */
 export type View = { origin: number; sel: number };
 
 type Cases = {
   tiles: RefObject<(HTMLButtonElement | null)[]>;
   boxes: RefObject<(HTMLDivElement | null)[]>;
-  /** Folds case i flat to face the camera, then calls `then` (useRun). */
-  fold: (i: number, then: () => void) => void;
-  /** Brings case i under the needle at once, flat, for the page to shrink back into (useRun). */
+  /** Holds the run still while a project is open (useRun). */
+  hold: () => void;
+  /** Brings row i under the needle at once, for the page to shrink back into (useRun). */
   land: (i: number) => void;
   /** What else moves as a project opens (useRun's hand-over), if anything. */
   handOver?: () => gsap.core.Timeline | null;
@@ -35,12 +35,12 @@ function useKeys(handler: (e: KeyboardEvent) => boolean) {
 }
 
 /**
- * A project's page over the run. Its case folds flat and opens into it with GSAP Flip (the product
- * grows from the case into the page) and the page shrinks back into the case on close; the arrows
+ * A project's page over the run. Its scene opens into it with GSAP Flip (the product grows from the
+ * run's frame into the page) and the page shrinks back into the frame on close; the arrows
  * step to the next or previous project in the run. Returns the view, its actions, and the elements
  * its markup attaches (ProjectView).
  */
-export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, boxes, fold, land, handOver }: Cases) {
+export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, boxes, hold, land, handOver }: Cases) {
   const [view, setView] = useState<View | null>(null);
   const pane = useRef<HTMLDivElement>(null), bg = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
   const big = useRef<HTMLDivElement>(null), info = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -49,18 +49,17 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
   const open = (i: number) => {
     if (busy.current || view) return;
     busy.current = true;
-    fold(i, () => {
-      const state = motionEnabled() ? Flip.getState(boxes.current[i]) : null;
-      flushSync(() => setView({ origin: i, sel: i }));
-      back.current?.focus({ preventScroll: true });
-      if (!state) { busy.current = false; return; }
-      const tl = gsap.timeline({ onComplete: () => { busy.current = false; } });
-      const swing = handOver?.();
-      if (swing) tl.add(swing, 0);
-      tl.add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
-        .fromTo(bg.current, { opacity: 0 }, { opacity: 1, duration: DUR.split, ease: EASE.out }, 0)
-        .fromTo([bar.current, info.current], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: DUR.wipe, ease: EASE.out, stagger: 0.06, clearProps: 'transform' }, 0.15);
-    });
+    hold();
+    const state = motionEnabled() ? Flip.getState(boxes.current[i]) : null;
+    flushSync(() => setView({ origin: i, sel: i }));
+    back.current?.focus({ preventScroll: true });
+    if (!state) { busy.current = false; return; }
+    const tl = gsap.timeline({ onComplete: () => { busy.current = false; } });
+    const swing = handOver?.();
+    if (swing) tl.add(swing, 0);
+    tl.add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
+      .fromTo(bg.current, { opacity: 0 }, { opacity: 1, duration: DUR.split, ease: EASE.out }, 0)
+      .fromTo([bar.current, info.current], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: DUR.wipe, ease: EASE.out, stagger: 0.06, clearProps: 'transform' }, 0.15);
   };
 
   const close = () => {
@@ -71,7 +70,7 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
       busy.current = false;
       tiles.current[v.sel]?.focus({ preventScroll: true });
     };
-    // Behind the page, the case it closes into comes under the needle, flat, so the shape has a place to land.
+    // Behind the page, the scene it closes into comes under the needle, so the shape has a place to land.
     land(v.sel);
     const tile = boxes.current[v.sel];
     if (!motionEnabled() || !tile || !big.current) { done(); return; }

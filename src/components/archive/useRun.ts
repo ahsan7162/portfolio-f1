@@ -7,73 +7,29 @@ import { ensureGsap, gsap } from '@/motion/gsap';
 import { motionEnabled } from '@/motion/prefs';
 import type { SceneApi } from './scene';
 
-const N = RUN.length, RAD = Math.PI / 180;
-/** Closed, a case is a slab: each plate this much of its width over the one under it. Open, its plates stand this much of its width apart in all (B: 9 and 180 on a 640 build). */
-const SLAB = 9 / 640, LIFT = 180 / 640;
-/** A case's pose. e: how far it has come apart; f: how far it has folded flat to face the camera (a project opening from it). */
-type Pose = { e: number; f: number };
+const N = RUN.length;
+/** A row's height in storyboard pixels (run.css --row on a desktop): a scene's frame and the gap under it. */
+const RH = 488.5;
 
-/** Writes a case's pose (Stack's plates): tilted on the floor, its plates as high as `e` lifts them. */
-function pose(fly: HTMLElement, t: Teardown, { e, f }: Pose) {
-  const rig = fly.firstElementChild as HTMLElement, w = fly.offsetWidth, slab = w * SLAB, lift = w * LIFT;
-  const plates = [...rig.querySelectorAll<HTMLElement>(':scope > [data-plate]')];
-  let top = 0;
-  if (t.featured) {
-    // The product over its layers; the gap over the pinned plate opens a little wider, to show it (B: 1 : 1 : 1.4).
-    top = t.layers!.length;
-    const pin = t.chapters[0].pin, pz = 'layers' in pin ? top - pin.layers[0] : top, wide = Math.min(top, pz + 1);
-    const z = [0];
-    for (let g = 1; g <= top; g++) z[g] = z[g - 1] + slab + (((g === wide ? 1.4 : 1) / (top + 0.4)) * lift - slab) * e;
-    for (const p of plates) {
-      const k = Number(p.dataset.z);
-      p.style.transform = `translateZ(${z[k].toFixed(1)}px)`;
-      if (k) p.style.setProperty('--gap', `${(z[k] - z[k - 1]).toFixed(1)}px`);
-    }
-  } else {
-    // The windows rise off the ground; the ground gives up its scene for the sockets they left.
-    for (const p of plates) {
-      if (p.classList.contains('td-ground')) {
-        (p.firstElementChild as HTMLElement).style.opacity = String(1 - e);
-        p.querySelector<HTMLElement>('.td-sockets')!.style.opacity = String(e);
-        continue;
-      }
-      const z = 1 + lift * e;
-      p.style.transform = `translateZ(${z.toFixed(1)}px)`;
-      p.style.setProperty('--gap', `${(z / 1.6).toFixed(1)}px`);
-      p.style.setProperty('--in', String(Math.min(1, e * 5)));
-    }
-  }
-  const rx = 55 * (1 - f), rz = -32 * (1 - f);
-  rig.style.transform = `translateY(${((-top * slab * Math.sin(rx * RAD)) / 2).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-}
-
-/** The plate a project's lead mark is pinned to (its first chapter's), and the part on it: a scene's hook, or a layer's nameplate dot. */
+/** The part a project's lead number is pinned to on its flat scene: its first chapter's (a layer's pin names the part of the product that shows its number). */
 function pinOf(fly: HTMLElement, t: Teardown) {
-  const pin = t.chapters[0].pin;
-  if ('layers' in pin) {
-    const plate = fly.querySelector<HTMLElement>(`[data-plate="${pin.layers[0]}"]`)!;
-    return { plate, at: plate.querySelector<HTMLElement>('[data-pinpt]')!, part: false };
-  }
-  const plate = fly.querySelector<HTMLElement>(`[data-plate="${t.featured ? 0 : (pin.panel ?? 0)}"]`)!;
-  return { plate, at: plate.querySelector<HTMLElement>(pin.el)!, part: true };
+  const { el } = t.chapters[0].pin;
+  return el ? fly.querySelector<HTMLElement>(`[data-plate="${t.featured ? 0 : 'ground'}"] ${el}`) : null;
 }
 
-type Ctl = { activate: (i: number) => void; fold: (i: number, then: () => void) => void; land: (i: number) => void; resume: () => void; go: (i: number) => void; handOver: () => gsap.core.Timeline | null };
+type Ctl = { activate: (i: number) => void; hold: () => void; land: (i: number) => void; resume: () => void; go: (i: number) => void; handOver: () => gsap.core.Timeline | null };
 
 /**
- * The run's motion (All projects, storyboard d2-d5). The dialog's scroll is the playhead: the rows
- * snap a project a step under the needle while the rail slides a tick a step (CSS, on the scroll's
- * timeline). The project at the needle (`at`) is live: its case lifts apart and its scenes play, the
- * readout scrambles to its year and swaps its place, and once the scroll rests a leader runs from its
- * lead mark to the part the number came from. The rest stay closed and still. A project opening
- * folds its case flat first (fold); coming back, it lands under the needle flat (land) and lifts
- * again once the page has gone (resume). With motion off nothing tweens.
+ * The run's motion (All projects, storyboard C with D's one row height). The dialog's scroll is the
+ * playhead: the rows snap a project a step under the needle while the rail slides a tick a step (CSS,
+ * on the scroll's timeline). The project at the needle (`at`) is live: the readout scrambles to its year
+ * and swaps its place, and once the scroll rests a leader runs from what it achieved to the part of its
+ * scene that number came from, and its scene plays. Coming back from its page, it lands under the needle
+ * (land) and plays again once the page has gone (resume). With motion off nothing tweens.
  */
 export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<(HTMLDivElement | null)[]>, scenes: Set<SceneApi>[]) {
   const [at, setAt] = useState(0);
-  const [poses] = useState<Pose[]>(() => RUN.map(() => ({ e: 0, f: 0 })));
   const ctl = useRef<Ctl | null>(null);
-  const posed = useCallback((i: number) => { const fly = boxes.current[i]; if (fly) pose(fly, RUN[i].t, poses[i]); }, [boxes, poses]);
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -88,9 +44,9 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
     const phone = matchMedia('(max-width: 1023px)');
     const lead = one<SVGGElement>('[data-leads]'), [crop, path, ring, dot] = [...lead.children] as SVGElement[];
     const css = CSS.supports('animation-timeline: scroll()');
-    // R: a row (a step of the scroll). cur: the row at the needle; live: the one lifted; lifted: the one whose lift has landed.
-    let R = rows[0].offsetHeight, cur = 0, live = -1, lifted = -1, held = false, settled = true, first = true, year = yy.textContent, timer = 0;
-    let pinned: HTMLElement | null = null, played = -1;
+    // R: a row (a step of the scroll). cur: the row at the needle; live: the one whose leader and scene are up.
+    let R = rows[0].offsetHeight, cur = 0, live = -1, held = false, settled = true, year = yy.textContent, timer = 0;
+    let played = -1, first = true;
     const lp = { p: 0 };
 
     const paint = () => {
@@ -101,49 +57,29 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
     const unlead = () => {
       gsap.killTweensOf(lp);
       lead.style.opacity = '0';
-      pinned?.classList.remove('is-pin');
-      pinned = null;
     };
-    // The leader: square turns from the lead mark, over at the gap before the cases, to a ring on the part (cropped) or the layer's dot.
-    // On a phone it runs up from the mark under the case: straight when the part is over the mark, else one turn above the label.
+    // The leader: square turns from what the project achieved, over at the gap before the scenes, to a ring on the
+    // part (cropped). On a phone the ring and crop alone: the label is under the scene, its name between.
     const draw = (i: number) => {
-      const fly = boxes.current[i], mark = rows[i].querySelector<HTMLElement>('[data-lm]');
-      if (!fly || !mark) return;
-      const { plate, at: part, part: crops } = pinOf(fly, RUN[i].t);
-      plate.classList.add('is-pin');
-      pinned = plate;
-      const m = mark.getBoundingClientRect(), h = part.getBoundingClientRect(), u = R / 345, ph = phone.matches;
+      const fly = boxes.current[i], got = rows[i].querySelector<HTMLElement>('[data-lm]'), part = fly && pinOf(fly, RUN[i].t);
+      if (!got || !part) return;
+      const m = got.getBoundingClientRect(), h = part.getBoundingClientRect(), u = R / RH, ph = phone.matches;
       // ring radius, crop margin and arm, ring and crop offsets left of the part (B's sizes; d7's on a phone)
-      const [r, gap, a, ro, co] = ph ? [8, 5, 6, 10, 21] : [11, 7, 9, 13, 27], by = (h.top + h.bottom) / 2, bx = crops ? h.left - ro : h.left + h.width / 2;
-      if (!ph) path.setAttribute('d', `M${m.right + 16 * u} ${(m.top + m.bottom) / 2}H${720 * u}V${by}H${bx - r}`);
-      else if (bx > m.left + 6 && bx < m.right - 6) path.setAttribute('d', `M${bx} ${m.top - 5}V${by + r}`);
-      else path.setAttribute('d', `M${(m.left + m.right) / 2} ${m.top - 5}V${mark.parentElement!.getBoundingClientRect().top - 7}H${bx}V${by + r}`);
+      const [r, gap, a, ro, co] = ph ? [8, 5, 6, 10, 21] : [11, 7, 9, 13, 27], by = (h.top + h.bottom) / 2, bx = h.left - ro;
+      path.setAttribute('d', ph ? '' : `M${m.right + 16 * u} ${(m.top + m.bottom) / 2}H${720 * u}V${by}H${bx - r}`);
       ring.setAttribute('r', String(r));
       dot.setAttribute('r', String(ph ? 3.5 : 4.5));
       const x0 = h.left - co, y0 = h.top - gap, x1 = h.right + gap, y1 = h.bottom + gap;
-      crop.setAttribute('d', crops ? `M${x0} ${y0 + a}V${y0}H${x0 + a}M${x1 - a} ${y0}H${x1}V${y0 + a}M${x1} ${y1 - a}V${y1}H${x1 - a}M${x0 + a} ${y1}H${x0}V${y1 - a}` : '');
+      crop.setAttribute('d', `M${x0} ${y0 + a}V${y0}H${x0 + a}M${x1 - a} ${y0}H${x1}V${y0 + a}M${x1} ${y1 - a}V${y1}H${x1 - a}M${x0 + a} ${y1}H${x0}V${y1 - a}`);
       for (const c of [ring, dot]) { c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(by)); }
       lead.style.opacity = '1';
-      // Its product plays once the leader has its part's place (a scene playing starts with its parts unset), and once
-      // it has lifted: a scene's first play builds its timeline (a long frame), so not while the run moves.
+      // Its scene plays once the leader has its part's place (a scene playing starts with its parts unset), and once
+      // the run rests: a scene's first play builds its timeline (a long frame), so not while the run moves.
       if (played !== i) { played = i; scenes[i].forEach(s => s.play()); }
       if (!motion) { lp.p = 1; paint(); return; }
       ctx.add(() => gsap.fromTo(lp, { p: 0 }, { p: 1, duration: 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: paint }));
     };
 
-    const lift = (i: number) => {
-      lifted = -1;
-      played = -1;
-      const done = () => { lifted = i; if (settled && live === i && !held) draw(i); };
-      if (!motion) { Object.assign(poses[i], { e: 1, f: 0 }); posed(i); done(); return; }
-      // The first lift waits for the screen to be in.
-      ctx.add(() => gsap.to(poses[i], { e: 1, f: 0, duration: 0.9, delay: first ? 0.35 : 0, ease: 'power3.out', overwrite: true, onUpdate: () => posed(i), onComplete: done }));
-      first = false;
-    };
-    const shut = (i: number) => {
-      if (!motion) { Object.assign(poses[i], { e: 0, f: 0 }); posed(i); return; }
-      ctx.add(() => gsap.to(poses[i], { e: 0, f: 0, duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => posed(i) }));
-    };
     // The readout: the year scrambles to the new one, the place swaps, the count steps; the rail lights its place.
     const readout = (i: number) => {
       const { year: y, place } = RUN[i];
@@ -165,9 +101,11 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       readout(i);
       if (held || live === i) return;
       unlead();
-      if (live >= 0) shut(live);
       live = i;
-      lift(i);
+      played = -1;
+      // The first waits for the screen to be in.
+      if (settled) window.setTimeout(() => { if (settled && live === i && !held) draw(i); }, first ? 400 : 0);
+      first = false;
     };
 
     const onScroll = () => {
@@ -175,7 +113,7 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       // Without scroll timelines (CSS), the rail follows here (on a phone, the needle along its strip).
       if (!css) {
         const ph = phone.matches, q = p / (N - 1);
-        for (const tk of tracks) tk.style.translate = ph ? '' : `0 ${(-p * R * 36 / 345).toFixed(1)}px`;
+        for (const tk of tracks) tk.style.translate = ph ? '' : `0 ${(-p * R * 36 / RH).toFixed(1)}px`;
         needle.style.translate = ph ? `${(q * 100).toFixed(2)}% 0` : '';
         red.style.scale = ph ? `${q.toFixed(4)} 1` : '';
       }
@@ -184,7 +122,7 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       // The leader goes while the run moves, and comes back once it rests.
       if (settled) { settled = false; unlead(); }
       clearTimeout(timer);
-      timer = window.setTimeout(() => { settled = true; goal = -1; if (!held && live >= 0 && lifted === live) draw(live); }, 140);
+      timer = window.setTimeout(() => { settled = true; goal = -1; if (!held && live >= 0) draw(live); }, 140);
     };
     const go = (i: number) => el.scrollTo({ top: i * R, behavior: motion ? 'smooth' : 'auto' });
     // A trackpad's swipe runs on (inertia) long after it starts, and the snap alone would let it run several rows:
@@ -216,27 +154,16 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
     el.addEventListener('wheel', onWheel, { passive: false });
     const ro = new ResizeObserver(() => {
       R = rows[0].offsetHeight;
-      RUN.forEach((_, i) => posed(i));
-      if (!held && settled && lifted === live && live >= 0) { unlead(); draw(live); }
+      if (!held && settled && live >= 0) { unlead(); draw(live); }
     });
     ro.observe(el);
 
     ctl.current = {
       activate,
-      fold: (i, then) => {
-        held = true;
-        unlead();
-        if (!motion) { then(); return; }
-        ctx.add(() => gsap.to(poses[i], { e: 0, f: 1, duration: 0.35, ease: 'power2.inOut', overwrite: true, onUpdate: () => posed(i), onComplete: then }));
-      },
+      hold: () => { held = true; unlead(); },
       land: i => {
         held = true;
-        for (const k of new Set([live, i])) {
-          if (k < 0) continue;
-          gsap.killTweensOf(poses[k]);
-          Object.assign(poses[k], { e: 0, f: k === i && motion ? 1 : 0 });
-          posed(k);
-        }
+        unlead();
         live = -1;
         el.scrollTop = i * R;
         cur = i;
@@ -247,7 +174,7 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       // The hand-over (d6, desktop): the career rail swings down from upright about its foot onto the page's chapter rail.
       handOver: () => {
         if (!motion || innerWidth < 1024) return null;
-        const u = R / 345, line = document.createElement('i'), len = innerWidth - 160;
+        const u = R / RH, line = document.createElement('i'), len = innerWidth - 160;
         line.className = 'run-swing';
         el.append(line);
         return gsap.timeline({ onComplete: () => line.remove() })
@@ -262,16 +189,17 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       cancelAnimationFrame(beat);
       ro.disconnect();
       clearTimeout(timer);
-      gsap.killTweensOf([lp, yy, pp, ...poses]);
+      gsap.killTweensOf([lp, yy, pp]);
       ctx.revert();
     };
-  }, [root, boxes, scenes, poses, posed]);
+  }, [root, boxes, scenes]);
 
   useEffect(() => { ctl.current?.activate(at); }, [at]);
 
   return {
-    at, posed,
-    fold: useCallback((i: number, then: () => void) => { if (ctl.current) ctl.current.fold(i, then); else then(); }, []),
+    at,
+    /** A project opening: the run lets go of its leader and holds until the page has gone. */
+    hold: useCallback(() => ctl.current?.hold(), []),
     land: useCallback((i: number) => ctl.current?.land(i), []),
     resume: useCallback(() => ctl.current?.resume(), []),
     go: useCallback((i: number) => ctl.current?.go(i), []),
