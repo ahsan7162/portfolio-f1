@@ -41,7 +41,8 @@ const Row = memo(function Row({ i, on, hidden, scenes, box, tile, onOpen, onFocu
         <p className="run-no td-k">{nn(i + 1)}{t.featured && <> <i>·</i> <b>Featured</b></>}</p>
         <span aria-hidden="true" className="run-op td-k">Open <Arrow /></span>
         <div className="run-hd">
-          <h3 className="run-name">{t.name}<span className="text-ac2">.</span></h3>
+          {/* Hidden while its page is open: it flew into the page's title (useProjectView). */}
+          <h3 className={cn('run-name', hidden && 'invisible')}>{t.name}<span className="text-ac2">.</span></h3>
           <p className="td-k">{t.when}<span className="run-wh"> <i>·</i> {t.where}</span></p>
         </div>
         {/* What it achieved: the number and what it counts (the leader runs from here to the part it came from). */}

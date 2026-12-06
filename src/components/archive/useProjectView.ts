@@ -23,6 +23,35 @@ type Cases = {
   handOver?: () => gsap.core.Timeline | null;
 };
 
+/**
+ * The run's name grows into the page's title (d6), and back on close: a copy of the title, set where the
+ * name is, at its size and wrapped as it is (its width grows with it, so its lines break as the title's
+ * by the end), flies with the product while the name and the title wait unseen (the title's own rise is
+ * skipped). Not from a title the page has scrolled away. `land` shows them both and drops the copy.
+ */
+function flyName(name: HTMLElement | null | undefined, title: HTMLElement | null | undefined, into: HTMLElement | null, back = false) {
+  const line = title?.querySelector<HTMLElement>('[data-title]');
+  if (!name || !title || !line || !into) return null;
+  const a = name.getBoundingClientRect(), b = title.getBoundingClientRect();
+  if (b.bottom < 0 || b.top > innerHeight) return null;
+  gsap.killTweensOf(line);
+  gsap.set(line, { yPercent: 0 });
+  gsap.set([line, name], { visibility: 'hidden' });
+  const copy = title.cloneNode(true) as HTMLElement, size = getComputedStyle(title).fontSize;
+  copy.removeAttribute('id');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.querySelector<HTMLElement>('[data-title]')!.style.visibility = 'visible';
+  // Its size in pixels: the title's is set in its card's container units, which out here would measure the dialog.
+  Object.assign(copy.style, { position: 'fixed', left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, fontSize: size, margin: '0', zIndex: '30', pointerEvents: 'none', transformOrigin: '0 0' });
+  into.append(copy);
+  const k = parseFloat(getComputedStyle(name).fontSize) / parseFloat(size);
+  const at = { x: a.left - b.left, y: a.top - b.top, scale: k, width: a.width / k }, home = { x: 0, y: 0, scale: 1, width: b.width };
+  return {
+    tween: gsap.fromTo(copy, back ? home : at, { ...(back ? at : home), ...MORPH }),
+    land: () => { gsap.set([line, name], { clearProps: 'visibility' }); copy.remove(); },
+  };
+}
+
 /** A window keydown handler (capture phase) that always sees the latest render; true = handled. */
 function useKeys(handler: (e: KeyboardEvent) => boolean) {
   const ref = useRef(handler);
@@ -54,9 +83,12 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     flushSync(() => setView({ origin: i, sel: i }));
     back.current?.focus({ preventScroll: true });
     if (!state) { busy.current = false; return; }
-    const tl = gsap.timeline({ onComplete: () => { busy.current = false; } });
+    // Measured before the page's text starts its rise (below), so the name lands where the title rests.
+    const name = flyName(tiles.current[i]?.parentElement?.querySelector<HTMLElement>('.run-name'), pane.current?.querySelector<HTMLElement>('#projTitle'), dref.current);
+    const tl = gsap.timeline({ onComplete: () => { name?.land(); busy.current = false; } });
     const swing = handOver?.();
     if (swing) tl.add(swing, 0);
+    if (name) tl.add(name.tween, 0);
     tl.add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
       .fromTo(bg.current, { opacity: 0 }, { opacity: 1, duration: DUR.split, ease: EASE.out }, 0)
       .fromTo([bar.current, info.current], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: DUR.wipe, ease: EASE.out, stagger: 0.06, clearProps: 'transform' }, 0.15);
@@ -79,9 +111,19 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     gsap.set(big.current, { opacity: 0 });
     // The card's scene, lifted above the view while it shrinks back into place.
     gsap.set(tile, { visibility: 'visible', zIndex: 30 });
-    gsap.timeline({ onComplete: () => { gsap.set(tile, { clearProps: 'visibility,zIndex' }); done(); } })
+    // Its name flies back from the title, or waits in its place if the page has scrolled the title away.
+    const name = tiles.current[v.sel]?.parentElement?.querySelector<HTMLElement>('.run-name');
+    const fly = flyName(name, pane.current?.querySelector<HTMLElement>('#projTitle'), dref.current, true);
+    if (!fly && name) gsap.set(name, { visibility: 'visible' });
+    const tl = gsap.timeline({ onComplete: () => {
+      gsap.set(tile, { clearProps: 'visibility,zIndex' });
+      fly?.land();
+      if (name) gsap.set(name, { clearProps: 'visibility' });
+      done();
+    } })
       .to([bar.current, info.current, bg.current, ...(pane.current?.querySelectorAll('[data-overlay]') ?? [])], { opacity: 0, duration: 0.25, ease: EASE.in }, 0)
       .add(Flip.from(state, { targets: tile, scale: true, ...MORPH }), 0);
+    if (fly) tl.add(fly.tween, 0);
   };
 
   /** The next or previous project inside the view: out on ease-in, in on expo-out. */
