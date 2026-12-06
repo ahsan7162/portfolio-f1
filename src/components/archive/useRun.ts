@@ -83,6 +83,9 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
     const one = <T extends Element = HTMLElement>(s: string) => el.querySelector<T>(s)!;
     const rows = [...el.querySelectorAll<HTMLElement>('[data-runrow]')], places = [...el.querySelectorAll<HTMLElement>('[data-stint]')];
     const tracks = [...el.querySelectorAll<HTMLElement>('[data-trk]')], yy = one('[data-yy]'), pp = one('[data-pp]'), no = one('[data-no]');
+    const years = [...el.querySelectorAll<HTMLElement>('[data-yr]')], needle = one('.run-nd'), red = one('.run-dn');
+    // The phone's run (d7): the rail is a strip, the label under the case.
+    const phone = matchMedia('(max-width: 1023px)');
     const lead = one<SVGGElement>('[data-leads]'), [crop, path, ring, dot] = [...lead.children] as SVGElement[];
     const css = CSS.supports('animation-timeline: scroll()');
     // R: a row (a step of the scroll). cur: the row at the needle; live: the one lifted; lifted: the one whose lift has landed.
@@ -102,16 +105,22 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       pinned = null;
     };
     // The leader: square turns from the lead mark, over at the gap before the cases, to a ring on the part (cropped) or the layer's dot.
+    // On a phone it runs up from the mark under the case: straight when the part is over the mark, else one turn above the label.
     const draw = (i: number) => {
       const fly = boxes.current[i], mark = rows[i].querySelector<HTMLElement>('[data-lm]');
       if (!fly || !mark) return;
       const { plate, at: part, part: crops } = pinOf(fly, RUN[i].t);
       plate.classList.add('is-pin');
       pinned = plate;
-      const m = mark.getBoundingClientRect(), h = part.getBoundingClientRect(), u = R / 345;
-      const ax = m.right + 16 * u, ay = (m.top + m.bottom) / 2, by = (h.top + h.bottom) / 2, bx = crops ? h.left - 13 : h.left + h.width / 2;
-      path.setAttribute('d', `M${ax} ${ay}H${720 * u}V${by}H${bx - 11}`);
-      const x0 = h.left - 27, y0 = h.top - 7, x1 = h.right + 7, y1 = h.bottom + 7, a = 9;
+      const m = mark.getBoundingClientRect(), h = part.getBoundingClientRect(), u = R / 345, ph = phone.matches;
+      // ring radius, crop margin and arm, ring and crop offsets left of the part (B's sizes; d7's on a phone)
+      const [r, gap, a, ro, co] = ph ? [8, 5, 6, 10, 21] : [11, 7, 9, 13, 27], by = (h.top + h.bottom) / 2, bx = crops ? h.left - ro : h.left + h.width / 2;
+      if (!ph) path.setAttribute('d', `M${m.right + 16 * u} ${(m.top + m.bottom) / 2}H${720 * u}V${by}H${bx - r}`);
+      else if (bx > m.left + 6 && bx < m.right - 6) path.setAttribute('d', `M${bx} ${m.top - 5}V${by + r}`);
+      else path.setAttribute('d', `M${(m.left + m.right) / 2} ${m.top - 5}V${mark.parentElement!.getBoundingClientRect().top - 7}H${bx}V${by + r}`);
+      ring.setAttribute('r', String(r));
+      dot.setAttribute('r', String(ph ? 3.5 : 4.5));
+      const x0 = h.left - co, y0 = h.top - gap, x1 = h.right + gap, y1 = h.bottom + gap;
       crop.setAttribute('d', crops ? `M${x0} ${y0 + a}V${y0}H${x0 + a}M${x1 - a} ${y0}H${x1}V${y0 + a}M${x1} ${y1 - a}V${y1}H${x1 - a}M${x0 + a} ${y1}H${x0}V${y1 - a}` : '');
       for (const c of [ring, dot]) { c.setAttribute('cx', String(bx)); c.setAttribute('cy', String(by)); }
       lead.style.opacity = '1';
@@ -149,6 +158,7 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       }
       no.textContent = `${nn(i + 1)} / ${nn(N)}`;
       for (const p of places) p.toggleAttribute('data-on', p.dataset.stint === place);
+      for (const b of years) b.toggleAttribute('data-on', b.dataset.yr === year);
     };
     const activate = (i: number) => {
       cur = i;
@@ -162,8 +172,13 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
 
     const onScroll = () => {
       const p = el.scrollTop / R;
-      // Without scroll timelines (CSS), the rail follows here.
-      if (!css) for (const tk of tracks) tk.style.translate = `0 ${(-p * R * 36 / 345).toFixed(1)}px`;
+      // Without scroll timelines (CSS), the rail follows here (on a phone, the needle along its strip).
+      if (!css) {
+        const ph = phone.matches, q = p / (N - 1);
+        for (const tk of tracks) tk.style.translate = ph ? '' : `0 ${(-p * R * 36 / 345).toFixed(1)}px`;
+        needle.style.translate = ph ? `${(q * 100).toFixed(2)}% 0` : '';
+        red.style.scale = ph ? `${q.toFixed(4)} 1` : '';
+      }
       const i = Math.max(0, Math.min(N - 1, Math.round(p)));
       if (i !== cur) { cur = i; setAt(i); }
       // The leader goes while the run moves, and comes back once it rests.

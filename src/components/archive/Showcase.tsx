@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { Arrow } from '@/components/Arrow';
 import type { DialogProps } from '@/components/dialogs/DialogFrame';
 import { useDialogIn } from '@/components/dialogs/useDialogIn';
@@ -20,6 +20,10 @@ import './run.css';
 /** Where each year starts in the run, newest first. */
 const YEARS = RUN.flatMap((e, i) => (i === 0 || RUN[i - 1].year !== e.year ? [{ year: e.year, i }] : []));
 const [FIRST, LAST] = [RUN[0].year, RUN.at(-1)!.year];
+/** The head of the run: on the rail (desktop), over the first case (phone). */
+const HEAD = <><p>{N} projects<br />{PLACES.length} places<br />{LAST} to now<span className="text-ac2">.</span></p><p className="td-k mt-4">Newest first</p></>;
+/** Where row i sits: down the rail (--i ticks) and along the phone's strip (--x of its width). */
+const along = (i: number, more?: object) => ({ '--i': i, '--x': i / (N - 1), ...more }) as CSSProperties;
 
 type RowProps = {
   i: number; on: boolean;
@@ -46,7 +50,7 @@ const Row = memo(function Row({ i, on, full, hidden, scenes, box, tile, posed, o
         <span aria-hidden="true" className="run-op td-k">Open <Arrow /></span>
         <div className="run-hd">
           <h3 className="run-name">{t.name}<span className="text-ac2">.</span></h3>
-          <p className="td-k">{t.when} <i>·</i> {t.where}</p>
+          <p className="td-k">{t.when}<span className="run-wh"> <i>·</i> {t.where}</span></p>
         </div>
         <b data-lm aria-hidden="true" className="run-mark">{h.stat}</b>
         <p className="run-cap">{h.title}</p>
@@ -99,25 +103,27 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
 
       {/* The run's chrome, fixed while the rows glide under it: the top bar, the rail and needle, the leader. */}
       <div inert={!!view || undefined} className="pointer-events-none sticky top-0 z-10 -mb-[100dvh] h-dvh">
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[calc(136*var(--u))] bg-linear-to-b from-carbon from-55% to-carbon/0" />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[calc(104*var(--u))] bg-linear-to-t from-carbon from-15% to-carbon/0" />
+        <div aria-hidden="true" className="run-ft absolute inset-x-0 top-0 bg-linear-to-b from-carbon from-55% to-carbon/0" />
+        <div aria-hidden="true" className="run-fb absolute inset-x-0 bottom-0 bg-linear-to-t from-carbon from-15% to-carbon/0" />
         <nav aria-label="Years and places" className="run-rail">
           <i aria-hidden="true" className="run-rl" />
           <div data-trk aria-hidden="true" className="run-trk">
-            {RUN.map((e, i) => <i key={e.t.id} className="run-tk" style={{ top: `calc(${i} * var(--rail))` }} />)}
+            {RUN.map((e, i) => <i key={e.t.id} className="run-tk" style={along(i)} />)}
             {PLACES.map(p => <i key={p.name} data-stint={p.name} className="run-bd" style={{ top: `calc(${p.from} * var(--rail) - 12 * var(--u))`, height: `calc(${p.n - 1} * var(--rail) + 24 * var(--u))` }} />)}
           </div>
           <div className="run-labs">
             <div data-trk className="run-trk">
-              <div className="run-head"><p>{N} projects<br />{PLACES.length} places<br />{LAST} to now<span className="text-ac2">.</span></p><p className="td-k mt-4">Newest first</p></div>
-              {YEARS.map(y => (
-                <button key={y.year} type="button" onClick={() => run.go(y.i)} className="run-yr td-k" style={{ top: `calc(${y.i} * var(--rail))` }}>{y.year}</button>
+              <div className="run-head">{HEAD}</div>
+              {YEARS.map((y, k) => (
+                <button key={y.year} type="button" data-yr={y.year} onClick={() => run.go(y.i)} className="run-yr td-k"
+                  style={along(y.i, { '--al': k === 0 ? '0%' : k === YEARS.length - 1 ? '-100%' : '-50%' })}>{y.year}</button>
               ))}
               {PLACES.map(p => (
                 <button key={p.name} type="button" data-stint={p.name} onClick={() => run.go(p.from)} className="run-plc" style={{ top: `calc(${p.from} * var(--rail))` }}>{p.name}<b>{p.n}</b></button>
               ))}
             </div>
           </div>
+          <i aria-hidden="true" className="run-dn" />
           <i aria-hidden="true" className="run-nd" />
           <p aria-hidden="true" className="run-ro"><span data-yy className="run-yy">{FIRST}</span><span data-pp className="run-pp">{RUN[0].place}</span><span data-no className="td-k">01 / {nn(N)}</span></p>
         </nav>
@@ -131,9 +137,9 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
           </g>
         </svg>
         <div data-dhead className="pointer-events-auto absolute inset-x-0 top-0 flex h-16 items-center justify-between gap-4 px-5 md:px-10 lg:px-20">
-          <div className="td-k flex items-center gap-7">
+          <div className="td-k flex items-center gap-3.5 lg:gap-7">
             <span className="td-brand">AHSAN<i>.</i></span>
-            <h2 id="archTitle" className="td-k">All projects <i>·</i> <b>{N}</b></h2>
+            <h2 id="archTitle" className="td-k whitespace-nowrap">All projects <i>·</i> <b>{N}</b></h2>
           </div>
           <div className="flex items-center gap-4">
             <span aria-hidden="true" className="td-k hidden lg:inline">Esc</span>
@@ -149,6 +155,8 @@ export default function ArchiveShowcase({ origin, onClose, dref, wipe }: DialogP
         <div aria-hidden="true" className="td-grain absolute inset-0" />
       </div>
 
+      {/* The head of the run on a phone, over the first case (its rail is a strip). */}
+      <div className="run-phd">{HEAD}</div>
       <ol inert={!!view || undefined} aria-label="Projects, newest first" className="run-list">
         {RUN.map((e, i) => (
           <Row key={e.t.id} i={i} on={i === run.at} full={Math.abs(i - near) <= 1} hidden={view?.origin === i}
