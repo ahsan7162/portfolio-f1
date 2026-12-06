@@ -27,12 +27,13 @@ type Ctl = { activate: (i: number) => void; hold: () => void; land: (i: number) 
  * scene that number came from, and its scene plays. Coming back from its page, it lands under the needle
  * (land) and plays again once the page has gone (resume). With motion off nothing tweens.
  */
-export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<(HTMLDivElement | null)[]>, scenes: Set<SceneApi>[]) {
+export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(HTMLDivElement | null)[]>, scenes: Set<SceneApi>[]) {
   const [at, setAt] = useState(0);
   const ctl = useRef<Ctl | null>(null);
 
   useLayoutEffect(() => {
-    const el = root.current;
+    // The dialog that scrolls, found from inside the run (its own ref is attached after the run's effects run).
+    const el = within.current?.closest<HTMLElement>('.run');
     if (!el) return;
     ensureGsap();
     const motion = motionEnabled(), ctx = gsap.context(() => {}, el);
@@ -192,7 +193,7 @@ export function useRun(root: RefObject<HTMLDivElement | null>, boxes: RefObject<
       gsap.killTweensOf([lp, yy, pp]);
       ctx.revert();
     };
-  }, [root, boxes, scenes]);
+  }, [within, boxes, scenes]);
 
   useEffect(() => { ctl.current?.activate(at); }, [at]);
 

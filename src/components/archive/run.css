@@ -50,9 +50,14 @@
 .run-case { position: absolute; right: calc(80 * var(--u)); top: calc(130 * var(--u)); width: calc(560 * var(--u)); height: calc(350 * var(--u)); container-type: size; opacity: 0.55; transition: opacity 0.35s; }
 .run-row[data-on] .run-case { opacity: 1; }
 .run-case .td-fly { --w: calc(560 * var(--u)); right: 0; bottom: 0; }
-.run-case :is(.td-rig, .td-plate) { transform-style: flat; }
+:is(.run-case, .sheet-case) :is(.td-rig, .td-plate) { transform-style: flat; }
 /* A flagship's layers lie under its product, unseen. */
-.run-case .td-layer { display: none; }
+:is(.run-case, .sheet-case) .td-layer { display: none; }
+
+/* The sheet (the grid view, Sheet.tsx): no snap; each card's scene flat, filling its frame. */
+.run[data-view='sheet'] { scroll-snap-type: none; }
+.sheet-case { container-type: size; }
+.sheet-case .td-fly { --w: 100cqw; right: 0; bottom: 0; }
 .run-row[data-on] .run-case :is(.td-product, .td-ground) > .td-face { box-shadow: 0 0 0 1px rgb(244 244 237 / 0.2), 0 40px 120px rgb(0 0 0 / 0.55); }
 
 /* The rail (C): years and places down the left, sliding under the fixed needle a tick per project. */

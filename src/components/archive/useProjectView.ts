@@ -12,15 +12,21 @@ export const MORPH = { duration: 0.55, ease: EASE.out };
 /** origin: the scene the view opened from (hidden while it is open); sel: the project shown. */
 export type View = { origin: number; sel: number };
 
+/** What the view under the page (the run or the sheet) does as a project opens and closes. */
+export type ViewCtl = {
+  /** Holds it still while a project is open. */
+  hold: () => void;
+  /** Brings project i where the page can shrink back into it, at once. */
+  land: (i: number) => void;
+  /** What else moves as a project opens (the run's hand-over), if anything. */
+  handOver?: () => gsap.core.Timeline | null;
+};
+
 type Cases = {
   tiles: RefObject<(HTMLButtonElement | null)[]>;
   boxes: RefObject<(HTMLDivElement | null)[]>;
-  /** Holds the run still while a project is open (useRun). */
-  hold: () => void;
-  /** Brings row i under the needle at once, for the page to shrink back into (useRun). */
-  land: (i: number) => void;
-  /** What else moves as a project opens (useRun's hand-over), if anything. */
-  handOver?: () => gsap.core.Timeline | null;
+  /** The view on screen hands its moves here. */
+  ctl: RefObject<ViewCtl | null>;
 };
 
 /**
@@ -64,12 +70,12 @@ function useKeys(handler: (e: KeyboardEvent) => boolean) {
 }
 
 /**
- * A project's page over the run. Its scene opens into it with GSAP Flip (the product grows from the
- * run's frame into the page) and the page shrinks back into the frame on close; the arrows
- * step to the next or previous project in the run. Returns the view, its actions, and the elements
+ * A project's page over All projects (the run or the sheet). Its scene opens into it with GSAP Flip (the
+ * product grows from its frame or card into the page) and the page shrinks back into it on close; the
+ * arrows step to the next or previous project. Returns the view, its actions, and the elements
  * its markup attaches (ProjectView).
  */
-export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, boxes, hold, land, handOver }: Cases) {
+export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, boxes, ctl }: Cases) {
   const [view, setView] = useState<View | null>(null);
   const pane = useRef<HTMLDivElement>(null), bg = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
   const big = useRef<HTMLDivElement>(null), info = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -78,7 +84,7 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
   const open = (i: number) => {
     if (busy.current || view) return;
     busy.current = true;
-    hold();
+    ctl.current?.hold();
     const state = motionEnabled() ? Flip.getState(boxes.current[i]) : null;
     flushSync(() => setView({ origin: i, sel: i }));
     back.current?.focus({ preventScroll: true });
@@ -86,7 +92,7 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     // Measured before the page's text starts its rise (below), so the name lands where the title rests.
     const name = flyName(tiles.current[i]?.parentElement?.querySelector<HTMLElement>('.run-name'), pane.current?.querySelector<HTMLElement>('#projTitle'), dref.current);
     const tl = gsap.timeline({ onComplete: () => { name?.land(); busy.current = false; } });
-    const swing = handOver?.();
+    const swing = ctl.current?.handOver?.();
     if (swing) tl.add(swing, 0);
     if (name) tl.add(name.tween, 0);
     tl.add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
@@ -102,8 +108,8 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
       busy.current = false;
       tiles.current[v.sel]?.focus({ preventScroll: true });
     };
-    // Behind the page, the scene it closes into comes under the needle, so the shape has a place to land.
-    land(v.sel);
+    // Behind the page, the scene it closes into comes on screen (under the needle in the run), so the shape has a place to land.
+    ctl.current?.land(v.sel);
     const tile = boxes.current[v.sel];
     if (!motionEnabled() || !tile || !big.current) { done(); return; }
     busy.current = true;
