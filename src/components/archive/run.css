@@ -96,16 +96,17 @@
 
 /* The phone (d7): the same run, a row a project. The rail lies down as a strip of year ticks under the top bar with
    the needle stepping along it, the readout one line under it; each row its label (name, what it achieved, what it
-   is built with) over its scene at one size (335 wide), the row pitch 420. The live row's top meets the line
+   is built with) over its scene at one size (335 wide), the row pitch 400. The live row's top meets the line
    (190 px down, clear of the readout); a unit (--u) is a storyboard pixel of the phone's 375 width, less on a
-   screen too short for the label, scene and the run's end (440) to fit under the line. */
+   screen too short for the label, scene and the run's end (425) to fit under the line. */
 @media (max-width: 1023px) {
   .run {
-    --u: max(0.7px, min(calc(100vw / 375), calc((100dvh - 250px) / 440)));
-    --row: calc(420 * var(--u));
+    --u: max(0.7px, min(calc(100vw / 375), calc((100dvh - 250px) / 425)));
+    --row: calc(400 * var(--u));
     --top: 190px;
   }
-  .run-ft { height: 168px; background: linear-gradient(var(--carbon) 132px, rgb(11 11 12 / 0)); }
+  /* Solid down to just over the line: the previous scene ends 35 storyboard px above the live row. */
+  .run-ft { height: 184px; background: linear-gradient(var(--carbon) 160px, rgb(11 11 12 / 0)); }
   .run-fb { height: 60px; }
 
   .run-row { display: flex; flex-direction: column; align-items: center; }
@@ -118,7 +119,7 @@
   .run-mark { font-size: calc(18 * var(--u)); }
   .run-cap { font-size: calc(15 * var(--u)); }
   .run-st { position: static; grid-area: 4 / 1 / 5 / 3; margin-top: calc(10 * var(--u)); }
-  .run-end { left: calc(50% - 167.5 * var(--u)); right: auto; width: calc(335 * var(--u)); top: calc(430 * var(--u)); }
+  .run-end { left: calc(50% - 167.5 * var(--u)); right: auto; width: calc(335 * var(--u)); top: calc(385 * var(--u)); }
 
   .run-case { position: relative; right: auto; top: auto; flex: none; width: calc(335 * var(--u)); height: calc(209.375 * var(--u)); margin-top: calc(16 * var(--u)); }
   .run-case .td-fly { --w: calc(335 * var(--u)); }
