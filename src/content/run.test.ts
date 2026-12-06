@@ -11,3 +11,7 @@ void test('the run holds four places, each one stretch', () => {
   assert.deepEqual(PLACES.map(p => [p.name, p.n]), [['Careem', 5], ['Xtel, Italy', 1], ['Astera', 6], ['Global challenge', 1]]);
   for (const p of PLACES) assert.ok(RUN.slice(p.from, p.from + p.n).every(e => e.place === p.name), p.name);
 });
+
+void test('every project can ring its lead number on its flat scene', () => {
+  for (const { t } of RUN) assert.ok(t.chapters[0].pin.el, `${t.id}: its first pin names no part of its scene`);
+});

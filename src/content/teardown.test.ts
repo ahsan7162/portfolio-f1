@@ -31,11 +31,12 @@ void test('every pin lands on a part the product draws or a plate that exists', 
   for (const t of TEARDOWNS) {
     const src = source(t.id);
     for (const { pin } of t.chapters) {
-      if ('el' in pin) {
+      if ('layers' in pin) {
+        assert.ok(t.featured && pin.layers.every(i => i >= 1 && i <= t.layers!.length), `${t.id}: plates ${pin.layers.join()}`);
+        if (pin.el) assert.ok(src.includes(pin.el.slice(1, -1)), `${t.id}: ${pin.el} is not in its scene`);
+      } else {
         assert.ok(src.includes(pin.el.slice(1, -1)), `${t.id}: ${pin.el} is not in its scene`);
         if (!t.featured) assert.ok(pin.panel! < t.panels!.length, `${t.id}: panel ${pin.panel}`);
-      } else {
-        assert.ok(t.featured && pin.layers.every(i => i >= 1 && i <= t.layers!.length), `${t.id}: plates ${pin.layers.join()}`);
       }
     }
     for (const p of t.panels ?? []) {

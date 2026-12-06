@@ -41,7 +41,7 @@ export function LlmScene(p: SceneProps) {
       <g data-editor>
         <rect x="14" y="14" width="292" height="116" rx="4" fill={PANEL} stroke={LINE} />
         <text x="26" y="26.2" {...label()}>app.py</text>
-        <text x="296" y="26.2" textAnchor="end" {...label(INK)}>4 PROVIDERS, 1 API</text>
+        <text data-four x="296" y="26.2" textAnchor="end" {...label(INK)}>4 PROVIDERS, 1 API</text>
         <line x1="14" y1="33" x2="306" y2="33" stroke={LINE} />
         <rect data-hl x="32" y="78.5" width="268" height="12" rx="1.5" fill={AC} opacity="0" />
         {code(1, 48, <><tspan fill={MUTE}>from</tspan> gateway <tspan fill={MUTE}>import</tspan> llm</>)}

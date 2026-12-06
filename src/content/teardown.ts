@@ -18,9 +18,10 @@ export type Panel = { x: number; y: number; w: number; h: number; name?: string 
 /**
  * Where a chapter's number is pinned. `el`: a part of the product (a data-* hook in its scene),
  * on the top plate or, for the archive, on panel `panel`. `layers`: the plates data.ts names,
- * counted from the product (0) down, so 1 is `layers[0]`.
+ * counted from the product (0) down, so 1 is `layers[0]`; its `el`, if any, is the part of the product that
+ * shows the same number, for where the plates lie flat as one picture (All projects).
  */
-export type Pin = { el: string; panel?: number } | { layers: number[] };
+export type Pin = { el: string; panel?: number } | { layers: number[]; el?: string };
 export type Chapter = {
   pin: Pin;
   /** A red line drops through the whole stack as it lands. */
@@ -92,7 +93,7 @@ const FLAGSHIP: Record<Project['id'], Pick<Teardown, 'name' | 'top' | 'layers' |
       { name: 'LLM providers', items: ['OpenAI', 'Anthropic', 'Llama', 'HuggingFace'] },
     ],
     chapters: [
-      { pin: { layers: [4] }, beam: true },
+      { pin: { layers: [4], el: '[data-four]' }, beam: true },
       { pin: { el: '[data-out]' } },
       { pin: { layers: [2] } },
       { pin: { layers: [3] } },
