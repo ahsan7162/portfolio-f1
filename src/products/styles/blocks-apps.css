@@ -1,0 +1,158 @@
+/* The apps block (Apps.tsx): a grid of tiles that keep moving. Tokens only; the product's colour arrives as --acc.
+   The loops' periods are the drawing's own clock, declared once on its root. Every animation is declared only where
+   motion is allowed, and all of them pause while the block is off screen ([data-run] is set by Apps.tsx). */
+.bv-ap { --ap-turn: 120s; --ap-pulse: 2.4s; --ap-wave: 1.1s; --ap-float: 7s; --ap-head: 7s; --ap-belt: 28s; --ap-run: paused; }
+.bv-ap[data-run] { --ap-run: running; }
+
+.bv-ap-grid {
+  list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: row dense; gap: var(--sp-12); margin-top: var(--flow-label);
+}
+/* shortcut: wide tiles take two columns, small ones one, and dense flow packs them; a mix with an odd number of small
+   tiles leaves a hole at 4 and 2 columns. Give it a layout routine like bentoLayout.ts once pages use other mixes. */
+.bv-ap-tile {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 240px;
+  border-radius: var(--r-20); background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line);
+}
+.bv-ap-tile:is([data-kind='hub'], [data-kind='fan'], [data-kind='tracks'], [data-kind='drift']) { grid-column: span 2; }
+.bv-ap-tile:is([data-kind='tracks'], [data-kind='drift']) { min-height: 272px; }
+.bv-ap-art { position: relative; flex: 1; min-height: 0; }
+.bv-ap-words { position: relative; padding: 0 var(--sp-28) var(--sp-28); }
+.bv-ap-title { font-size: var(--fs-22); text-wrap: balance; }
+.bv-ap-body { margin-top: var(--sp-6); color: var(--dim); line-height: var(--lh-snug); text-wrap: pretty; }
+
+/* a tool's icon: its own picture or its initials on a rounded tile */
+.bv-ap-icon {
+  display: grid; place-items: center; width: 40px; aspect-ratio: 1; border-radius: 28%; background: var(--raise-2);
+  box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 10px 24px -10px var(--shadow-deep);
+}
+.bv-ap-icon img { width: 50%; height: 50%; object-fit: contain; }
+.bv-ap-icon b { font-family: var(--mono); font-size: var(--fs-12); font-weight: var(--w-semibold); letter-spacing: var(--tr-none); color: var(--ink); }
+
+/* hub: two rings of every tool around the product, turning opposite ways, each icon turning back to stay upright */
+.bv-ap-tile[data-kind='hub'] { grid-row: span 2; display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); align-items: center; }
+.bv-ap-tile[data-kind='hub'] .bv-ap-words { order: -1; padding: var(--sp-28) 0 var(--sp-28) var(--sp-32); }
+.bv-ap-tile[data-kind='hub'] .bv-ap-art { padding: var(--sp-16); }
+.bv-ap-orbit { position: relative; aspect-ratio: 1; width: min(100%, 22rem); margin-inline: auto; }
+.bv-ap-ring { position: absolute; inset: 0; }
+.bv-ap-ring::before { content: ''; position: absolute; inset: 6%; border-radius: var(--r-round); border: var(--stroke) dashed var(--line); }
+.bv-ap-ring[data-ring='in']::before { inset: 24%; }
+.bv-ap-spot { position: absolute; width: 10.5%; translate: -50% -50%; }
+.bv-ap-spot .bv-ap-icon { width: 100%; }
+.bv-ap-core {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 18%; aspect-ratio: 1;
+  border-radius: 28%; background: var(--raise-2); color: var(--acc);
+  box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 0 0 2.2em color-mix(in srgb, var(--acc) 6%, transparent), 0 24px 48px -12px var(--shadow-deep);
+}
+.bv-ap-core::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.bv-ap-core svg { width: 52%; }
+.bv-ap-core b { font-family: var(--display); font-size: var(--fs-22); font-weight: var(--w-heavy); }
+
+/* fan: a hand of icons that spreads out under the pointer */
+.bv-ap-fan { display: flex; justify-content: center; align-items: center; height: 100%; padding-top: var(--sp-16); }
+.bv-ap-fc {
+  margin-inline-start: calc(var(--sp-14) * -1); rotate: var(--turn); translate: 0 calc(var(--drop) * 100%);
+  transition: rotate var(--t-450) var(--ease), translate var(--t-450) var(--ease), margin var(--t-450) var(--ease);
+}
+.bv-ap-fc:first-child { margin-inline-start: 0; }
+.bv-ap-fc .bv-ap-icon { width: 72px; border-radius: 28%; }
+.bv-ap-fc .bv-ap-icon b { font-size: var(--fs-18); }
+@media (hover: hover) {
+  .bv-ap-tile:hover .bv-ap-fc { rotate: calc(var(--turn) * 0.29); translate: 0 0; }
+  .bv-ap-tile:hover .bv-ap-fc:not(:first-child) { margin-inline-start: var(--sp-6); }
+}
+
+/* wave: a few icons over a sound wave; with motion off the bars hold a still wave */
+.bv-ap-sound { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-16); height: 100%; padding-top: var(--sp-16); }
+.bv-ap-row { display: flex; gap: var(--sp-12); }
+.bv-ap-row .bv-ap-icon { width: 48px; }
+.bv-ap-wave { display: flex; align-items: center; gap: var(--sp-4); height: 32px; }
+.bv-ap-wave i { width: 4px; height: 100%; border-radius: var(--r-pill); background: var(--faint); scale: 1 calc(0.6 + 0.4 * sin(var(--i) * 0.7)); }
+
+/* pile: pictures pinned at angles, bobbing, each tagged with its tool; they lean further under the pointer */
+.bv-ap-pile { position: absolute; inset: 0; }
+.bv-ap-pic { position: absolute; width: 25%; rotate: var(--turn); transition: rotate var(--t-450) var(--ease); }
+.bv-ap-shot {
+  display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-8); background: var(--raise-2);
+  box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 18px 36px -14px var(--shadow-deep);
+}
+.bv-ap-shot > * { width: 100%; height: 100%; object-fit: cover; }
+.bv-ap-pic .bv-ap-icon { position: absolute; top: calc(var(--sp-16) * -1); left: calc(var(--sp-16) * -1); width: 44px; }
+@media (hover: hover) { .bv-ap-tile:hover .bv-ap-pic { rotate: calc(var(--turn) * 1.6); } }
+
+/* tracks: tools as clips on a timeline, a playhead in the product's colour sweeping across */
+.bv-ap-tracks { position: absolute; inset: var(--sp-24) var(--sp-28) auto; display: grid; gap: var(--sp-8); }
+.bv-ap-track { position: relative; height: 40px; border-radius: var(--r-12); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.bv-ap-clip {
+  position: absolute; inset-block: var(--sp-4); display: flex; align-items: center; gap: var(--sp-8); padding-inline: var(--sp-6);
+  overflow: hidden; border-radius: var(--r-8); background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: inset 0 0 0 var(--stroke) var(--line);
+  font-size: var(--fs-14); white-space: nowrap;
+}
+.bv-ap-clip > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bv-ap-clip .bv-ap-icon { flex: none; width: 24px; border-radius: var(--r-6); box-shadow: inset 0 0 0 var(--stroke) var(--line); }
+.bv-ap-clip .bv-ap-icon b { font-size: var(--fs-9); }
+.bv-ap-head { position: absolute; inset: calc(var(--sp-8) * -1) 0; translate: 45%; pointer-events: none; }
+.bv-ap-head::before { content: ''; position: absolute; inset-block: 0; left: 0; width: var(--stroke); background: var(--acc); box-shadow: 0 0 var(--sp-12) var(--acc); }
+
+/* drift: tools as chips on a belt moving sideways, faded at both ends */
+.bv-ap-drift {
+  position: absolute; inset-inline: 0; top: 42%; translate: 0 -50%; overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.bv-ap-belt { display: flex; width: max-content; }
+.bv-ap-half { display: flex; gap: var(--sp-16); padding-inline-end: var(--sp-16); }
+.bv-ap-chip {
+  display: flex; align-items: center; gap: var(--sp-12); padding: var(--sp-8) var(--sp-20) var(--sp-8) var(--sp-8);
+  border-radius: var(--r-16); background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 var(--stroke) var(--line);
+  font-size: var(--fs-16); white-space: nowrap;
+}
+
+/* band: a full-width row of names in type */
+.bv-ap-band { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: var(--sp-48); padding: var(--sp-28) var(--sp-32); }
+.bv-ap-band .bv-ap-words { flex: none; max-width: 18rem; padding: 0; }
+.bv-ap-names {
+  list-style: none; flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: var(--sp-16) var(--sp-40);
+  --wdth: var(--wd-100); font-size: clamp(1.375rem, 2vw, 1.75rem); color: var(--faint);
+}
+.bv-ap-names li { transition: color var(--t-200) var(--ease); }
+@media (hover: hover) { .bv-ap-names li:hover { color: var(--ink); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bv-ap-ring[data-ring='out'], .bv-ap-ring[data-ring='in'] .bv-ap-spot { animation: bv-ap-turn var(--ap-turn) linear infinite var(--ap-run); }
+  .bv-ap-ring[data-ring='in'], .bv-ap-ring[data-ring='out'] .bv-ap-spot { animation: bv-ap-turn var(--ap-turn) linear infinite reverse var(--ap-run); }
+  .bv-ap-core::after { animation: bv-ap-pulse var(--ap-pulse) ease-out infinite var(--ap-run); }
+  .bv-ap-wave i { animation: bv-ap-bar var(--ap-wave) ease-in-out calc(var(--i) * -0.137s) infinite var(--ap-run); }
+  .bv-ap-pic { animation: bv-ap-float var(--ap-float) ease-in-out calc(var(--i) * -2s) infinite var(--ap-run); }
+  .bv-ap-head { animation: bv-ap-sweep var(--ap-head) linear infinite var(--ap-run); }
+  .bv-ap-belt { animation: bv-ap-belt var(--ap-belt) linear infinite var(--ap-run); }
+}
+@keyframes bv-ap-turn { to { rotate: 360deg; } }
+@keyframes bv-ap-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 45%, transparent); }
+  to { box-shadow: 0 0 0 1.6em transparent; }
+}
+@keyframes bv-ap-bar { 0%, 100% { scale: 1 0.25; } 50% { scale: 1 1; } }
+@keyframes bv-ap-float { 50% { translate: 0 calc(var(--sp-6) * -1); } }
+@keyframes bv-ap-sweep { from { translate: 0; } to { translate: 100%; } }
+@keyframes bv-ap-belt { to { translate: -50%; } }
+
+@media (max-width: 1099px) {
+  .bv-ap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bv-ap-tile[data-kind='hub'] { grid-row: auto; display: flex; align-items: stretch; }
+  .bv-ap-tile[data-kind='hub'] .bv-ap-art { flex: none; padding: var(--sp-24) var(--sp-24) var(--sp-16); }
+  .bv-ap-tile[data-kind='hub'] .bv-ap-words { order: 0; padding: 0 var(--sp-28) var(--sp-28); }
+  .bv-ap-orbit { width: min(100%, 25rem); }
+  .bv-ap-pic { width: 30%; }
+  .bv-ap-band { flex-direction: column; align-items: flex-start; gap: var(--sp-24); }
+  .bv-ap-band .bv-ap-words { max-width: none; }
+  .bv-ap-names { justify-content: flex-start; }
+}
+@media (max-width: 699px) {
+  .bv-ap-grid { grid-template-columns: minmax(0, 1fr); }
+  .bv-ap-tile:is([data-kind='hub'], [data-kind='fan'], [data-kind='tracks'], [data-kind='drift']) { grid-column: auto; }
+  .bv-ap-fc .bv-ap-icon { width: 60px; }
+  .bv-ap-words { padding: 0 var(--sp-24) var(--sp-24); }
+  .bv-ap-tile[data-kind='hub'] .bv-ap-words { padding: 0 var(--sp-24) var(--sp-24); }
+  .bv-ap-tracks { inset-inline: var(--sp-24); }
+  .bv-ap-band { padding: var(--sp-24); }
+}

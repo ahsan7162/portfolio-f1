@@ -9,7 +9,7 @@ import { parseTokens } from './tokenList';
 const dir = new URL('./', import.meta.url);
 const read = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 /** The page's own stylesheets. The demo kits draw other products' interfaces in those products' values. */
-export const PAGE_CSS = ['base.css', 'shell.css', 'home.css', 'detail.css', 'blocks-visual.css', 'blocks-content.css', 'frames.css', 'stage.css', 'hero-car.css', 'playground.css', 'system.css'];
+export const PAGE_CSS = ['base.css', 'shell.css', 'home.css', 'detail.css', 'blocks-visual.css', 'blocks-content.css', 'blocks-apps.css', 'frames.css', 'stage.css', 'hero-car.css', 'playground.css', 'system.css'];
 
 /** Every token in tokens.css, name to value. */
 export function tokens(css = read('tokens.css')) {
