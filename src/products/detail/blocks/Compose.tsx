@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion } from '../../motion';
 import { PARTS } from '../../stage/pieces';
 import { Accented } from './Rules';
-import { Label, useBlockMotion, type BlockProps } from './shared';
+import { Label, SAMPLE, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -54,7 +54,7 @@ export function Compose({ block }: BlockProps<'compose'>) {
 
   return (
     <Tabs value={String(mode)} onValueChange={(v) => setMode(Number(v))} render={<section ref={root} />} className="dt-block dt-sec pp-wrap bv-compose" aria-labelledby={id}>
-      <Label id={id}>{block.label}</Label>
+      <Label id={id} aside={SAMPLE}>{block.label}</Label>
       {block.head && <p className="bv-rules-head pp-lede"><Accented text={bare(block.head)} /></p>}
       <div className="bv-comp">
         <div className="bv-comp-parts prd">

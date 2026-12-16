@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
-import { Label, Slide, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
+import { Label, SAMPLE, Slide, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -82,7 +82,7 @@ export function Morph({ block, product }: BlockProps<'morph'>) {
 
   return (
     <section className="dt-block dt-sec pp-wrap bv-morph" ref={root} aria-labelledby={id}>
-      <Label id={id}>{block.label}</Label>
+      <Label id={id} aside={SAMPLE}>{block.label}</Label>
       {block.head && <p className="bv-morph-head pp-lede">{bare(block.head)}</p>}
       <div className="bv-morph-bar" role="group" aria-label="Show the reply as">
         <Slide />

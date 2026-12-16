@@ -5,7 +5,7 @@ import { Toggle } from '@ui-sdk/react/toggle';
 import { Radio, RadioGroup } from '@ui-sdk/react/radio';
 import { gsap } from '../../motion';
 import { RULES } from '../../stage/pieces';
-import { Label, Slide, useBlockMotion, type BlockProps } from './shared';
+import { Label, SAMPLE, Slide, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -32,7 +32,7 @@ export function Rules({ block }: BlockProps<'rules'>) {
 
   return (
     <section className="dt-block dt-sec pp-wrap bv-rules" ref={root} aria-labelledby={id}>
-      <Label id={id}>{block.label}</Label>
+      <Label id={id} aside={SAMPLE}>{block.label}</Label>
       {block.head && <p className="bv-rules-head pp-lede"><Accented text={bare(block.head)} /></p>}
       <div className="bv-rules-stage">
         <div className="bv-rules-draw prd" aria-live="polite">{set.draw(v)}</div>

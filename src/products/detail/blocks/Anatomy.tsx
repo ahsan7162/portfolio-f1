@@ -9,7 +9,7 @@ import { pad } from '../../format';
 import { gsap, reducedMotion } from '../../motion';
 import { LiveScreen } from '../../stage/live';
 import { IconPlayPause } from './icons';
-import { Label, useBlockMotion, type BlockProps } from './shared';
+import { Label, SAMPLE, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -92,7 +92,7 @@ export function Anatomy({ block }: BlockProps<'anatomy'>) {
 
   return (
     <Tabs value={String(pinned)} onValueChange={(v) => pin(Number(v))} render={<section ref={root} />} className="dt-block dt-sec pp-wrap bv-anat" aria-labelledby={id}>
-      <Label id={id}>{block.label}</Label>
+      <Label id={id} aside={SAMPLE}>{block.label}</Label>
       {block.head && <h3 className="bv-anat-head pp-lede">{bare(block.head)}</h3>}
       {block.note && <p className="bv-rot-note">{block.note}</p>}
       <div className="bv-anat-art" ref={art} onPointerLeave={() => setHover(null)}>

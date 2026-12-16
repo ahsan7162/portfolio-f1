@@ -134,7 +134,6 @@ export const products: Product[] = [
         ],
         wall: {
           head: 'Tiles, trends, funnels and goals: the parts of a dashboard.',
-          note: 'Every panel is drawn live by the same kit as the demo further down, one per card.',
           cards: DASH_WALL,
         },
       },
@@ -166,7 +165,7 @@ export const products: Product[] = [
       },
       {
         type: 'tour',
-        label: 'In the real thing',
+        label: 'Screenshots',
         steps: [
           {
             title: 'Drill down without the model',
@@ -334,7 +333,7 @@ export const products: Product[] = [
           { name: 'Markwright', after: MW_DIFF.markwright, pick: true },
           { name: 'The whole file written out', after: MW_DIFF.rewrite },
         ],
-        note: 'Both files come from the plugin’s own code. The second is the same edit written back out as a whole document through the same serializer, which puts every block in its own style. Markwright keeps the untouched blocks’ bytes. The block you edit is written out whole, so in that paragraph _never_ becomes *never*.',
+        note: 'The second is the same edit written back out as a whole document, which restyles every block. Markwright keeps the untouched blocks’ bytes. The block you edit is written out whole, so in that paragraph _never_ becomes *never*.',
       },
       // the editor taken apart by the scroll (Layers.tsx, stage/MdLayers.tsx); the words are the plugin's own code's
       {
@@ -352,7 +351,7 @@ export const products: Product[] = [
         type: 'deck',
         label: 'Start from a template',
         head: 'Eleven documents, ready on an empty file.',
-        note: 'An empty file offers all eleven, and any of them can be inserted at the cursor from the / menu. These are the plugin’s own templates, as they open.',
+        note: 'An empty file offers all eleven, and any of them can be inserted at the cursor from the / menu.',
         views: ['Rich', 'Source'],
         cards: DOCUMENT_TEMPLATES.map((t) => ({
           title: t.label,
@@ -363,7 +362,7 @@ export const products: Product[] = [
       },
       {
         type: 'tour',
-        label: 'In the real thing',
+        label: 'Screenshots',
         steps: [
           {
             title: 'Type / for anything',
@@ -395,11 +394,11 @@ export const products: Product[] = [
         type: 'checks',
         label: 'Proven on real files',
         head: 'Open it, save it unedited, compare the bytes.',
-        note: 'The plugin’s own test corpus: a README, a changelog, a design doc, a getting-started guide, and files built to trip it up, with CRLF line endings, front matter, raw HTML and mixed list styles. Two use syntax it will not rewrite, so they open read-only instead.',
+        note: 'Its test corpus: a README, a changelog, a design doc, a getting-started guide, and files built to trip it up, with CRLF line endings, front matter, raw HTML and mixed list styles. Two use syntax it will not rewrite, so they open read-only instead.',
         steps: ['open', 'save unedited', 'compare'],
         // the passes first, then the two it refuses on purpose
         items: [...MW_CHECKS].sort((a, b) => Number(b.pass) - Number(a.pass)),
-        total: { value: String(MW_TESTS), label: 'tests pass in the plugin’s own suite' },
+        total: { value: String(MW_TESTS), label: 'tests pass' },
       },
       {
         type: 'keys',
@@ -489,8 +488,8 @@ export const products: Product[] = [
       {
         type: 'rules',
         label: 'Every reason',
-        head: 'Flip what’s wrong with it. The plugin’s *own rules* name every reason, worst first.',
-        note: 'Six can hold at once, since CI and the review each have one state. The row is redrawn by the plugin’s own blocker rule.',
+        head: 'Flip what’s wrong with it. The row names *every reason*, worst first.',
+        note: 'Six can hold at once, since CI and the review each have one state.',
         set: 'pr:blockers',
       },
       {
@@ -516,7 +515,6 @@ export const products: Product[] = [
       {
         type: 'scenes',
         label: 'Watch it work',
-        note: 'The agent and the reviewer are played by the demo.',
         scenes: [
           { tab: 'Spot it', head: 'Why is it stuck?', cost: '1 request', caption: 'One GraphQL request fills the tab and every count. Each pull request leads with its blockers, and its spine takes the worst one’s colour.' },
           { tab: 'Pick it', head: 'Pick what blocks it.', cost: '1 more request', caption: 'Opening a pull request is one more request, and it lands on the failing checks. Fix with agent picks a finding, and the bar counts your picks.' },
@@ -528,7 +526,6 @@ export const products: Product[] = [
         type: 'compose',
         label: 'What the agent gets',
         head: 'Pick what blocks it. This is the prompt the agent gets, *word for word*.',
-        note: 'Every text here is written by the plugin’s own code for the sample pull request: findingsPrompt for each pick, and the ⋯ menu’s thread prompts.',
         parts: 'pr:findings',
         items: FINDINGS.map(f => ({ id: f.key, title: f.subject.kind === 'thread' ? `${f.subject.thread.path.split('/').pop()}:${f.subject.thread.startLine ? `${f.subject.thread.startLine}–` : ''}${f.subject.thread.line}` : `${f.subject.check.workflow} › ${f.subject.check.name}` })),
         start: ['jitter', 'unit', 'lint'],
@@ -541,7 +538,6 @@ export const products: Product[] = [
         type: 'replay',
         label: 'It taps you',
         head: 'Every five minutes it looks. You hear only *what changed*.',
-        note: 'The morning is invented. Which pull request alerts reach you, and how, is worked out by the plugin’s own code for every setting.',
         from: MORNING.from,
         to: MORNING.to,
         surfaces: 'pr:alerts',
@@ -559,7 +555,7 @@ export const products: Product[] = [
       },
       {
         type: 'tour',
-        label: 'In the real thing',
+        label: 'Screenshots',
         steps: [
           {
             title: 'Blockers first',
@@ -737,7 +733,7 @@ export const products: Product[] = [
       },
       {
         type: 'chapters',
-        label: 'One ticket, through the real thing',
+        label: 'One ticket, start to finish',
         scene: 'jira:chapters',
         chapters: [
           { verb: 'Find it.', pop: 'J and K walk the list' },
@@ -812,7 +808,7 @@ export const products: Product[] = [
       },
       {
         type: 'tour',
-        label: 'In the real thing',
+        label: 'Screenshots',
         steps: [
           {
             title: 'Your tickets, one list',
@@ -849,7 +845,7 @@ export const products: Product[] = [
       {
         type: 'keys',
         label: 'Keyboard',
-        note: 'The plugin’s own sheet of keyboard shortcuts, eight rows. They work when the panel has focus, and never while you type in a field.',
+        note: 'All eight keyboard shortcuts. They work when the panel has focus, and never while you type in a field.',
         keys: [
           { keys: ['J', 'K'], does: 'Move through the list. With a ticket open, open the next one.' },
           { keys: ['Enter'], does: 'Open the selected ticket.' },
@@ -924,7 +920,7 @@ export const products: Product[] = [
     facts: ['for bb', 'v0.1', 'MIT'],
     line: 'What your AI coding costs by session, day and model, with your Claude plan limits and the pace you are spending them at.',
     hook: 'Is there room for a big task?',
-    hint: 'Play the week or drag it: every verdict is the plugin’s own rule, on sample data.',
+    hint: 'Play the sample week or drag it.',
     stack: ['TypeScript', 'React', 'ccusage'],
     stage: 'usage-demo',
     icon: 'Gauge',
@@ -1054,15 +1050,15 @@ export const products: Product[] = [
         head: 'The same CI reply. One you read, one you use.',
         from: { name: 'Read it', lines: CI_TEXT },
         to: { name: 'Use it', media: { live: 'oui:ci', alt: 'The CI reply as live UI: a pipeline with the failing e2e job open, then the checkout tests, the failure first with its message, file and line' } },
-        note: 'The text is how an agent writes the run without the plugin. The live reply draws the same facts from the plugin’s own Pipeline and Tests examples, redrawn for this page.',
+        note: 'The text is how an agent writes the run without the plugin.',
       },
       {
         type: 'scenes',
         label: 'Watch it work',
         scenes: [
           { tab: 'Ask', head: 'Ask in words.', cost: '1 reply', caption: 'A question in words. The reply streams in: a sentence, then a block the render line draws as the program arrives.' },
-          { tab: 'Tune', head: 'Tune it.', cost: '0 model calls', caption: 'Weights from 0 to 5 re-rank the options at once, with no model call: the plugin’s own scoring.' },
-          { tab: 'Answer', head: 'Answer with a click.', cost: '0 words typed', caption: 'Go with sends your pick as your next message, weights and all, in the plugin’s exact words.' },
+          { tab: 'Tune', head: 'Tune it.', cost: '0 model calls', caption: 'Weights from 0 to 5 re-rank the options at once, with no model call.' },
+          { tab: 'Answer', head: 'Answer with a click.', cost: '0 words typed', caption: 'Go with sends your pick as your next message, weights and all.' },
           { tab: 'Approve', head: 'Approve the plan.', cost: '1 click', caption: 'Plans wait for you: Approve the plan, or Change something. Three words go back, and the agent starts.' },
         ],
       },
@@ -1078,7 +1074,7 @@ export const products: Product[] = [
         type: 'wall',
         label: 'What a reply can be',
         head: 'Plans, quizzes, diffs and charts. A reply can be any of them.',
-        note: 'Each card is one of the plugin’s components, drawn live from its own example.',
+        note: 'Each card is one of the plugin’s components.',
         cards: OUI_WALL.map((name) => ({ title: name, media: { live: `oui:spec-${name}` as LiveName, alt: `${name}, drawn from the plugin’s own example` } })),
       },
       {
@@ -1086,7 +1082,7 @@ export const products: Product[] = [
         label: 'Ask it anything',
         head: 'Eight asks. Eight replies you can use.',
         prompts: ASK_COPY.map((a) => ({ chip: a.chip, ask: a.ask, reply: a.prose, media: { live: `oui:${a.id}` as LiveName, alt: `The reply to “${a.ask}”, drawn live` } })),
-        note: 'Redrawn for this page with invented data. The tip splitter is the plugin’s own example page, running for real in a sandboxed frame; the ripples are its shader example, running on your graphics card.',
+        note: 'The tip splitter runs in a sandboxed frame, and the ripples on your graphics card.',
       },
       {
         type: 'specimens',
@@ -1104,7 +1100,7 @@ export const products: Product[] = [
       },
       {
         type: 'tour',
-        label: 'In the real thing',
+        label: 'Screenshots',
         steps: [
           {
             title: 'Tune a decision',
@@ -1147,7 +1143,7 @@ export const products: Product[] = [
         src: `${openui}/launch.mp4`,
         poster: `${openui}/launch-poster.jpg`,
         duration: '0:20',
-        title: 'The 20-second launch film, made of the plugin’s own renders',
+        title: 'The launch film, cut from the plugin’s renders',
       },
       {
         type: 'specs',

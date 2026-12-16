@@ -10,7 +10,7 @@ import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '../../motion';
 import { scrollToY } from '../../scroll';
 import { DAYS } from '../../stage/usageWeek';
-import { Label, useBlockMotion, type BlockProps } from './shared';
+import { Label, SAMPLE, useBlockMotion, type BlockProps } from './shared';
 import { holdStops, underBar } from './stops';
 import '../../styles/blocks-visual.css';
 
@@ -66,7 +66,7 @@ export function Week({ block }: BlockProps<'week'>) {
   return (
     <section className="dt-block dt-sec bv-wk pp-wrap" ref={root} aria-labelledby={id}>
       <div className="bv-wk-pin">
-        <Label id={id}>{block.label}</Label>
+        <Label id={id} aside={SAMPLE}>{block.label}</Label>
         <div className="bv-wk-screen">
           <Suspense fallback={<div className="bv-wk-hold" />}><UsageDemo active={false} minute={minute} marks={RESTS} onSeek={seek} /></Suspense>
         </div>
