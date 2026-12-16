@@ -1,4 +1,4 @@
-// The honest small print: limits and things to know before installing. A warning carries the product's colour.
+// The honest small print: limits and things to know before installing, as rows. Only a warning is marked, in the product's colour.
 import { useId, useRef } from 'react';
 import { gsap } from '../../motion';
 import { Label, useBlockMotion, type BlockProps } from './shared';
@@ -19,9 +19,12 @@ export function Notes({ block }: BlockProps<'notes'>) {
       <ul className="bc-notes">
         {block.items.map(it => (
           <li key={it.title} className="bc-note-item" data-warn={it.warn ? '' : undefined}>
-            <p className="bc-note-kind pp-mono">{it.warn ? 'Heads up' : 'Note'}</p>
-            <h3 className="bc-note-title pp-lede">{it.title}</h3>
-            <p className="bc-note-body">{it.body}</p>
+            {/* the left column, as in the specs; empty unless the row is a warning */}
+            <p className="bc-note-kind pp-meta">{it.warn && 'Heads up'}</p>
+            <div className="bc-note-text">
+              <h3 className="bc-note-title pp-lede">{it.title}</h3>
+              <p className="bc-note-body">{it.body}</p>
+            </div>
           </li>
         ))}
       </ul>

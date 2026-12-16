@@ -541,7 +541,7 @@ The shapes are in `types.ts` (the `Block` union) with a comment on each. TypeScr
 | `palette` | required | The product's own colours and typefaces | A site or app whose identity is part of the work |
 | `code` | required | A panel of code with Copy; optionally the screen it produces beside it | A config snippet, or what the user writes and what they get. Plain text, not highlighted. |
 | `specs` | required | Rows of a name and a value, with an optional line of detail | Requirements, costs, where the data comes from |
-| `notes` | required | Cards of small print; a warning takes the product's colour | Limits and things to know before installing. Keep them honest. |
+| `notes` | required | Rows of small print, like `specs`; only a warning is marked (Heads up, in the product's colour) | Limits and things to know before installing. Keep them honest. |
 | `cases` | required | One stage that rotates through cases: what was asked, and the screen that came of it, a tab per case | Use cases, or a tabbed gallery |
 | `tour` | required | A list of points beside one screen that steps on by itself, with an optional camera move to the part each step is about | Several features of one screen |
 | `scenes` | required | The product's live demo playing itself through named scenes, a tab per scene; the visitor can take over. Each scene may set `head`, a short line set large as it plays ("Ask in a sentence."), and `cost`, a number then its words ("1 model call"): the number rolls in when the demo spends it, or pulses if it is 0. `turn` adds a last tab, Your turn: the scenes stop, goals sit beside the headline and tick as the demo reports them, and the keys and clicks are counted | Only a product whose demo lists its scenes in `SCENES` |

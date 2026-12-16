@@ -112,21 +112,21 @@
 .bc-spec-value .pp-lede { font-size: clamp(1.25rem, 2vw, 1.875rem); }
 .bc-spec-note { color: var(--dim); font-size: var(--fs-16); line-height: var(--lh-read); max-width: 62ch; }
 
-/* notes: limits and small print as cards; a warning takes the product's colour */
-.bc-notes { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); margin-top: var(--flow-head); }
-.bc-note-item { padding: clamp(20px, 2.2vw, 30px); border: var(--stroke) solid var(--line); border-radius: var(--r-14); background: var(--raise); }
-.bc-note-kind { color: var(--dim); }
-.bc-note-item[data-warn] { border-color: var(--acc); }
-.bc-note-item[data-warn] .bc-note-kind { color: var(--acc); }
-.bc-note-title { font-size: clamp(1.25rem, 1.9vw, 1.75rem); margin: var(--sp-14) 0 var(--sp-10); text-wrap: balance; }
-.bc-note-body { color: var(--dim); font-size: var(--fs-16); line-height: var(--lh-read); max-width: 52ch; }
+/* notes: limits and small print as rows, the specs' twin; only a warning is marked, in the product's colour */
+.bc-notes { list-style: none; margin-top: var(--flow-head); border-bottom: var(--stroke) solid var(--line); }
+.bc-note-item { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr); gap: var(--sp-8) var(--sp-24); align-items: baseline; padding-block: clamp(16px, 1.8vw, 24px); border-top: var(--stroke) solid var(--line); }
+.bc-note-kind { color: var(--acc); }
+.bc-note-text { display: grid; gap: var(--sp-8); }
+.bc-note-title { font-size: clamp(1.25rem, 2vw, 1.875rem); text-wrap: balance; }
+.bc-note-body { color: var(--dim); font-size: var(--fs-16); line-height: var(--lh-read); max-width: 62ch; }
 
 /* chips: a wall of names */
 .bc-chips { list-style: none; display: flex; flex-wrap: wrap; gap: clamp(8px, 1vw, 14px); margin-top: var(--flow-head); }
 .bc-chip { padding: clamp(10px, 1.2vw, 16px) clamp(18px, 2vw, 28px); border: var(--stroke) solid var(--line); border-radius: var(--r-8); font-size: clamp(1.125rem, 2vw, 1.875rem); transition: background-color var(--t-200), color var(--t-200), border-color var(--t-200); }
 
 @media (max-width: 720px) {
-  .bc-code[data-pair], .bc-notes, .bc-spec { grid-template-columns: minmax(0, 1fr); }
+  .bc-code[data-pair], .bc-note-item, .bc-spec { grid-template-columns: minmax(0, 1fr); }
+  .bc-note-kind:empty { display: none; }
 }
 
 /* diff: one edit, saved more than one way. The picked way marks in the product's colour, the others in grey with

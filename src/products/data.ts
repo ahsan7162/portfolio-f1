@@ -1003,7 +1003,7 @@ export const products: Product[] = [
         type: 'notes',
         label: 'Good to know',
         items: [
-          { title: 'Your usage stays on your machine', body: 'Usage is read offline from local logs, so nothing about it leaves your machine.' },
+          { title: 'Your usage stays on your machine', body: 'It is read offline, from local logs.' },
           { title: 'Costs are estimates', body: 'They are priced at API list prices, including the higher price of one-hour cache writes.', warn: true },
           { title: 'One download on first use', body: 'The plugin downloads the ccusage binary once from the npm registry and checks it against a pinned checksum before running it.' },
           { title: 'Your sign-in stays on the server', body: 'The token is never sent to the page, logged, refreshed or written.' },
