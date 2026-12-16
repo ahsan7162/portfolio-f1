@@ -233,8 +233,8 @@ export function System() {
                 <div><span className="pp-mono sy-dim">2 · a demo title · wdth 125, 800</span><p className="sy-l2">Ask in a sentence.</p></div>
                 <div><span className="pp-mono sy-dim">3 · every sentence headline · pp-lede at --pp-head</span><p className="pp-lede sy-l3">Notes pile up where the work is.</p></div>
                 <div className="sy-levels-small">
-                  <div><span className="pp-mono sy-dim">pp-mono · labels</span><p className="pp-mono">Section label · 12px</p></div>
-                  <div><span className="pp-mono sy-dim">pp-meta · phrases</span><p className="pp-meta">requests per minute</p></div>
+                  <div><span className="pp-mono sy-dim">pp-mono · tabs, keys, toggles</span><p className="pp-mono">Tab · 12px</p></div>
+                  <div><span className="pp-mono sy-dim">pp-meta · section labels, phrases</span><p className="pp-meta">Section label · requests per minute</p></div>
                   <div><span className="pp-mono sy-dim">pp-cap · captions</span><p className="pp-cap">A caption under a demo, a picture or a film.</p></div>
                   <div><span className="pp-mono sy-dim">body · 17px, 1.5</span><p>Say what the product does for the person using it, in plain sentences.</p></div>
                 </div>

@@ -231,8 +231,8 @@ Two families, both self-hosted through fontsource and loaded in `base.css`:
 |---|---|---|
 | `pp-display` | weight 900, uppercase, narrow (`wdth` 64), line-height 0.84 | product names and huge numbers |
 | `pp-lede` | weight 600, wide (`wdth` 108), tight tracking | pitches, every sentence headline, feature titles |
-| `pp-mono` | 12px, uppercase, tracked | labels that name a place or an action: section labels, metadata, tags, tabs, toggles, keys, buttons |
-| `pp-meta` | 13px mono in its own case, barely tracked | phrases: the words under any big figure (stats, tallies, the rules count, the replay meter), a route stop's place, requirement names, notes |
+| `pp-mono` | 12px, uppercase, tracked | labels that name an action or a value: metadata, tags, tabs, toggles, keys, buttons |
+| `pp-meta` | 13px mono in its own case, barely tracked | section labels (and their names on the rail), and phrases: the words under any big figure (stats, tallies, the rules count, the replay meter), a route stop's place, requirement names, notes |
 | `pp-cap` | 15px body text in `--dim`; its `code` in mono, in its own case | captions and hints: any sentence under a demo, a picture or a film |
 | body | 17px Archivo at `wdth` 100, line-height 1.5 | paragraphs |
 
@@ -241,7 +241,7 @@ Rules:
 - The display width is the custom property `--wdth`, registered with `@property`, so it can be tweened. Set `--wdth` on an element to change its width; do not write a new `font-variation-settings` rule.
 - A name that must fill its line uses `useFit(ref, maxVh)` from `detail/fit.ts`. Do not hand-tune a font size per product.
 - On a wide screen with motion, the detail page's name docks (`detail/dock.ts`): it is held for the whole page and its words shrink and rise into the middle of the top bar as the page scrolls, opening on the width axis from 64 to 100, and stay there as the page's title. Nothing else goes in the middle of the top bar.
-- Mono comes in two cases, chosen by the kind of thing, never by its length, so one kind never switches between them: capitals (`pp-mono`) for labels that name a place or an action, its own case (`pp-meta`) for phrases. A sentence is never mono: a caption or hint uses `pp-cap`. The one exception is the car's hint, a mono sentence kept in its own case.
+- Mono comes in two cases, chosen by the kind of thing, never by its length, so one kind never switches between them: capitals (`pp-mono`) for labels that name an action or a value, its own case (`pp-meta`) for section labels and phrases. Section labels were capitals until 2026-12-16; tracked caps above every section read as decoration, as on the portfolio before its sentence-case labels. A sentence is never mono: a caption or hint uses `pp-cap`. The one exception is the car's hint, a mono sentence kept in its own case.
 - Size type with `clamp()`, never a fixed pixel size above 20px.
 - Fixed sizes come from the type scale (below); a fluid size is the component's own `clamp()`, and a headline uses `--pp-head`.
 - Headlines come in three levels, each with one width and one weight:

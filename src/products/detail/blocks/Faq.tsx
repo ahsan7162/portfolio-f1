@@ -60,7 +60,7 @@ export function Faq({ block }: BlockProps<'faq'>) {
   // With no label of its own, the list sits under the block before it (the requirements) under a small heading.
   return (
     <section className={`dt-block dt-sec pp-wrap${block.label ? '' : ' dt-sec--tuck'}`} ref={root} aria-labelledby={id}>
-      {block.label ? <Label id={id}>{block.label}</Label> : <h3 className="bc-faq-head pp-mono" id={id}>Questions</h3>}
+      {block.label ? <Label id={id}>{block.label}</Label> : <h3 className="bc-faq-head pp-meta" id={id}>Questions</h3>}
       <div className="bc-faq">
         {block.items.slice(0, show).map(item)}
         {/* the rest stay on the page, closed, so the FAQ data and the page always list the same questions */}
