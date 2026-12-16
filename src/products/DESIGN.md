@@ -402,7 +402,7 @@ Append an object to `products` in `data.ts`. Its position in the array is its nu
 | `lines` | yes | the name broken for the featured stage, 1 or 2 entries. Joined with a space they must spell `name` exactly. |
 | `kind` | yes | `'plugin'`, `'app'` or `'site'` |
 | `year` | yes | the year it shipped |
-| `facts` | yes | two or three short facts: `['for bb', 'v0.3', 'MIT']`. The last one is shown in the facts grid under the heading the kind names (Licence for a plugin, Runs on for an app or site). |
+| `facts` | yes | two or three short facts: `['for bb', 'v0.3', 'MIT']`. The last one is shown in the facts grid under the heading the kind names (Licence for a plugin, Runs on for an app or site); the others make the hero's meta row, which repeats nothing the grid shows (no kind, year or list number). |
 | `line` | yes | one sentence on what it does. The pitch on its page. |
 | `hook` | yes | a short question or claim under the name on the featured stage |
 | `hint` | yes | how to use the stage: "Click a blocker to clear it." |
@@ -652,7 +652,7 @@ export function Pricing({ block }: BlockProps<'pricing'>) {
 
 **A new kind** (say, a command-line tool):
 
-1. Add it to `Kind` and to `KINDS` in `types.ts` (`label`, `plural`, a three-letter `tag`, and `fact`, the heading for the last entry of `facts`). The catalogue filter and the hero meta pick it up.
+1. Add it to `Kind` and to `KINDS` in `types.ts` (`label`, `plural`, a three-letter `tag`, and `fact`, the heading for the last entry of `facts`). The catalogue filter and the facts grid pick it up.
 2. Decide its frame in `KindFrame` in `stage/Frames.tsx`, which the blocks use. `home/Preview.tsx` and `stage/Stage.tsx` arrange frames their own way; add the kind there too.
 3. Give it its own small mark in the catalogue list (`[data-kind='…'] .cat-k i` in `home.css`): a shape, not a colour.
 4. Add a stage for it (below).

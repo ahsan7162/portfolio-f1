@@ -72,6 +72,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   const prev = at < 0 ? undefined : products[(at - 1 + total) % total];
   const next = at < 0 || total < 2 ? undefined : products[(at + 1) % total];
   const spec = product.facts.at(-1);
+  const strip = product.facts.slice(0, -1);
   const via = findBlock(product, 'get')?.via;
   const film = findBlock(product, 'film');
 
@@ -143,13 +144,13 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
 
       <main>
       <header className="dt-hero pp-wrap">
-        <p className="dt-meta pp-mono pp-dots" data-in>
-          <span className="pp-tag">{at < 0 ? kind.tag : pad(at + 1)}</span>
-          <span className="pp-dot">{kind.label}</span>
-          {product.facts.map(f => <span className="pp-dot" key={f}>{f}</span>)}
-          <span className="pp-dot">{product.year}</span>
-          {product.sample && <span className="pp-sample">Sample</span>}
-        </p>
+        {/* only what the facts grid below doesn't say: no kind, year or licence twice, no list number (the top bar has it) */}
+        {(strip.length > 0 || product.sample) && (
+          <p className="dt-meta pp-mono pp-dots" data-in>
+            {strip.map(f => <span className="pp-dot" key={f}>{f}</span>)}
+            {product.sample && <span className="pp-sample">Sample</span>}
+          </p>
+        )}
         <h1 className="dt-name pp-display" ref={nameRef} aria-label={product.name}>
           <span className="dt-fit" aria-hidden="true">
             {product.lines.map((line, i) => (
