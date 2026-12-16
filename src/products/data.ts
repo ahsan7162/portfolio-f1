@@ -88,7 +88,7 @@ export const products: Product[] = [
     blocks: [
       {
         type: 'orbit',
-        label: 'Ask for it',
+        label: 'What you can ask',
         head: 'Ask for a dashboard of',
         examples: [
           {
@@ -154,13 +154,13 @@ export const products: Product[] = [
       },
       {
         type: 'scenes',
-        label: 'Watch it work',
+        label: 'Demo',
         note: 'Touch it to take over.',
         scenes: [
-          { tab: 'Build', head: 'Ask for it.', cost: '1 model call', ask: 'Build me a dashboard of this week’s sales.', caption: 'A prompt becomes a checked, saved dashboard: version 1.' },
-          { tab: 'Change', head: 'Change it.', cost: '1 more model call', ask: 'Add a chart of orders by week.', caption: 'A change saves the next version, and the open panel redraws.' },
-          { tab: 'Colour', head: 'Recolour it.', cost: '0 model calls', caption: 'The Colours button sets your own accent and chart colours, with no model call and no new version.' },
-          { tab: 'Edit', head: 'Point at it.', cost: '1 more model call', ask: 'Show this as bars.', caption: 'In Edit mode you point at a part and say what should change. Each Send costs one agent turn.' },
+          { tab: 'Build', head: 'Ask in a sentence.', cost: '1 model call', ask: 'Build me a dashboard of this week’s sales.', caption: 'A prompt becomes a checked, saved dashboard: version 1.' },
+          { tab: 'Change', head: 'Ask for one more chart.', cost: '1 more model call', ask: 'Add a chart of orders by week.', caption: 'A change saves the next version, and the open panel redraws.' },
+          { tab: 'Colour', head: 'Pick your colours.', cost: '0 model calls', caption: 'The Colours button sets your own accent and chart colours, with no model call and no new version.' },
+          { tab: 'Edit', head: 'Point at a chart.', cost: '1 more model call', ask: 'Show this as bars.', caption: 'In Edit mode you point at a part and say what should change. Each Send costs one agent turn.' },
         ],
       },
       {
@@ -265,7 +265,7 @@ export const products: Product[] = [
       },
       {
         type: 'get',
-        label: 'Get it',
+        label: 'Install',
         note: 'Installs from its GitHub repository.',
         via: { kind: 'command', command: 'bb plugin install git:https://github.com/ahsan7162/bb-plugin-dashboards.git@^0.1.0' },
       },
@@ -299,12 +299,12 @@ export const products: Product[] = [
     blocks: [
       {
         type: 'scenes',
-        label: 'Watch it work',
+        label: 'Demo',
         scenes: [
-          { tab: 'Tick it', head: 'Click, don’t type.', cost: '1 line changed', caption: 'A tick in the document is one line in the file: `- [ ]` becomes `- [x]`, written 800 ms after the click.' },
-          { tab: 'Insert it', head: 'Type / for anything.', cost: '3 lines added', caption: 'The / menu holds every block. A callout is written as GitHub writes one, > [!WARNING], and nothing else moves.' },
-          { tab: 'Draw it', head: 'Draw with text.', cost: '8 lines added', caption: 'A Mermaid diagram is a plain fence in the file. Edit diagram shows its source, and the diagram follows as you type.' },
-          { tab: 'Agents welcome', head: 'You choose.', cost: '0 silent overwrites', caption: 'An agent’s change appears in place. If you have unsaved edits, the write is stopped and you choose: Compare, Use theirs or Keep mine.' },
+          { tab: 'Checklists', head: 'Click, don’t type.', cost: '1 line changed', caption: 'A tick in the document is one line in the file: `- [ ]` becomes `- [x]`, written 800 ms after the click.' },
+          { tab: 'Slash menu', head: 'Type / for anything.', cost: '3 lines added', caption: 'The / menu holds every block. A callout is written as GitHub writes one, > [!WARNING], and nothing else moves.' },
+          { tab: 'Diagrams', head: 'Draw with text.', cost: '8 lines added', caption: 'A Mermaid diagram is a plain fence in the file. Edit diagram shows its source, and the diagram follows as you type.' },
+          { tab: 'Agent edits', head: 'You choose.', cost: '0 silent overwrites', caption: 'An agent’s change appears in place. If you have unsaved edits, the write is stopped and you choose: Compare, Use theirs or Keep mine.' },
         ],
       },
       {
@@ -338,7 +338,7 @@ export const products: Product[] = [
       // the editor taken apart by the scroll (Layers.tsx, stage/MdLayers.tsx); the words are the plugin's own code's
       {
         type: 'layers',
-        label: 'Inside it',
+        label: 'Layers',
         head: 'Four layers, one file.',
         layers: [
           { name: 'The toolbar', body: 'Headings, bold, italic, code, links, lists, checklists, quotes, tables, Insert.' },
@@ -453,7 +453,7 @@ export const products: Product[] = [
       },
       {
         type: 'get',
-        label: 'Get it',
+        label: 'Install',
         note: 'Requires bb 0.49 or later. Then open any .md file in a thread’s side panel.',
         via: { kind: 'command', command: 'bb plugin install https://github.com/ahsan7162/markwright.git' },
       },
@@ -514,12 +514,12 @@ export const products: Product[] = [
       },
       {
         type: 'scenes',
-        label: 'Watch it work',
+        label: 'Demo',
         scenes: [
-          { tab: 'Spot it', head: 'Why is it stuck?', cost: '1 request', caption: 'One GraphQL request fills the tab and every count. Each pull request leads with its blockers, and its spine takes the worst one’s colour.' },
-          { tab: 'Pick it', head: 'Pick what blocks it.', cost: '1 more request', caption: 'Opening a pull request is one more request, and it lands on the failing checks. Fix with agent picks a finding, and the bar counts your picks.' },
-          { tab: 'Hand it off', head: 'Hand it to an agent.', cost: '0 writes to GitHub', caption: 'Send to agent writes one prompt and sends it to the bb thread already on the branch, queued if it is busy. bb is asked which thread, not GitHub.' },
-          { tab: 'Hear it', head: 'Hear it go green.', cost: '1 alert', caption: 'Every 5 minutes the plugin checks your pull requests. A new review arrives as one alert: a toast, a count on My PRs and a desktop notification.' },
+          { tab: 'Blockers', head: 'Why is it stuck?', cost: '1 request', caption: 'One GraphQL request fills the tab and every count. Each pull request leads with its blockers, and its spine takes the worst one’s colour.' },
+          { tab: 'Findings', head: 'Pick what blocks it.', cost: '1 more request', caption: 'Opening a pull request is one more request, and it lands on the failing checks. Fix with agent picks a finding, and the bar counts your picks.' },
+          { tab: 'Hand-off', head: 'Hand it to an agent.', cost: '0 writes to GitHub', caption: 'Send to agent writes one prompt and sends it to the bb thread already on the branch, queued if it is busy. bb is asked which thread, not GitHub.' },
+          { tab: 'Alerts', head: 'Hear it go green.', cost: '1 alert', caption: 'Every 5 minutes the plugin checks your pull requests. A new review arrives as one alert: a toast, a count on My PRs and a desktop notification.' },
         ],
       },
       {
@@ -536,7 +536,7 @@ export const products: Product[] = [
       },
       {
         type: 'replay',
-        label: 'It taps you',
+        label: 'Notifications',
         head: 'Every five minutes it looks. You hear only *what changed*.',
         from: MORNING.from,
         to: MORNING.to,
@@ -663,7 +663,7 @@ export const products: Product[] = [
       },
       {
         type: 'get',
-        label: 'Get it',
+        label: 'Install',
         note: 'Or install GitHub PR Dashboard from bb’s plugin store.',
         via: { kind: 'command', command: 'bb plugin install git:https://github.com/ahsan7162/bb-github-pr-dashboard.git@^0.3.0' },
       },
@@ -697,12 +697,12 @@ export const products: Product[] = [
     blocks: [
       {
         type: 'scenes',
-        label: 'Watch it work',
+        label: 'Demo',
         scenes: [
-          { tab: 'Close the tabs', head: 'One list.', cost: '1 tab', caption: 'Every ticket assigned to you, from every board and epic, in one tab in bb’s rail. Open and Done, 50 to a page.' },
-          { tab: 'Hands on the keys', head: 'Hands on the keys.', cost: '0 clicks', caption: 'J and K move, Enter opens a ticket beside the list, ] goes to the next one, and U opens its parent: the epic, then the initiative.' },
-          { tab: 'Move it on', head: 'Move it on.', cost: '1 click', caption: 'S shows only the moves this ticket’s workflow allows. Done takes it out of your open list.' },
-          { tab: 'Hand it off · New', head: 'The right Alex.', cost: '1 ticket handed off', caption: 'New in 0.5. Search the people Jira lets you assign this ticket to. It assigns by account, not by name, and the ticket leaves your list.' },
+          { tab: 'One list', head: 'One list.', cost: '1 tab', caption: 'Every ticket assigned to you, from every board and epic, in one tab in bb’s rail. Open and Done, 50 to a page.' },
+          { tab: 'J and K', head: 'Hands on the keys.', cost: '0 clicks', caption: 'J and K move, Enter opens a ticket beside the list, ] goes to the next one, and U opens its parent: the epic, then the initiative.' },
+          { tab: 'Status', head: 'Only the moves you can make.', cost: '1 click', caption: 'S shows only the moves this ticket’s workflow allows. Done takes it out of your open list.' },
+          { tab: 'Assign', head: 'The right Alex.', cost: '1 ticket handed off', caption: 'New in 0.5. Search the people Jira lets you assign this ticket to. It assigns by account, not by name, and the ticket leaves your list.' },
         ],
         turn: {
           tab: 'Your turn',
@@ -761,7 +761,7 @@ export const products: Product[] = [
       },
       {
         type: 'route',
-        label: 'Where it goes',
+        label: 'Where your data goes',
         head: 'From bb to Atlassian, and nowhere else.',
         stops: [
           { name: 'Your browser', where: 'Connect only', holds: ['Where you sign in with Atlassian'] },
@@ -903,7 +903,7 @@ export const products: Product[] = [
       },
       {
         type: 'get',
-        label: 'Get it',
+        label: 'Install',
         note: 'Or install Jira Board from bb’s plugin store. Then click Connect Jira.',
         via: { kind: 'command', command: 'bb plugin install git:https://github.com/ahsan7162/bb-plugin-my-jira.git@^0.5.0' },
       },
@@ -938,7 +938,7 @@ export const products: Product[] = [
     ],
     blocks: [
       // the product itself, its week played by the scroll (Week.tsx), in the stage's place
-      { type: 'week', label: 'A week of it' },
+      { type: 'week', label: 'One week' },
       {
         type: 'statement',
         label: 'Why',
@@ -1011,7 +1011,7 @@ export const products: Product[] = [
       },
       {
         type: 'get',
-        label: 'Get it',
+        label: 'Install',
         note: 'Installs from its GitHub repository.',
         via: { kind: 'command', command: 'bb plugin install git:https://github.com/ahsan7162/bb-plugin-claude-usage.git@^0.1.0' },
       },
@@ -1046,18 +1046,19 @@ export const products: Product[] = [
     blocks: [
       {
         type: 'morph',
-        label: 'Read it, or use it',
+        label: 'Text or live',
         head: 'The same CI reply. One you read, one you use.',
-        from: { name: 'Read it', lines: CI_TEXT },
-        to: { name: 'Use it', media: { live: 'oui:ci', alt: 'The CI reply as live UI: a pipeline with the failing e2e job open, then the checkout tests, the failure first with its message, file and line' } },
+        from: { name: 'Text', lines: CI_TEXT },
+        to: { name: 'Live', media: { live: 'oui:ci', alt: 'The CI reply as live UI: a pipeline with the failing e2e job open, then the checkout tests, the failure first with its message, file and line' } },
         note: 'The text is how an agent writes the run without the plugin.',
       },
       {
         type: 'scenes',
-        label: 'Watch it work',
+        label: 'Demo',
         scenes: [
           { tab: 'Ask', head: 'Ask in words.', cost: '1 reply', caption: 'A question in words. The reply streams in: a sentence, then a block the render line draws as the program arrives.' },
-          { tab: 'Tune', head: 'Tune it.', cost: '0 model calls', caption: 'Weights from 0 to 5 re-rank the options at once, with no model call.' },
+          { tab: 'Tune', head: 'Tune the weights.', cost
+: '0 model calls', caption: 'Weights from 0 to 5 re-rank the options at once, with no model call.' },
           { tab: 'Answer', head: 'Answer with a click.', cost: '0 words typed', caption: 'Go with sends your pick as your next message, weights and all.' },
           { tab: 'Approve', head: 'Approve the plan.', cost: '1 click', caption: 'Plans wait for you: Approve the plan, or Change something. Three words go back, and the agent starts.' },
         ],
@@ -1079,7 +1080,7 @@ export const products: Product[] = [
       },
       {
         type: 'prompts',
-        label: 'Ask it anything',
+        label: 'Prompts',
         head: 'Eight asks. Eight replies you can use.',
         prompts: ASK_COPY.map((a) => ({ chip: a.chip, ask: a.ask, reply: a.prose, media: { live: `oui:${a.id}` as LiveName, alt: `The reply to “${a.ask}”, drawn live` } })),
         note: 'The tip splitter runs in a sandboxed frame, and the ripples on your graphics card.',
@@ -1173,7 +1174,7 @@ export const products: Product[] = [
       },
       {
         type: 'get',
-        label: 'Get it',
+        label: 'Install',
         note: 'Requires bb 0.49 or later. Or add the repository as a marketplace and install openui@ahsan7162.',
         via: { kind: 'command', command: 'bb plugin install git:github.com/ahsan7162/bb-plugin-openui@main' },
       },

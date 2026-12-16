@@ -230,7 +230,7 @@ export function System() {
               </div>
               <div className="sy-levels">
                 <div><span className="pp-mono sy-dim">1 · names and figures · pp-display</span><p className="pp-display sy-l1">Acme Notes</p></div>
-                <div><span className="pp-mono sy-dim">2 · a demo title · wdth 125, 800</span><p className="sy-l2">Ask for it.</p></div>
+                <div><span className="pp-mono sy-dim">2 · a demo title · wdth 125, 800</span><p className="sy-l2">Ask in a sentence.</p></div>
                 <div><span className="pp-mono sy-dim">3 · every sentence headline · pp-lede at --pp-head</span><p className="pp-lede sy-l3">Notes pile up where the work is.</p></div>
                 <div className="sy-levels-small">
                   <div><span className="pp-mono sy-dim">pp-mono · labels</span><p className="pp-mono">Section label · 12px</p></div>

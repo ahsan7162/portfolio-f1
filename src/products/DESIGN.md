@@ -246,7 +246,7 @@ Rules:
 - Fixed sizes come from the type scale (below); a fluid size is the component's own `clamp()`, and a headline uses `--pp-head`.
 - Headlines come in three levels, each with one width and one weight:
   1. **Names and big figures**: `pp-display`, condensed (`wdth` 64), weight 900. The only very large type.
-  2. **A short demo title** ("Ask for it."): extended (`wdth` 125), weight 800, one size, only above a demo. The live counters (tallies, the rules count, the replay clock) share this width.
+  2. **A short demo title** ("Ask in a sentence."): extended (`wdth` 125), weight 800, one size, only above a demo. The live counters (tallies, the rules count, the replay clock) share this width.
   3. **Every sentence headline**: `pp-lede` at `--pp-head`, the one section size. The Why statement is the one step up, `clamp(36px, 5vw, 80px)`. Sub-heads (a step, a part, a stop) are `pp-lede` weight and width at their own smaller size.
   A new head takes one of these; it never sets its own weight, width or tracking. Buttons are weight 600; a pressed toggle keeps its weight, so its label doesn't widen.
 
@@ -439,7 +439,7 @@ A minimal real entry:
   blocks: [
     { type: 'statement', label: 'Why', head: 'The problem in *one sentence*.', body: 'A paragraph on what the product does about it.' },
     { type: 'screens', label: 'Screens', screens: [{ src: '/products-media/my-tool/list.jpg', title: 'The list', caption: 'What this screen shows.' }] },
-    { type: 'get', label: 'Get it', note: 'What it needs to run.', via: { kind: 'command', command: 'bb plugin add …' } },
+    { type: 'get', label: 'Install', note: 'What it needs to run.', via: { kind: 'command', command: 'bb plugin add …' } },
   ],
 }
 ```
@@ -479,6 +479,8 @@ You design a page by choosing blocks and their order. Use any block, any number 
 **Sample data is said once, by a tag.** Every block that draws the product with invented data (scenes, orbit, cases, rules, chapters, compose, replay, week, morph, wall, prompts, specimens, anatomy, layers, diff) ends its label line with `SAMPLE` ("Redrawn · sample data", `blocks/shared.tsx`); scenes add "· try it". Captions then say what the visitor sees, never how faithfully it was built: no "the plugin's own code", "invented", "played by the demo" or "the real thing". Screenshot tours are labelled `Screenshots`.
 
 **The full stop.** A label, caption, key row or headline of one sentence has no full stop ("Only read-only tools", "Open the selected ticket"); `bare()` in `stop.tsx` drops it, so write the copy as a sentence. Two or more sentences keep their stops. The full stop is the house mark only on display lines, the scene headlines and the hooks (featured slide, poster, Next), where `<Stop>` sets it in the product's colour, as "I build." does on the portfolio. The Why statement and paragraphs are prose and keep theirs.
+
+**Names, not a cadence.** Labels and tabs use the product's own nouns (`Demo`, `Install`, `Checklists`, `Blockers`). No "Verb it." cadence ("Tick it", "Get it", "Watch it work"): it read as one template across every page. The `chapters` block is the one place for a verb per step, because a verb is its form.
 
 ### How to arrange a page
 
@@ -542,7 +544,7 @@ The shapes are in `types.ts` (the `Block` union) with a comment on each. TypeScr
 | `notes` | required | Cards of small print; a warning takes the product's colour | Limits and things to know before installing. Keep them honest. |
 | `cases` | required | One stage that rotates through cases: what was asked, and the screen that came of it, a tab per case | Use cases, or a tabbed gallery |
 | `tour` | required | A list of points beside one screen that steps on by itself, with an optional camera move to the part each step is about | Several features of one screen |
-| `scenes` | required | The product's live demo playing itself through named scenes, a tab per scene; the visitor can take over. Each scene may set `head`, a short line set large as it plays ("Ask for it."), and `cost`, a number then its words ("1 model call"): the number rolls in when the demo spends it, or pulses if it is 0. `turn` adds a last tab, Your turn: the scenes stop, goals sit beside the headline and tick as the demo reports them, and the keys and clicks are counted | Only a product whose demo lists its scenes in `SCENES` |
+| `scenes` | required | The product's live demo playing itself through named scenes, a tab per scene; the visitor can take over. Each scene may set `head`, a short line set large as it plays ("Ask in a sentence."), and `cost`, a number then its words ("1 model call"): the number rolls in when the demo spends it, or pulses if it is 0. `turn` adds a last tab, Your turn: the scenes stop, goals sit beside the headline and tick as the demo reports them, and the keys and clicks are counted | Only a product whose demo lists its scenes in `SCENES` |
 | `chips` | required | A wall of names as pills | What it works with or supports |
 | `diff` | required | One edit and the file each way of saving it leaves, side by side: the block diffs and counts the lines itself, marks run down every file on one clock as it enters, the picked way in the product's colour and the others in grey, struck through. Changes only / Whole file folds unchanged runs; on a phone, a tab per way | A formatter, a codemod, a save that keeps diffs small: what git sees |
 | `checks` | required | A wall of named checks a light runs over in turn; each stamps a pass (with an optional `proof`) or a refusal with its reason, then a `total` counts up. Run again replays it | Test results, a support matrix, files it was proven on |

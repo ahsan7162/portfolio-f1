@@ -70,7 +70,7 @@ export const CATALOG: Entry[] = [
   { type: 'notes', name: 'Notes', use: 'Small print, honest limits', group: 'Close', glyph: [R(4, 5, 15, 18), R(21, 5, 15, 18)] },
   { type: 'faq', name: 'Questions', use: 'Questions that open and close', group: 'Close', glyph: [L(4, 6, 30, 2), L(4, 12, 30, 2), L(4, 18, 30, 2), L(34, 5, 2, 4)] },
   { type: 'film', name: 'Film', use: 'A poster, then the product’s film', group: 'Close', glyph: [F(4, 4, 32, 20), R(16, 10, 8, 8)] },
-  { type: 'get', name: 'Get it', use: 'Install, store buttons or a link; always last', group: 'Close', glyph: [F(0, 7, 40, 14), R(6, 11, 16, 6)] },
+  { type: 'get', name: 'Install', use: 'Install, store buttons or a link; always last', group: 'Close', glyph: [F(0, 7, 40, 14), R(6, 11, 16, 6)] },
 ];
 
 export const entry = (type: string) => CATALOG.find(e => e.type === type);
@@ -191,7 +191,7 @@ const SAMPLES: Partial<Record<BlockType, Block>> = {
     { chip: 'What changed', ask: 'What changed in this note since Sam looked?', reply: 'Three boxes ticked and a paragraph added, 40 minutes ago.', media: SHOT.history },
     { chip: 'Which branch', ask: 'Which branches have notes?', reply: 'Five of six. feat/checkout-v2 has the most: three.', media: SHOT.branches },
   ] },
-  orbit: { type: 'orbit', label: 'Ask for it', head: 'Start a note for', examples: [
+  orbit: { type: 'orbit', label: 'What you can ask', head: 'Start a note for', examples: [
     { word: 'a review', title: 'Review', ask: 'Start a review note for this branch.', media: SHOT.panel, around: othersOf(0), caption: 'Sample: a review note opens beside the code, with its checklist.' },
     { word: 'a search', title: 'Search', ask: 'Find every note about rounding.', media: SHOT.search, around: othersOf(1), caption: 'Sample: every note on every branch, the matches marked.' },
     { word: 'a linked line', title: 'Linked lines', ask: 'Link this line into the note.', media: SHOT.links, around: othersOf(2), caption: 'Sample: the line opens as a card and follows your edits.' },
@@ -217,7 +217,7 @@ const SAMPLES: Partial<Record<BlockType, Block>> = {
       { name: 'Branches', line: 'Each branch with its notes.', sig: '⌘⇧B', code: 'acme.find.branches', media: SHOT.branches },
     ] },
   ], also: { note: 'Builds on', names: ['bb’s side panel', 'Git', 'Markdown'] } },
-  route: { type: 'route', label: 'Where it goes', head: 'From your editor to your disk, and only where you push.', note: 'Nothing goes to a server of ours: there is none.', stops: [
+  route: { type: 'route', label: 'Where your data goes', head: 'From your editor to your disk, and only where you push.', note: 'Nothing goes to a server of ours: there is none.', stops: [
     { name: 'The editor', where: 'Your machine', holds: ['The open note', 'The line you linked'] },
     { name: 'The repository', where: 'Your machine', holds: ['Every note, as a Markdown file'] },
     { name: 'Your remote', where: 'Where you push', holds: ['Only the notes you commit'] },
@@ -251,7 +251,7 @@ const SAMPLES: Partial<Record<BlockType, Block>> = {
     { q: 'Can I turn it off for one repository?', a: 'Yes, in the plugin’s settings, or with "acme.notes": false in bb.config.json.' },
   ] },
   film: { type: 'film', label: 'Film', src: '/products-media/acme-notes/film.mp4', poster: '/products-media/acme-notes/poster.jpg', duration: '0:13', title: 'A 13-second tour with sample data' },
-  get: { type: 'get', label: 'Get it', note: 'A sample command: the product does not exist.', via: { kind: 'command', command: 'bb plugin install acme-notes' } },
+  get: { type: 'get', label: 'Install', note: 'A sample command: the product does not exist.', via: { kind: 'command', command: 'bb plugin install acme-notes' } },
 };
 
 /** A block to drop: the sample, or for a block that draws a real product (its rules, its demo), that product's own first one. */
@@ -292,7 +292,7 @@ const t = (id: string, name: string, use: string, types: BlockType[], meta: Part
 
 /** Starting points, after DESIGN.md's starting points by kind, plus a few shapes the real pages don't use. */
 export const STARTERS: Template[] = [
-  t('plugin-full', 'Plugin launch', 'Stage first, then why, what, how and proof; ends on Get it', ['stage', 'statement', 'features', 'split', 'split', 'steps', 'stats', 'screens', 'keys', 'faq', 'get']),
+  t('plugin-full', 'Plugin launch', 'Stage first, then why, what, how and proof; ends on Install', ['stage', 'statement', 'features', 'split', 'split', 'steps', 'stats', 'screens', 'keys', 'faq', 'get']),
   t('plugin-short', 'Small plugin', 'Three blocks: a small product needs no more', ['statement', 'screens', 'get']),
   t('app', 'Mobile app', 'Phone frames, the look, a timeline of releases', ['stage', 'statement', 'showcase', 'features', 'split', 'stats', 'timeline', 'faq', 'get'], { kind: 'app', stage: 'phone', facts: ['iOS + Android', 'v1.0', 'iOS and Android'], shots: [PHONE('phone-list', 'The phone app’s notes list, grouped by branch'), PHONE('phone-note', 'A note open on the phone, with its checklist')] }),
   t('site', 'Website case study', 'A story, the site, before and after, its colours and scores', ['text', 'stage', 'compare', 'palette', 'scores', 'statement', 'get'], { kind: 'site', stage: 'browser', facts: ['Next.js', '2026', 'Any browser'], shots: [SHOT.site, PHONE('site-phone', 'The Acme Notes website on a phone')] }),

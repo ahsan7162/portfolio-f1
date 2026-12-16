@@ -121,7 +121,7 @@ export type Block =
   /**
    * The product's live demo playing itself through named scenes, a tab per scene. The visitor can take
    * over at any point. Takes the place of `stage` on a page; the demo must list its scenes in SCENES (stage/names.ts).
-   * `head` is a short line set large as the scene plays ("Ask for it."). `cost` is what the scene costs, a number
+   * `head` is a short line set large as the scene plays ("Ask in a sentence."). `cost` is what the scene costs, a number
    * then its words ("1 model call"): the number rolls in when the demo spends it, or pulses if it is 0.
    */
   | {
