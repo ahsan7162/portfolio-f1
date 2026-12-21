@@ -17,7 +17,7 @@ const esc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;
 const ld = (graph: object[]) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
 
 /** Fields that are settings or file paths, not words to read. */
-const NOT_COPY = new Set(['type', 'label', 'side', 'src', 'poster', 'hex', 'sample', 'dark', 'warn', 'max', 'kind', 'live', 'focus', 'before', 'after', 'file', 'proof', 'pass', 'pick', 'source', 'sig', 'set', 'surfaces', 'outputs', 'options', 'now', 'start']);
+const NOT_COPY = new Set(['type', 'label', 'side', 'src', 'poster', 'hex', 'sample', 'dark', 'warn', 'max', 'kind', 'live', 'focus', 'before', 'after', 'file', 'proof', 'pass', 'pick', 'source', 'sig', 'set', 'surfaces', 'outputs', 'options', 'now', 'start', 'width', 'height']);
 /** Fields that are settings in one block type and copy in another, by the types they are settings in: a route's
     `from` and `to` are stop numbers, a morph's are its two sides in words; compose's `parts` and replay's `runs` are a
     drawing's name and worked-out data, anatomy's and route's are copy; a replay setting's `line` is config, a specimen's
