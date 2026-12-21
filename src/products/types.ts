@@ -223,12 +223,84 @@ export type Block =
    */
   | { type: 'chapters'; label: string; head?: string; note?: string; scene: ChapterSceneName;
       chapters: { verb: string; pop?: string; stamp?: string }[] }
+  /**
+   * Several unlike screens on a turning table: the front one in colour with what was asked for it typed in a prompt
+   * bar (`lead` is the bar's small line), its `note` under the table, the names along the rim as tabs. Four to eight.
+   */
+  | { type: 'turntable'; label: string; head: string; body?: string; lead?: string; items: { name: string; ask?: string; note?: string; media: Media }[] }
+  /** A few lines of the product's own language lighting in turn (`title` is the language or file), then the screen they make builds beside them. */
+  | { type: 'build'; label: string; head: string; body?: string; title: string; code: string; media: Media; caption?: string }
+  /** One screen under several named looks, a key per look: a press wipes the next one in. `sets` are short lists beside it (typefaces, densities). */
+  | { type: 'looks'; label: string; head: string; body?: string; looks: { name: string; media: Media }[]; sets?: { name: string; items: string[] }[] }
+  /**
+   * The product at the sizes it can take inside its host's window, a key per size. `span` is the share of the window
+   * it fills, from the right edge (0.34 a side panel, 1 the whole of it); the rest is a sketch of the host. `panes`
+   * cuts the picture into columns by `share`, each tagged; one that `scrolls` moves while the others hold still.
+   */
+  | { type: 'fit'; label: string; head: string; body?: string; sizes: { name: string; media: Media; span: number; panes?: { share: number; tag: string; scrolls?: boolean }[] }[] }
+  /**
+   * Two versions of one screen, overlapped, and what changed between them as a list: each change lights its place on
+   * the old sheet (`was`) and the new one (`now`). `out` is a last key that hands over a file (an export).
+   */
+  | {
+      type: 'changes'; label: string; head: string; body?: string;
+      from: { tag: string; media: Media }; to: { tag: string; media: Media };
+      changes: { kind: 'add' | 'change' | 'remove'; text: string; was?: Box; now?: Box }[];
+      out?: { label: string; file: string };
+    }
+  /**
+   * Sources on the left wired to the tiles they feed on the right (`title` names the screen, `tag` what a refresh
+   * costs). A pulse runs each wire in turn and its tile moves on: `value` is where it starts, `by` the least and most
+   * a refresh adds; a `trend` tile draws its values as a line.
+   */
+  | { type: 'feeds'; label: string; head: string; body?: string; title: string; tag?: string; feeds: { source: string; note: string; tile: string; value: number; by?: [number, number]; trend?: boolean }[] }
+  /**
+   * How the product makes its thing, as a film in steps under one stage: a tab per step with its `line`. The steps
+   * are kinds, used in any order: `ask` types a sentence and marks its *asterisked* words; `read` looks each item up
+   * in a source (`missing` ones fail); `work` types a formula that fills what was missing; `build` lights `lines` as
+   * the `parts` of the picture arrive in the product's window; `pick` presses each pick in turn and wipes its
+   * picture in (`colour` draws the pick as a swatch); `change` lifts `part` out, says `say`, and swaps it for the
+   * same part of `to`. `window` is the product's own title bar: its title and tool names.
+   */
+  | { type: 'player'; label: string; head: string; window: { title: string; tools?: string[] }; steps: PlayerStep[] }
+  /**
+   * Facts as tiles, each with one small looping drawing (`draw`), a name and a line; `wide` tiles are the larger ones.
+   * With `count`, the tiles are a bento around one big number and `names` run under it as a band.
+   */
+  | { type: 'diagrams'; label: string; head: string; body?: string; count?: { value: string; label: string }; names?: string[]; tiles: { name: string; body?: string; wide?: boolean; draw: Diagram }[] }
   | { type: 'get'; label: string; note: string; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string } }
   /**
    * A block written in the playground: `name` is its component in detail/blocks/saved/ (saved there by the
    * playground's Save, or still being written in the playground), `props` its data, read only by that component.
    */
   | { type: 'custom'; name: string; label?: string; props: { [key: string]: unknown } };
+
+/** A rectangle on a picture: each value from 0 to 1 of the picture's width or height. */
+export type Box = { x: number; y: number; w: number; h: number };
+
+/** One step of a `player` block's film. `tool` names the window tool that lights while the step plays. */
+export type PlayerStep = { tab: string; line: string; tool?: string } & (
+  | { kind: 'ask'; ask: string }
+  | { kind: 'read'; items: { name: string; via: string; missing?: boolean }[]; source: { mark: string; name: string; note: string } }
+  | { kind: 'work'; title: string; text: string; fills: string }
+  | { kind: 'build'; lines: string[]; media: Media; parts: Box[] }
+  | { kind: 'pick'; title: string; tag?: string; picks: { name: string; media: Media; colour?: string }[] }
+  | { kind: 'change'; say: string; part: Box; from: Media; to: Media; tag?: string }
+);
+
+/** A small looping drawing for a `diagrams` tile: a chart glyph by name, or one of the idea drawings with its words. */
+export type Diagram =
+  | { kind: 'gauge' | 'rings' | 'radar' | 'waffle' | 'countdown' | 'podium' | 'sunburst' | 'gantt' | 'candles' | 'bump' }
+  /** One thing going out to many: `to` rolls past. */
+  | { kind: 'fan'; from: string; to: { name: string; note?: string }[] }
+  /** A small screen whose picks change its number and bars at once; `tag` is what that costs. */
+  | { kind: 'filter'; tag?: string; picks: { name: string; value: string; bars: number[] }[] }
+  /** Things passing a gate and coming out checked. */
+  | { kind: 'gate'; gate: string; before: string; after: string }
+  /** Rows counted through; a row with 0 is stopped. */
+  | { kind: 'tally'; rows: { name: string; count: number }[] }
+  /** Something that spreads but stays inside its box. */
+  | { kind: 'contain'; outer: string; inner: string };
 
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 

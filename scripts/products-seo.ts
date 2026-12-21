@@ -22,7 +22,9 @@ const NOT_COPY = new Set(['type', 'label', 'side', 'src', 'poster', 'hex', 'samp
     `from` and `to` are stop numbers, a morph's are its two sides in words; compose's `parts` and replay's `runs` are a
     drawing's name and worked-out data, anatomy's and route's are copy; a replay setting's `line` is config, a specimen's
     is what it does; the ids of Your turn's goals and of anatomy's parts tie them to code, a replay setting's is its name; a statement's `chips` names its live chips' drawing, a chapters block's `scene` its product's drawing, a strike's `as` how its old way is drawn. */
-const NOT_COPY_IN: Partial<Record<string, string[]>> = { scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], compose: ['parts'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as'] };
+const NOT_COPY_IN: Partial<Record<string, string[]>> = { scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], compose: ['parts'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as'],
+  // places, shares and numbers that set a drawing up are not words
+  fit: ['span', 'share', 'scrolls'], changes: ['was', 'now'], feeds: ['value', 'by', 'trend'], player: ['parts', 'part', 'colour'], diagrams: ['bars', 'wide'] };
 /** The words in a value, in order: a block's copy without knowing the block. `*accents*` and `` `code` `` lose their marks. */
 function words(value: unknown, skip = NOT_COPY): string {
   if (Array.isArray(value)) return value.map(v => words(v, skip)).filter(Boolean).join(' · ');

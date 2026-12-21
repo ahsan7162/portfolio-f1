@@ -47,6 +47,14 @@ import { Steps } from './Steps';
 import { Text } from './Text';
 import { Tour } from './Tour';
 import { Wall } from './Wall';
+import { Turntable } from './Turntable';
+import { Build } from './Build';
+import { Looks } from './Looks';
+import { Fit } from './Fit';
+import { Changes } from './Changes';
+import { Feeds } from './Feeds';
+import { Player } from './Player';
+import { Diagrams } from './Diagrams';
 
 const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   stage: StageBlock,
@@ -93,6 +101,14 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   specimens: Specimens,
   wall: Wall,
   orbit: Orbit,
+  turntable: Turntable,
+  build: Build,
+  looks: Looks,
+  fit: Fit,
+  changes: Changes,
+  feeds: Feeds,
+  player: Player,
+  diagrams: Diagrams,
   custom: Custom,
 };
 
