@@ -28,13 +28,13 @@ export function useDock(root: RefObject<HTMLElement | null>, name: RefObject<HTM
       };
       // held from the very top for the whole page, so where it is held is where it sits in the hero
       const pin = ScrollTrigger.create({ trigger: h1, pin: true, pinSpacing: false, start: 0, end: 'max' });
-      const spacer = h1.parentElement;
-      if (!spacer) { pin.kill(); return; }
       /** Where the words go: centred in the bar at the docked size, from where they sit in the hero (layout only). */
       const place = () => {
         const fs = size(), s = dockSize() / fs, h = fit.offsetHeight;
-        const r = spacer.getBoundingClientRect();
-        const top = r.top + window.scrollY + fit.offsetTop, left = r.left + fit.offsetLeft, mid = bar.offsetHeight / 2;
+        // The title's own box, not its pin spacer's: on a page loaded part-way down a refresh swaps the spacer out, and
+        // the old one measures as nothing. Held (fixed), its box is already where it sits; in the flow, add the scroll.
+        const r = h1.getBoundingClientRect(), held = getComputedStyle(h1).position === 'fixed';
+        const top = r.top + (held ? 0 : window.scrollY) + fit.offsetTop, left = r.left + fit.offsetLeft, mid = bar.offsetHeight / 2;
         return { s, x: window.innerWidth / 2 - left - (openWidth() * s) / 2, y: mid - top - (h * s) / 2, travel: Math.max(1, top + h - mid - (h * s) / 2) };
       };
       gsap.set(fit, { transformOrigin: '0 0' });
