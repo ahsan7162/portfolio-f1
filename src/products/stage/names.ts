@@ -9,6 +9,8 @@ export const LIVE_NAMES = [
   // Jira Board: one ticket row, drawn large, for the anatomy block
   'jira:row',
   // OpenUI Live Replies: the CI reply, and the replies the prompts block streams in
+  // bb Dashboards: four court tiles built from Box and Text, whose pick drives a chart (the build block)
+  'dash-box:courts',
   'oui:ci', 'oui:waterfall', 'oui:release', 'oui:quiz', 'oui:trip', 'oui:estimate', 'oui:pr', 'oui:app', 'oui:shader',
 ] as const;
 /**

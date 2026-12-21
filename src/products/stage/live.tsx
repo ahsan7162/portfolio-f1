@@ -2,6 +2,7 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import type { LiveProps } from '../types';
 import { DASHES, partDash } from './dash';
+import { DashCourts } from './DashCourts';
 import { DashView } from './DashView';
 import { JiraRow } from './JiraRow';
 import { MdPage } from './MdPage';
@@ -34,6 +35,7 @@ const LIVE: Record<Exclude<LiveName, OuiName | AcmeName | DashPartName>, Compone
   'md:tpl-postmortem': page('postmortem'),
   'md:tpl-weekly-status': page('weekly-status'),
   'jira:row': JiraRow,
+  'dash-box:courts': DashCourts,
 };
 
 export function LiveScreen({ name, ...props }: LiveProps & { name: LiveName }) {

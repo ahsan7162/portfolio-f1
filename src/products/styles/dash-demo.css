@@ -391,3 +391,30 @@
 @media (prefers-reduced-motion: reduce) {
   .dsd-mark { transition: none; }
 }
+
+/* dash-box:courts: a part built from Box and Text (the build block). Unbuilt, the tiles are bare dashed Boxes. */
+.dsd-courts { background: var(--dsd-card); user-select: auto; }
+.dsd-courts-in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 1.4em; font-size: min(3cqw, 4.8cqh); }
+.dsd-courts-head { display: flex; justify-content: space-between; font-size: 0.9em; font-weight: 600; margin-bottom: 0.9em; }
+.dsd-courts-head small { font-size: inherit; font-weight: 400; color: var(--dsd-faint); }
+.dsd-courts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6em; }
+.dsd-court { position: relative; text-align: left; padding: 0.8em; border-radius: 0.6em; border: 1px dashed var(--dsd-faint); color: inherit; font: inherit; cursor: pointer; transition: border-color 0.5s, background-color 0.5s; }
+.dsd-court-tag { position: absolute; top: -0.75em; left: 0.6em; padding: 0 0.4em; font-family: var(--mono); font-size: 0.62em; background: var(--dsd-card); color: var(--dsd-acc); transition: opacity 0.4s; }
+.dsd-court-name { display: block; font-size: 0.8em; color: var(--dsd-dim); }
+.dsd-court-pct { display: block; font-size: 1.7em; font-weight: 700; line-height: 1.2; }
+.dsd-court-track { display: block; height: 0.38em; margin-top: 0.4em; border-radius: 0.2em; background: var(--dsd-border); overflow: hidden; }
+.dsd-court-fill { display: block; height: 100%; background: var(--dsd-acc); transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease); }
+.dsd-courts[data-built] .dsd-court { border: 1px solid var(--dsd-border); background: var(--dsd-raise); }
+.dsd-courts[data-built] .dsd-court-tag { opacity: 0; }
+.dsd-courts[data-built] .dsd-court-fill { transform: scaleX(var(--w)); }
+.dsd-courts[data-built] .dsd-court[aria-pressed='true'] { border-color: var(--dsd-acc); background: color-mix(in oklch, var(--dsd-acc) 22%, var(--dsd-card)); }
+.dsd-court:focus-visible { outline: 2px solid var(--dsd-acc); outline-offset: 2px; }
+.dsd-courts-var { margin: 1em 0 0.9em; font-family: var(--mono); font-size: 0.78em; color: var(--dsd-dim); }
+.dsd-courts-var b { font-weight: 500; color: var(--dsd-acc); }
+.dsd-courts-hours { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0.35em; align-items: end; height: 6.5em; padding: 0.8em; border-radius: 0.6em; border: 1px solid var(--dsd-border); background: var(--dsd-raise); }
+/* in a narrow box (a phone) the courts are two by two, so their words stay readable */
+@container (max-width: 440px) {
+  .dsd-courts-in { font-size: min(4.2cqw, 3.8cqh); }
+  .dsd-courts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.dsd-courts-hours i { display: block; height: 100%; border-radius: 0.2em 0.2em 0 0; background: var(--dsd-acc); opacity: 0.85; transform-origin: bottom; transform: scaleY(var(--h, 0.2)); transition: transform 0.7s var(--ease); }
