@@ -1,7 +1,7 @@
 // What the tabbed and stepped blocks (cases, tour, scenes) share: the index maths and the self-advancing timer.
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { gsap } from '../../motion';
-import { useBlockMotion } from './shared';
+import { useBlockMotion, type Motion } from './shared';
 
 export type Move = 'next' | 'prev' | number;
 
@@ -23,7 +23,7 @@ export function stepIndex(index: number, count: number, move: Move): number {
  */
 export function useRotate(
   root: RefObject<HTMLElement | null>,
-  { count, hold, onTick }: { count: number; hold: number; onTick?: (progress: number) => void },
+  { count, hold, onTick, setup }: { count: number; hold: number; onTick?: (progress: number) => void; /** The block's own scroll motion, set up once with the clock (one useBlockMotion a block). */ setup?: (m: Motion) => void | (() => void) },
 ) {
   const [index, setIndex] = useState(0);
   const [live, setLive] = useState(false); // motion allowed and the page revealed
@@ -36,9 +36,10 @@ export function useRotate(
   useEffect(() => { tick.current = onTick; });
   const rotating = live && count > 1 && !stopped;
 
-  useBlockMotion(root, () => {
+  useBlockMotion(root, (m) => {
     setLive(true);
-    return () => setLive(false);
+    const undo = setup?.(m);
+    return () => { setLive(false); if (undo) undo(); };
   });
 
   const apply = useCallback(() => {
