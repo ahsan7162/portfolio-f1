@@ -141,7 +141,7 @@ export function Scenes({ block, product }: BlockProps<'scenes'>) {
 
   return (
     <RotRoot r={r} keep root={root} className="dt-block dt-sec pp-wrap bv-scenes" aria-labelledby={id} data-rot-state={r.rotating ? 'run' : 'off'}>
-      <Label id={id} aside="Redrawn · sample data · try it">{block.label}</Label>
+      <Label id={id} aside="Try it">{block.label}</Label>
       {block.note && <p className="bv-rot-note">{block.note}</p>}
       <div className="bv-scenes-top">
         <div className="bv-rot-stack bv-scenes-heads">

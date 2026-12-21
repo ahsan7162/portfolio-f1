@@ -4,7 +4,7 @@ import { Toggle } from '@ui-sdk/react/toggle';
 import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion, SplitText, useGSAP } from '../../motion';
 import { IconPlayPause } from './icons';
-import { Coded, Label, SAMPLE, usePreload, useShowcaseFit, type BlockProps } from './shared';
+import { Coded, Label, usePreload, useShowcaseFit, type BlockProps } from './shared';
 import { MediaView } from './MediaView';
 import { useRotate, type Rot } from './rotate';
 import '../../styles/blocks-visual.css';
@@ -104,7 +104,7 @@ export function Cases({ block, product }: BlockProps<'cases'>) {
 
   return (
     <RotRoot r={r} root={root} className="dt-block dt-sec pp-wrap bv-cases" aria-labelledby={id} data-rot-state={r.rotating ? 'run' : 'off'}>
-      <Label id={id} aside={SAMPLE}>{block.label}</Label>
+      <Label id={id}>{block.label}</Label>
       {block.note && <p className="bv-rot-note">{block.note}</p>}
       <div className="bv-rot-stack bv-cases-stage">
         {block.cases.map((c, i) => {

@@ -8,7 +8,7 @@ import { gsap, reducedMotion, useGSAP } from '../../motion';
 import { SURFACES } from '../../stage/pieces';
 import { Accented } from './Rules';
 import { IconCopy, IconReplay, spin } from './icons';
-import { CopyStatus, Label, SAMPLE, Slide, useBlockMotion, useCopy, type BlockProps } from './shared';
+import { CopyStatus, Label, Slide, useBlockMotion, useCopy, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -50,7 +50,7 @@ export function Replay({ block }: BlockProps<'replay'>) {
 
   return (
     <section className="dt-block dt-sec pp-wrap bv-replay" ref={root} aria-labelledby={id}>
-      <Label id={id} aside={SAMPLE}>{block.label}</Label>
+      <Label id={id}>{block.label}</Label>
       {block.head && <p className="bv-rules-head pp-lede"><Accented text={bare(block.head)} /></p>}
       <div className="bv-rep">
         <ol className="bv-rep-feed" aria-label="What happens">

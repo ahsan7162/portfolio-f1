@@ -8,7 +8,7 @@ import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import type { Media, Product } from '../../types';
 import { IconPlayPause } from './icons';
-import { Label, SAMPLE, useBlockMotion, type BlockProps } from './shared';
+import { Label, useBlockMotion, type BlockProps } from './shared';
 import { arrival, bent, deal, EYE, inSight, RING, wrap } from './wallLayout';
 import '../../styles/blocks-visual.css';
 
@@ -237,7 +237,7 @@ export function Wall({ block, product }: BlockProps<'wall'>) {
   return (
     <section className="dt-block dt-sec bv-wall" ref={root} aria-labelledby={id}>
       <div className="pp-wrap">
-        <Label id={id} aside={SAMPLE}>{block.label}</Label>
+        <Label id={id}>{block.label}</Label>
         {block.head && <p className="bv-wall-head pp-lede">{block.head}</p>}
       </div>
       <ul className="pp-sr">{block.cards.map((c) => <li key={cardKey(c.title, c.media)}>{c.title}</li>)}</ul>

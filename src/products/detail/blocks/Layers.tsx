@@ -7,7 +7,7 @@ import { lazy, Suspense, useId, useRef, useState } from 'react';
 import { pad } from '../../format';
 import { gsap, ScrollTrigger } from '../../motion';
 import type { LayerId } from '../../stage/MdLayers';
-import { Label, SAMPLE, useBlockMotion, type BlockProps } from './shared';
+import { Label, useBlockMotion, type BlockProps } from './shared';
 import { holdStops, underBar } from './stops';
 import '../../styles/blocks-visual.css';
 
@@ -62,7 +62,7 @@ export function Layers({ block }: BlockProps<'layers'>) {
   return (
     <section className="dt-block dt-sec bv-ly pp-wrap" ref={root} aria-labelledby={id}>
       <div className="bv-ly-pin">
-        <Label id={id} aside={SAMPLE}>{block.label}</Label>
+        <Label id={id}>{block.label}</Label>
         {block.head && <h3 className="bv-ly-head pp-lede">{block.head}</h3>}
         <div className="bv-ly-stage">
           <div className="bv-ly-stack">

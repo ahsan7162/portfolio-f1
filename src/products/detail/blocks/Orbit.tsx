@@ -9,7 +9,7 @@ import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { isJumping, setWheelGate, stepToY, wheelHand } from '../../scroll';
 import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
-import { Coded, Label, SAMPLE, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
+import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
 import { cardKey, landed, startDrift, TURNS, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
 import { deal, withLanding } from './wallLayout';
@@ -245,7 +245,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
 
   return (
     <RotRoot r={r} root={root} className="dt-block dt-sec pp-wrap bv-orb" aria-labelledby={id} data-rot-state={r.rotating ? 'run' : 'off'}>
-      <Label id={id} aside={SAMPLE}>{block.label}</Label>
+      <Label id={id}>{block.label}</Label>
       <div className="bv-orb-head pp-lede">
         <p className="pp-sr">{sentence}</p>
         <span aria-hidden="true">{block.head} </span>

@@ -5,7 +5,7 @@ import { Toggle } from '@ui-sdk/react/toggle';
 import { gsap } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import { IconClose, IconCopy } from './icons';
-import { CopyStatus, Label, SAMPLE, useBlockMotion, useCopy, type BlockProps } from './shared';
+import { CopyStatus, Label, useBlockMotion, useCopy, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -34,7 +34,7 @@ export function Specimens({ block, product }: BlockProps<'specimens'>) {
 
   return (
     <section className="dt-block dt-sec pp-wrap bv-spec" ref={root} aria-labelledby={id}>
-      <Label id={id} aside={SAMPLE}>{block.label}</Label>
+      <Label id={id}>{block.label}</Label>
       {block.head && <p className="bv-spec-head pp-lede">{bare(block.head)}</p>}
       {block.note && <p className="bv-rot-note">{block.note}</p>}
       <div className="bv-spec-grid">

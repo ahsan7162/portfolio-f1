@@ -9,7 +9,7 @@ import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { scrollToY } from '../../scroll';
 import { CHAPTER_SCENES, type ChapterScene } from '../../stage/chapters';
 import { DESIGN_W, frameScale } from './chapterFit';
-import { Label, SAMPLE, useBlockMotion, type BlockProps } from './shared';
+import { Label, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 
 /** A chapter's frame takes over this far into its turn, as its verb lands. */
@@ -130,7 +130,7 @@ export function Chapters({ block, product }: BlockProps<'chapters'>) {
   return (
     <section className="dt-block dt-sec bv-ch pp-wrap" ref={root} aria-labelledby={id}>
       <div className="bv-ch-pin">
-      <Label id={id} aside={SAMPLE}>{block.label}</Label>
+      <Label id={id}>{block.label}</Label>
       {block.head && <h3 className="bv-ch-head pp-lede">{block.head}</h3>}
       <ol className="pp-sr">{block.chapters.map(c => <li key={c.verb}>{c.verb}{c.pop ? ` ${c.pop}.` : ''}{c.stamp ? ` ${c.stamp}.` : ''}</li>)}</ol>
       <div className="bv-ch-stage" aria-hidden="true">

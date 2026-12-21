@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { reducedMotion, ScrollTrigger } from '../../motion';
 import { Shot } from '../../stage/Frames';
-import { Label, SAMPLE, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
+import { Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -64,7 +64,7 @@ export function Prompts({ block, product }: BlockProps<'prompts'>) {
 
   return (
     <section className="dt-block dt-sec pp-wrap bv-prompts" ref={root} aria-labelledby={id}>
-      <Label id={id} aside={SAMPLE}>{block.label}</Label>
+      <Label id={id}>{block.label}</Label>
       {block.head && <p className="bv-prompts-head pp-lede">{bare(block.head)}</p>}
       <div className="bv-prompts-bar">
         <p className="bv-prompts-input" data-empty={!typed || undefined} aria-hidden="true">{typed || 'Ask your agent anything'}<i /></p>

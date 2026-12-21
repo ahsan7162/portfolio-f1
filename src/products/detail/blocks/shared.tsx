@@ -13,9 +13,7 @@ export type BlockProps<K extends Block['type']> = {
 /** Must match the CSS query that turns a gallery from a swipe row into a pinned track. */
 export const PIN_QUERY = '(min-width: 900px) and (pointer: fine)';
 
-/** A section's name and rule, in sentence case; `aside` is a short tag at the rule's end, outside the heading (a demo's "Redrawn · sample data"). */
-/** The tag on every block that draws the product with invented data, so no demo passes for a screenshot. */
-export const SAMPLE = 'Redrawn · sample data';
+/** A section's name and rule, in sentence case; `aside` is a short tag at the rule's end, outside the heading (a demo's "Try it"). */
 
 export function Label({ id, children, aside }: { id: string; children: ReactNode; aside?: string }) {
   return (
