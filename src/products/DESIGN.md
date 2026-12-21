@@ -134,6 +134,7 @@ src/products/
     blocks/<Name>.tsx            one file per block type
     blocks/rotate.ts             the timer and index logic the cases, tour and scenes blocks share
     blocks/keyMatch.ts           which shortcut row a key press is (the keys block lights it)
+    blocks/diagramDraw.tsx       the small looping drawings a diagrams tile can hold, by kind
   lineDiff.ts                    a line diff as git counts it: every "lines changed" on these pages comes from it
     blocks/MediaView.tsx         a Media value in the frame its product's kind calls for
   styles/                        plain CSS, one file per area
@@ -165,6 +166,7 @@ CSS class prefixes, one per area. Keep to them so nothing collides:
 | `dt-` | `detail.css` | detail page furniture and the first ten blocks |
 | `bv-` | `blocks-visual.css` | split, showcase, compare, bento, marquee, MediaView, cases, tour, scenes and its Your turn, anatomy, route |
 | `bc-` | `blocks-content.css` | scores, timeline, faq, quote, palette |
+| `bs-` | `blocks-story.css` | the story blocks: turntable, build, looks, fit, changes, feeds, player, diagrams; what they share (`.bs-head`, `.bs-body`, `.bs-top`, `.bs-stage`, `.bs-key`, `.bs-pic`) is at the top of the file |
 | `stg-`, `frm-` | `stage.css`, `frames.css` | stages and device frames |
 | `prd-` | `pr-demo.css` | the PR Dashboard demo, its kit and its pieces |
 | `jbd-`, `jbf-` | `jira-demo.css` | the Jira Board demo (`jbd-`), its film layer (`jbf-`), and its row screen (`.jbd-live`) |
@@ -476,7 +478,7 @@ You design a page by choosing blocks and their order. Use any block, any number 
 
 **Labels and the outline.** Sections are not numbered. A block with a `label` gets a small label line above it and a bar on the rail at the right edge, which stands in for the scrollbar: the section you are in is the longer bar in the product's colour, a bar shows its label on hover or focus and scrolls to it. A block without a label is not on the rail.
 
-**Sample data is said once, by a tag.** Every block that draws the product with invented data (scenes, orbit, cases, rules, chapters, compose, replay, week, morph, wall, prompts, specimens, anatomy, layers, diff) ends its label line with `SAMPLE` ("Redrawn · sample data", `blocks/shared.tsx`); scenes add "· try it". Captions then say what the visitor sees, never how faithfully it was built: no "the plugin's own code", "invented", "played by the demo" or "the real thing". Screenshot tours are labelled `Screenshots`.
+**No sample-data tag.** Blocks that draw the product with invented data used to end their label line with "Redrawn · sample data". The owner had it removed on 2026-12-21: it reads as extra, and the data is plainly a demo's. A label's `aside` is now only for something a visitor can do (scenes: "Try it"). Captions still say what the visitor sees, never how faithfully it was built: no "the plugin's own code", "invented", "played by the demo" or "the real thing". Screenshot tours are labelled `Screenshots`.
 
 **The full stop.** A label, caption, key row or headline of one sentence has no full stop ("Only read-only tools", "Open the selected ticket"); `bare()` in `stop.tsx` drops it, so write the copy as a sentence. Two or more sentences keep their stops. The full stop is the house mark only on display lines, the scene headlines and the hooks (featured slide, poster, Next), where `<Stop>` sets it in the product's colour, as "I build." does on the portfolio. The Why statement and paragraphs are prose and keep theirs.
 
@@ -492,7 +494,7 @@ You design a page by choosing blocks and their order. Use any block, any number 
 6. **End on `get`.** It closes the page as the last frame of a trailer, on the black page: the product's name fitted to the width in its colour, the hook, the install as one wide ticket with a coloured Copy, and a credits line read from the product's facts (licence, the bb it needs, who built it). A `film`, if there is one, sits just before it. After it the Next band sells the next product: its name, its hook and a picture of it, in its colour. Never end on a flat band of colour.
 7. **Use `split` in runs.** Alternate `side` left and right. Give the first a `label` and leave the rest without one: they read as one section.
 8. **One `marquee` at most**, and only on a long page, as a breath between halves.
-9. **At most one `cases`, one `tour` and one `scenes` per page.** `scenes` takes the place of `stage`, never sits beside it.
+9. **At most one `cases`, one `tour`, one `scenes` and one `player` per page.** `scenes` takes the place of `stage`, never sits beside it; a `player` may take the place of `scenes`.
 10. **Cut what the demo already shows.** A `steps` "How it works" that a `stage` or `scenes` plays through, or a `stats` band of feature counts (39 menu entries, 8 shortcuts), does not earn a block. Keep `steps` for a product with no live demo.
 
 ### Starting points by kind
@@ -563,6 +565,14 @@ The shapes are in `types.ts` (the `Block` union) with a comment on each. TypeScr
 | `deck` | required | A hand of cards: fanned on a wide screen (it deals as it enters, a card lifts under the pointer or focus), a swipe row on a phone. Picking one flies it into a dialog at full size; a card with `source` gets a second view (`views`, e.g. Rich and Source) | Templates, themes, presets, sample projects |
 | `anatomy` | required | One screen drawn large and taken apart: its parts numbered above it, placed over where the drawing marks them. Hover previews a part, a click pins it (separate, like the hero car's parts), and the pinned part plays its `states` in the drawing; arrow keys walk the parts. On a phone the labels are chips under the drawing | A row, a card, a screen whose every piece means something |
 | `route` | required | Where requests go: the `stops` set large along one line (a column on a phone), and `runs` as rotating tabs that send a light along their hops while each hop's payload types in. `never` is a last stop, struck through | Privacy and data flow: what is sent where, and what never leaves |
+| `turntable` | required | Four to eight unlike screens on a turning table: the front one in colour, the rest grey behind it, the names along the rim as tabs. The front screen's `ask` types itself in a prompt bar beside the headline (`lead` is the bar's small line) and its `note` sits under the table. It turns one place at a time, the short way round, on a clock with Pause; on a phone the names are a row that scrolls | Range: the same product making things that share nothing. Give the pictures one shape (the table is 27 by 17) |
+| `build` | required | A few lines of the product's own language (`title` is the language or file) lighting in turn as the block comes into view; when the last is lit, the screen beside them (`media`, best a live screen) builds. With reduced motion every line is lit and the screen is built | What a person or an agent writes, and what it makes, when the making is the point. `code` is for a snippet to copy |
+| `looks` | required | One screen under several named looks, a key per look: each press wipes the next picture in over the last, on a clock with Pause. `sets` are short lists in a rail beside it | Themes, presets, skins. Take every picture at one size, of one screen |
+| `fit` | required | The product at the sizes it takes inside its host's window, a key per size: the picture fills `span` of the window from the right edge and the rest is a sketch of the host. A size with `panes` cuts its one picture into columns by `share`, each tagged; one that `scrolls` moves while the others hold | A side panel that opens full width, a split view, a responsive layout |
+| `changes` | required | Two versions of one screen overlapped, the old one behind, beside the list of what changed: each row lights its place on the old sheet (`was`) and the new (`now`); a removal comes forward dashed, in the text’s colour (never status red). `out` is a last key that slides a file name out | Version history, a diff of a design, what an edit did. The boxes are 0 to 1 of each picture |
+| `feeds` | required | Sources on the left wired to the tiles they feed, in a small screen on the right (`title`, and `tag` for what a refresh costs). A dot runs each wire in turn and its tile moves on by a whole number between `by`'s two values; a `trend` tile draws its values as a line. Wires are measured, so they hold at any width; on a phone they are hidden | Live data, sync, webhooks, integrations: what keeps the product current |
+| `player` | required | How the product makes its thing, as a film under one stage, a tab per step with a line that fills as it plays and the step's sentence beside the headline. Steps are kinds, in any order: `ask` (a sentence types, its *asterisked* words are marked), `read` (each item is looked up in a source; a `missing` one fails), `work` (a formula types and fills what was missing), `build` (the `parts` of a picture arrive in the product's window as `lines` light), `pick` (each pick is pressed in turn and its picture wipes in; with `colour` the picks are swatches; the visitor can press one), `change` (a `part` is lifted out, `say` is said, and it becomes the same part of `to`). Everything is worked out from the step and the time into it, so Pause holds any frame and reduced motion shows each step's last one | A generator, a builder, an import: the steps from an ask to the thing kept. It may take the place of `scenes` |
+| `diagrams` | required | Facts as tiles, each with one small looping drawing (`draw`), a name and an optional line; `wide` tiles are the larger ones. The drawings are kinds (`blocks/diagramDraw.tsx`): chart glyphs (gauge, rings, radar, waffle, countdown, podium, sunburst, gantt, candles, bump) and idea drawings that take their words (`fan` one thing going out to many, `filter` a small screen whose picks answer at once, `gate` things passing a check, `tally` rows counted through with a 0 stopped, `contain` something that stays in its box). With `count` the tiles are a bento around one big number in the product's colour, and `names` run under it as a band | Guarantees and limits as pictures (trust, privacy, safety), or a kit's parts around their count. Loops run only while on screen |
 | `get` | required | The product's name as a poster in its colour, its hook, then an install command with Copy (a ticket), store buttons, or a link, and a credits line | How to get it. Always last. |
 
 **Media.** `split`, `showcase`, `compare` and `bento` take a `Media` value:
@@ -571,7 +581,7 @@ The shapes are in `types.ts` (the `Block` union) with a comment on each. TypeScr
 - `{ sample, dark? }`: a drawn placeholder screen. For dummy products only.
 - `{ live, alt }`: a screen drawn in code, by name from `stage/names.ts`, that builds itself in when its block shows it. It works in any block that takes `Media`. Today: `dash:*` (bb Dashboards' dashboards), `md:tpl-*` (Markwright's templates, each as the page it starts) and `jira:row` (one Jira Board row, which also takes the `part` and `state` the anatomy block gives it).
 
-`MediaView` puts either one in the frame the product's kind calls for, so a block never chooses a frame. The stage does the same with a product's `shots`. Both draw the picture with `Shot` from `stage/Frames.tsx`: the frames are code, and a screenshot is only what goes inside one.
+`MediaView` puts either one in the frame the product's kind calls for, so a block never chooses a frame. The story blocks (`bs-`) are the exception: each draws its own surface (a table, a host window, a sheet), so they put `Shot` straight into a `.bs-pic` box and the picture fills it from the top. The stage does the same with a product's `shots`. Both draw the picture with `Shot` from `stage/Frames.tsx`: the frames are code, and a screenshot is only what goes inside one.
 
 `screens` takes `Screen[]` (`src`, `title`, `caption`). An empty array shows sample screens: dummy products only.
 
@@ -627,7 +637,7 @@ export function Pricing({ block }: BlockProps<'pricing'>) {
 
 **Step 3. Register it.** One line in `registry` in `detail/blocks/index.tsx`. The file will not compile until every block type has one.
 
-**Step 4. Style it** in `blocks-content.css` (words and data) or `blocks-visual.css` (pictures), with that file's prefix.
+**Step 4. Style it** in `blocks-content.css` (words and data), `blocks-visual.css` (pictures) or `blocks-story.css` (a headline over one scaled drawing), with that file's prefix.
 
 **Step 5. Show it.** Use it on a real product's page and look at it in the browser, and add it to `CATALOG` in `playground/catalog.ts` (its group, its use, a glyph and, if it fits any product, sample content), so the playground and the system page offer it. `doc.test.ts` fails for a block in the catalogue with nothing to start from.
 
@@ -641,7 +651,8 @@ export function Pricing({ block }: BlockProps<'pricing'>) {
 - A labelled block renders `<Label id={id}>` (with an optional `aside`) and sets `aria-labelledby={id}` on its `<section>`. The label is the `h2`; headings inside are `h3`.
 - Motion goes through `useBlockMotion`, using `enter()` for entrances. See [Motion](#6-motion).
 - Colour comes from tokens only. Use `--acc` and `--on-acc` for the product's colour; never a hex, never `--brand` directly.
-- Pictures go through `MediaView`. Images inside use `loading="lazy"`; if they pin or slide, call `usePreload(root)`.
+- Pictures go through `MediaView`, or `Shot` in a `.bs-pic` box where the block draws its own surface. Images inside use `loading="lazy"`; if they pin or slide, call `usePreload(root)`.
+- A block that is a headline over one drawing uses the story pieces in `blocks-story.css`: `.bs-head` and `.bs-body` for the words, `.bs-top` when keys sit beside the headline, and `.bs-stage > .bs-in` for the drawing, inside which 1em is 1/75 of the stage's width, so the whole drawing scales as one piece. Raise that font size on a phone and restack; never let it shrink to unreadable. A stage meant to be seen whole (the player, the turntable, the diagrams bento) caps its width by the screen's height, so the block fits one screen from a 720px-tall laptop to a large monitor. Scroll motion comes from `blocks/storyMotion.ts`: `headIn` (the headline's lines rise) and `travel` (pieces move into place with the scroll, and have arrived by the time the block is at the top). Keys are `.bs-key` (ui-sdk `Toggle`); a set that steps by itself uses `useRotate` and `PauseButton`.
 - It works at 390 wide, with a pale, a dark and a vivid brand, with reduced motion, and by keyboard.
 - Non-trivial logic (a layout routine, a parser) lives in its own file with a test beside it. See `bentoLayout.ts` and `bentoLayout.test.ts`.
 - Reuse what exists: `pad` (`format.ts`), `scrollToEl` (`scroll.ts`), `KindFrame`, from `shared.tsx` `Label`, `Out`, `countUp`, `useCopy`, `SwapLabel`, `CopyStatus`, `Slide`, `StoreButtons`, `usePreload`, and the icons in `icons.tsx`. Controls follow the icon rules in [Accessibility](#14-accessibility).
