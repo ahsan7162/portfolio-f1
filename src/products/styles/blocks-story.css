@@ -396,7 +396,8 @@
 .bs-lift-points { --cols: 3; }
 .bs-lift > .dt-why-body { max-width: 60ch; margin: var(--flow-head-b) 0 0; }
 /* the film: the thread and the board share one frame, and the last answer's chart is the board's */
-.bs-lift[data-film] .bs-lift-pic { overflow: clip; }
+/* as tall as the dashboard (40em of its 0.8em), which loads after the section is pinned: the pin keeps the height it first saw */
+.bs-lift[data-film] .bs-lift-pic { overflow: clip; min-height: 32em; }
 .bs-lift[data-film] .bs-lift-thread { position: absolute; inset: 0; height: auto; overflow: visible; }
 .bs-lift[data-film] .bs-lift-log { bottom: auto; top: 0; }
 .bs-lift[data-film] .bs-lift-log li:last-child .bs-lift-slot > * { visibility: hidden; }
