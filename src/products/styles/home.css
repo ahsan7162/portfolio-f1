@@ -223,5 +223,6 @@
 @container ftr (min-width: 860px) { .rm-bar { margin-top: -96px; } }
 @container ftr (max-width: 859px) { .rm-bar { min-height: 128px; } }
 @container ftr (max-width: 699px) { .rm-stage { height: auto; aspect-ratio: 600 / 430; } }
-.ftr-base { display: flex; justify-content: space-between; gap: var(--sp-20); flex-wrap: wrap; padding: var(--sp-24) var(--pad) var(--sp-32); color: var(--dim); border-top: var(--stroke) solid var(--line); }
+/* on the right, clear of the back-to-top button (shell.css .pp-up, 52px), like the controls above */
+.ftr-base { position: relative; z-index: 3; display: flex; justify-content: space-between; gap: var(--sp-20); flex-wrap: wrap; padding: var(--sp-24) calc(var(--pad) + 52px + var(--sp-24)) var(--sp-32) var(--pad); color: var(--dim); border-top: var(--stroke) solid var(--line); }
 .ftr-base a:hover { color: var(--acc); }
