@@ -105,6 +105,16 @@
 .dsd-col { fill: var(--c, var(--dsd-acc)); }
 :is(.dsd-area, .dsd-col)[data-last] { fill: var(--dsd-ink); }
 /* the cuts between an area's periods */
+/* pointed at: a hairline on the nearest period, a dot at its value, and the value in words */
+.dsd-read, .dsd-read-at { position: absolute; inset: 0; pointer-events: none; transition: transform 0.14s var(--ease); }
+.dsd-read { z-index: 2; transform: translateX(calc(var(--x) * 1%)); animation: dsd-read-in 0.15s both; }
+.dsd-read::before { content: ''; position: absolute; inset: 0 auto 0 -0.5px; width: 1px; background: var(--dsd-ink); box-shadow: 0 0 0 0.5px var(--dsd-canvas); }
+.dsd-read-at { transform: translateY(calc(var(--y) * 1%)); }
+.dsd-read-at > i { position: absolute; left: -0.4em; top: -0.4em; width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--dsd-ink); box-shadow: 0 0 0 0.2em var(--dsd-canvas); }
+.dsd-read-at > span { position: absolute; left: 0; bottom: calc(100% + 0.9em); display: flex; gap: 0.6em; padding: 0.35em 0.7em; border-radius: 0.4em; background: var(--dsd-ink); color: var(--dsd-canvas); font-size: max(0.85em, 11px); white-space: nowrap; transform: translateX(calc(var(--x) * -1%)); }
+.dsd-read[data-high] .dsd-read-at > span { bottom: auto; top: 0.9em; }
+.dsd-read-at b { font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes dsd-read-in { from { opacity: 0; } }
 .dsd-slit { fill: none; stroke: var(--dsd-card); stroke-width: 0.26em; vector-effect: non-scaling-stroke; }
 
 /* KPI tiles: the first is the headline, solid and wider; the rest are the ground with a hairline */

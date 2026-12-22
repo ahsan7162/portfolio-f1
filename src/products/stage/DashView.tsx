@@ -1,6 +1,6 @@
 // The dashboard kit: draws a dashboard from its description (dash.ts) in bb's side-panel look, and builds
 // it in. Charts are SVG marks stretched to their box (strokes keep their width); labels are HTML.
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { onReveal } from '../arrive';
 import { gsap, reducedMotion, useGSAP } from '../motion';
 import type { LiveProps } from '../types';
@@ -83,16 +83,32 @@ function Tiles({ p }: { p: Of<'kpis'> }) {
   ));
 }
 
-/** A chart's frame: value axis and gridlines at `t`, labels along the bottom at `at(i)`; `all` keeps every label. */
-function Axes({ t, f, x, at, all, children }: { t: number[]; f: Fmt; x: string[]; at: (i: number) => number; all?: boolean; children: ReactNode }) {
+/**
+ * A chart's frame: value axis and gridlines at `t`, labels along the bottom at `at(i)`; `all` keeps every label. With
+ * `series`, pointing at it says the nearest period's values.
+ */
+function Axes({ t, f, x, at, all, series, children }: { t: number[]; f: Fmt; x: string[]; at: (i: number) => number; all?: boolean; series?: Series[]; children: ReactNode }) {
   const y = (v: number) => 100 - ((v - t[0]) / (t[t.length - 1] - t[0])) * 100;
+  const [on, setOn] = useState(-1);
+  const near = (e: PointerEvent<HTMLElement>) => {
+    const b = e.currentTarget.getBoundingClientRect(), p = ((e.clientX - b.left) / b.width) * 100;
+    setOn(x.reduce((best, _, i) => (Math.abs(at(i) - p) < Math.abs(at(best) - p) ? i : best), 0));
+  };
+  // a finger's value stays up once it lifts
+  const point = series && { onPointerMove: near, onPointerDown: near, onPointerLeave: (e: PointerEvent) => { if (e.pointerType === 'mouse') setOn(-1); } };
+  const top = series && on >= 0 ? y(Math.max(...series.map((s) => s.values[on]))) : 0;
   return (
     <div className="dsd-chart">
       {/* Zero is marked: it stays when a small chart drops every other value. */}
       <div className="dsd-yaxis">{t.map((v) => <span key={v} data-zero={v === 0 ? '' : undefined} style={{ top: `${y(v)}%` }}>{fmt(v, f)}</span>)}</div>
-      <div className="dsd-plot">
+      <div className="dsd-plot" {...point}>
         {t.map((v) => <i key={v} className="dsd-gridline" data-zero={v === 0 ? '' : undefined} style={{ top: `${y(v)}%` }} />)}
         {children}
+        {series && on >= 0 && (
+          <div className="dsd-read" aria-hidden="true" data-high={top < 12 ? '' : undefined} style={{ '--x': r2(at(on)), '--y': r2(top) } as Vars}>
+            <div className="dsd-read-at"><i /><span>{x[on]}{series.map((s) => <b key={s.name}>{fmt(s.values[on], f)}</b>)}</span></div>
+          </div>
+        )}
       </div>
       <div className="dsd-xaxis" data-all={all ? '' : undefined}>{x.map((l, i) => <span key={l} style={{ left: `${at(i)}%` }}>{l}</span>)}</div>
     </div>
@@ -109,7 +125,7 @@ function Line({ p }: { p: Of<'line'> }) {
   const x = (i: number) => (p.as ? (i + 0.5) * slot : (i / (n - 1)) * 100);
   const width = (slot * 0.86) / p.series.length;
   return (
-    <Axes t={t} f={p.fmt} x={p.x} at={x}>
+    <Axes t={t} f={p.fmt} x={p.x} at={x} series={p.series}>
       {p.as ? (
         <svg className="dsd-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           {p.series.map((s, si) => s.values.map((v, i) => (
