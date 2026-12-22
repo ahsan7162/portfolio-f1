@@ -50,7 +50,10 @@
   margin: clamp(12px, 1.6vw, 22px) 0 0 -0.02em;
   white-space: nowrap;
 }
-.dt-fit { display: inline-block; white-space: nowrap; }
+.dt-fit { position: relative; display: inline-block; white-space: nowrap; }
+/* the twelve pieces (pieces/draw.tsx): drawn over the box they sit in, and free to leave it */
+.pp-pieces { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pp-pieces path { fill: var(--c, var(--acc)); stroke: var(--c, var(--acc)); stroke-linejoin: round; fill-rule: evenodd; }
 .dt-name-line {
   display: inline-block; vertical-align: top;
   /* the mask the letters rise out of, padded so it does not crop the caps at this tight leading */
