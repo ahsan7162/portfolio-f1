@@ -7,11 +7,11 @@ import { Coded, Label, useBlockMotion, type BlockProps } from './shared';
 import { headIn, travel } from './storyMotion';
 import '../../styles/blocks-story.css';
 
-const LINE_MS = 380;
+const LINE_MS = 520;
 
 /** A line with its strings and variables, and the names before a bracket, marked. */
 const TOKEN = /"[^"]*"|\$\w+|@?\w+(?=\()/g;
-function marked(line: string) {
+export function marked(line: string) {
   const out: ReactNode[] = [];
   let at = 0;
   for (const m of line.matchAll(TOKEN)) {
@@ -35,9 +35,9 @@ export function Build({ block, product }: BlockProps<'build'>) {
     const code = m.q('.bs-build-code'), made = m.q('.bs-build-made');
     if (!code) return;
     const undo = headIn(m);
-    // scrolling in: the code comes from the left, the screen swings in from the right
+    // scrolling in: the code comes from the left, the screen comes up from below
     travel(code, code, { x: -70, autoAlpha: 0 });
-    if (made) travel(made, made, { x: 110, rotationY: -22, autoAlpha: 0, transformPerspective: 1400 });
+    if (made) travel(made, made, { y: 90, autoAlpha: 0 });
     const st = ScrollTrigger.create({ trigger: code, start: 'top 75%', once: true, onEnter: () => setGo(true) });
     return () => { st.kill(); undo(); };
   });
@@ -56,10 +56,10 @@ export function Build({ block, product }: BlockProps<'build'>) {
           {block.body && <p className="bs-body">{block.body}</p>}
           <figure className="bs-build-code">
             <figcaption className="pp-meta pp-dim">{block.title}</figcaption>
-            <pre><code>{[...lines.entries()].map(([i, l]) => <span key={i} className="bs-build-ln" data-on={i < lit || undefined}>{marked(l)}{'\n'}</span>)}</code></pre>
+            <pre><code>{[...lines.entries()].map(([i, l]) => <span key={i} className="bs-build-ln" data-on={i < lit || undefined} data-now={(i === lit - 1 && lit < lines.length) || undefined}>{marked(l)}{'\n'}</span>)}</code></pre>
           </figure>
         </div>
-        <div className="bs-build-made">
+        <div className="bs-build-made" data-lit={lit}>
           <div className="bs-build-screen"><Shot media={block.media} kind={product.kind} active={lit >= lines.length} /></div>
           {block.caption && <p className="bs-build-cap pp-cap"><Coded text={block.caption} /></p>}
         </div>

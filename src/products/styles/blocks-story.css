@@ -305,16 +305,23 @@
 /* build, feeds and diagrams (see blocks-story.css for what the story blocks share). */
 
 /* ---- build: code lighting line by line beside the screen it makes ---- */
-.bs-build-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--gap-split); align-items: center; margin-top: var(--flow-label); }
+.bs-build { --rest: color-mix(in oklab, var(--ground) 68%, var(--acc)); }
+.bs-build-grid { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: var(--gap-split); align-items: stretch; margin-top: var(--flow-label); }
+.bs-build-words { display: flex; flex-direction: column; }
+.bs-build-words > .bs-body { margin-bottom: auto; }
 .bs-build-words > .bs-head { margin-top: 0; }
-.bs-build-code { margin: var(--sp-28) 0 0; padding: var(--sp-16) var(--sp-18); border-radius: var(--r-12); background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line); overflow-x: auto; }
-.bs-build-code figcaption { margin-bottom: var(--sp-8); }
-.bs-build-code pre { margin: 0; font-family: var(--mono); font-size: clamp(0.6875rem, 0.95vw, 0.8125rem); line-height: var(--lh-code); color: var(--dim); }
-.bs-build-code b { font-weight: var(--w-medium); color: var(--ink); }
+.bs-build-code { margin: var(--sp-28) 0 0; overflow-x: auto; }
+.bs-build-code figcaption { margin-bottom: var(--sp-10); color: var(--acc); }
+.bs-build-code pre { margin: 0; font-family: var(--mono); font-size: clamp(0.75rem, 1.22vw, 1.125rem); line-height: var(--lh-code); }
+.bs-build-code b { font-weight: var(--w-medium); }
 .bs-build-code i { font-style: normal; color: var(--acc); }
-.bs-build-ln { opacity: 0.35; transition: opacity var(--t-400); }
-.bs-build-ln[data-on] { opacity: 1; }
-.bs-build-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-14); background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line); }
+/* a line not reached yet is off; the one being drawn is a bar of the product's colour, sweeping in from the left */
+.bs-build-ln { display: block; width: max-content; min-width: 100%; padding: 0 var(--sp-8); margin-left: calc(var(--sp-8) * -1); background: linear-gradient(var(--acc) 0 0) 0 0 / 0 100% no-repeat; transition: background-size var(--t-350) var(--ease), color var(--t-250); }
+.bs-build-ln:not([data-on]), .bs-build-ln:not([data-on]) i { color: var(--rest); }
+.bs-build-ln[data-now], .bs-build-ln[data-now] i { color: var(--on-acc); }
+.bs-build-ln[data-now] { background-size: 100% 100%; }
+.bs-build-made { display: flex; flex-direction: column; }
+.bs-build-screen { position: relative; aspect-ratio: 13 / 10; overflow: hidden; }
 .bs-build-screen > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .bs-build-cap { margin-top: var(--sp-14); }
 @media (max-width: 899px) { .bs-build-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-32); } }
