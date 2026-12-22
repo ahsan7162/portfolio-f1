@@ -108,6 +108,12 @@
 .bc-code-pre b { --on: 1; position: relative; isolation: isolate; padding: 0.12em 0.32em; margin-right: 0.08em; font-weight: var(--w-medium); color: color-mix(in oklab, var(--on-acc) calc(var(--on) * 100%), var(--ink)); }
 .bc-code-pre b::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--acc); transform-origin: 0 50%; transform: scaleX(var(--on)); }
 .bc-code-pre i { font-style: normal; color: var(--acc); }
+/* the name pointed at and the frame it draws, both in bone (Code.tsx) */
+.bc-code-pre b::before, .bc-part { transition: background-color var(--t-150), box-shadow var(--t-150), color var(--t-150); }
+.bc-code-pre b[data-hot] { color: var(--ground); }
+.bc-code-pre b[data-hot]::before { background: var(--ink); transform: none; }
+.bc-part[data-hot] { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); color: var(--ink); }
+.bc-part[data-leaf][data-hot], .bc-part[data-leaf] + [data-leaf][data-hot] { background: var(--ink); color: var(--ground); box-shadow: none; }
 .bc-code-result { min-width: 0; }
 /* the program's parts: a frame for each that holds others, a solid for each that does not */
 .bc-parts { display: grid; min-height: 340px; }
