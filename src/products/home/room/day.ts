@@ -1,7 +1,7 @@
 // The day in the room: one GSAP timeline of four days, a different game each night, on a loop.
 // Every tween moves a number in one state object; render() turns that object into the drawing.
 import { gsap } from '../../motion';
-import { CLAUDE, CODE, CODE_STEP, CODE_TOP, CODEX } from './Scene';
+import { CLAUDE, CODE, CODE_STEP, CODE_TOP, CODEX, FACADE_AT, FEET, onFloor, SEAM, SIGN_AT, STREET, VP, WALL_DEPTH, WORLD } from './plan';
 
 export type Act = 'sleep' | 'eat' | 'code' | 'watch' | 'play';
 export const ACTS: { id: Act; name: string }[] = [
@@ -18,12 +18,27 @@ const START = {
   cx: 395, cy: 468, cface: 1, cpose: 3, chang: 0, hop: 0, heart: 0, meow: 0,
   // the room: daylight, the sun and moon across the window, lamps, screens
   day: 0, sun: 0, moon: 0.35, dawn: 0, blanket: 0, alarm: 0, rice: 1,
-  mon: 0, mMode: 1, code: 0, aiA: 0, aiB: 0, zoom: 0, tv: 0, tMode: 0, tT: 0, wheel: 0, flash: 0, lampF: 0, lampB: 0,
+  mon: 0, mMode: 1, code: 0, aiA: 0, aiB: 0, zoom: 0, tv: 0, tMode: 0, tT: 0, wheel: 0, flash: 0, lampF: 0, lampB: 1, pend: 1,
+  // the camera: the middle of the shot and its width. `out` takes it from the room (0) back through the window to the
+  // street (1), `crane` lifts it to the roof while the footer scrolls in, and look is the pointer, which leans the eye.
+  vx: 505, vy: 396, vw: 1220, out: 1, crane: 1, look: 0, lookY: 0, torch: 0,
   // where the pointer is, in the drawing's units (the cat watches it)
   px: 800, py: 300,
 };
 export type State = typeof START;
 type Pose = Partial<State>;
+
+/** The shots, one for each part of the day: the middle of the frame and its width, in the drawing's units. */
+const SHOT = {
+  bed: { vx: 505, vy: 396, vw: 1220 },
+  table: { vx: 690, vy: 444, vw: 960 },
+  desk: { vx: 920, vy: 430, vw: 1060 },
+  screen: { vx: 962, vy: 346, vw: 510 },
+  sunset: { vx: 735, vy: 388, vw: 1340 },
+  couch: { vx: 1240, vy: 436, vw: 1000 },
+  match: { vx: 1330, vy: 452, vw: 860 },
+  race: { vx: 1005, vy: 384, vw: 640 },
+} satisfies Record<string, Pose>;
 export const initialState = (): State => ({ ...START });
 
 // Arms are placed by where the hands should be: a two-bone solve from the shoulder.
@@ -100,12 +115,14 @@ export function buildLoop(S: State): Loop {
 }
 
 function day(tl: gsap.core.Timeline, loop: Loop, S: State, t0: number, game: (typeof GAMES)[number], last: boolean) {
-  const a = (t: number) => t0 + t;
+  // the day proper starts once the camera has come in from the street
+  const a = (t: number) => t0 + 3.6 + t;
   const to = (vars: Pose, at: number, duration = 0.5, ease?: string) => { tl.to(S, { ...vars, duration, ...(ease && { ease }) }, at); };
   const set = (vars: Pose, at: number) => { tl.set(S, vars, at); };
   const clock = (at: number, h: number, m: number) => { loop.clock.push([at, h * 60 + m]); };
   const doing = (at: number, act: Act, text: string) => { loop.doing.push([at, act, text]); };
   const mark = (at: number, act: Act) => { loop.marks.push([at, act]); };
+  const shoot = (shot: Pose, at: number, duration: number, ease = 'sine.inOut') => { to(shot, at, duration, ease); };
 
   let me = 262;
   const walk = (x: number, at: number, speed = 120) => {
@@ -136,14 +153,30 @@ function day(tl: gsap.core.Timeline, loop: Loop, S: State, t0: number, game: (ty
     return at + d;
   };
 
-  // Night: the phone, then sleep. The moon crosses the window; dawn comes up at six.
-  clock(a(0), 1, 30);
-  doing(a(0), 'sleep', 'Asleep');
-  mark(a(0.2), 'sleep');
-  to(LIE, a(1.6), 0.7);
-  to({ phone: 0 }, a(1.8), 0.3);
-  set({ sleep: 1 }, a(2.1));
-  to({ moon: 1 }, a(0), 6.6, 'none');
+  // The camera: a shot for each part of the day, a slow push in while it holds, and a tracking move between them.
+  shoot({ vx: 490, vy: 402, vw: 1130 }, a(0.4), 9);
+  shoot(SHOT.table, a(9.9), 2.7);
+  shoot({ vx: 694, vy: 452, vw: 880 }, a(12.7), 4.7);
+  shoot(SHOT.desk, a(17.5), 2.8);
+  shoot(SHOT.screen, a(20.4), 1.7, 'power3.inOut');
+  shoot(SHOT.sunset, a(29.4), 1.9, 'power3.inOut');
+  shoot(SHOT.couch, a(31.5), 3.7);
+  shoot({ vx: 1285, vy: 446, vw: 900 }, a(35.4), 6.6);
+
+  // Night. From the street in through my window: I'm still on the phone. Then the lights go off, one by one, and the
+  // moon has the room; it crosses the window, and dawn comes up at six.
+  clock(t0, 1, 24);
+  doing(t0, 'sleep', 'One last scroll');
+  mark(t0 + 0.4, 'sleep');
+  to({ out: 0 }, t0 + 0.7, 4.3, 'power2.inOut');
+  to({ pend: 0 }, a(1.75), 0.12, 'none');
+  to({ lampB: 0 }, a(2.3), 0.12, 'none');
+  clock(a(2.3), 1, 30);
+  doing(a(2.3), 'sleep', 'Asleep');
+  to(LIE, a(1.8), 0.6);
+  to({ phone: 0 }, a(1.6), 0.3);
+  set({ sleep: 1 }, a(2.6));
+  to({ moon: 1 }, a(1), 5.6, 'none');
   set({ sun: 0 }, a(0));
   to({ dawn: 1 }, a(5.4), 1.4);
   to({ day: 1 }, a(6), 2.2, 'sine.inOut');
@@ -247,6 +280,7 @@ function day(tl: gsap.core.Timeline, loop: Loop, S: State, t0: number, game: (ty
   to(DESK_UP, a(29.1), 0.5, 'back.out(1.4)');
   to({ zoom: 0 }, a(29.5), 1.5, 'power3.inOut');
   to(DESK, a(30.1), 0.4);
+  to({ pend: 1 }, a(30.6), 0.5);
   clock(a(31), 18, 30);
 
   // The couch. The show, the next episode, and the question.
@@ -287,6 +321,8 @@ function day(tl: gsap.core.Timeline, loop: Loop, S: State, t0: number, game: (ty
   if (game.couch) {
     const lean = game === GAMES[0] ? PAD_LEAN : PAD;
     set({ pad: 1 }, a(42.5));
+    shoot(SHOT.match, a(42.5), 2);
+    shoot({ vx: 1345, vy: 454, vw: 800 }, a(44.6), 4.8);
     to(lean, a(42.5), 0.4);
     set({ tMode: game === GAMES[0] ? 5 : 6 }, a(42.7));
     mark(a(42.7), 'play');
@@ -310,6 +346,12 @@ function day(tl: gsap.core.Timeline, loop: Loop, S: State, t0: number, game: (ty
     to({ ...SOFA, ...STAND, x: 1300 }, a(42.7), 0.4);
     const back = walk(892, a(43.1));
     to({ face: 1 }, back, 0.16);
+    // the lamps go down: the screen lights the game
+    to({ lampF: 0, pend: 0.12 }, a(43.4), 0.9);
+    shoot({ ...SHOT.desk, vx: 1010 }, a(42.9), back - a(42.9) - 0.5);
+    shoot(SHOT.race, back - 0.4, 1.8);
+    shoot({ vw: 570 }, back + 1.5, 5.2);
+    to({ pend: 1 }, back + 6.9, 0.3);
     to(pose, back, 0.45);
     to({ mon: 1 }, back, 0.4);
     set({ mMode: racing ? 4 : 5 }, back + 0.1);
@@ -335,20 +377,23 @@ function day(tl: gsap.core.Timeline, loop: Loop, S: State, t0: number, game: (ty
   to({ head: 0 }, end + 0.5, 0.3);
   const atBed = walk(445, end + 0.5, 140);
   to({ lampF: 0 }, end + 1.4, 0.4);
+  shoot(SHOT.bed, end + 0.2, atBed - end + 1);
   to({ lampB: 1 }, atBed - 0.8, 0.3);
   to({ face: 1 }, atBed, 0.16);
   to(LIE_PHONE, atBed, 0.7);
   to({ blanket: 0 }, atBed + 0.3, 0.5);
   set({ phone: 1 }, atBed + 0.6);
-  to({ lampB: 0 }, atBed + 1.4, 0.4);
   to({ rice: 1 }, atBed + 1, 0.6);
   c = catJump(cat.x + 30, 560, end + 1);
   c = catWalk(452, c + 0.1, 190);
   c = catJump(395, 468, c + 0.05);
   set({ cpose: 3, cface: 1 }, c);
-  const finish = Math.max(atBed + 2, c + 0.6);
+  // out through the window again, and the street has me as one light among the others
+  const finish = Math.max(atBed + 5.2, c + 0.6);
+  to({ out: 1 }, atBed + 1.1, 4, 'power2.inOut');
+  doing(atBed + 0.6, 'sleep', 'One last scroll');
   to({ moon: 0.35 }, a(31.6), finish - a(31.6), 'none');
-  if (last) clock(finish, 1, 30);
+  if (last) clock(finish, 1, 24);
   return finish;
 }
 
@@ -377,26 +422,41 @@ export function nextMark(loop: Loop, act: Act, now: number) {
   return Math.min(...times.filter(t => t > now + 0.3));
 }
 
-export type Ui = { root: HTMLElement; time: HTMLElement; doing: HTMLElement; acts: HTMLElement[]; narrow: { on: boolean; w: number } };
+type Layer = { el: SVGSVGElement; x: number; y: number; unit: number };
+export type Ui = { root: HTMLElement; time: HTMLElement; doing: HTMLElement; acts: HTMLElement[]; narrow: { on: boolean; w: number; h: number } };
 
-// The camera's framings, in the drawing's units: x, y, width, height.
-const FULL = [0, 120, 1600, 460], WIDE = [0, 150, 1600, 430], NEAR = [690, 253, 640, 184], NEAR_PHONE = [888, 246, 282, 202.2];
+/** On phones, the framing that follows me and the close one on the screen. */
+const PHONE = { vy: 365, vw: 600 }, PHONE_CLOSE = { vx: 1003, vy: 352, vw: 326 };
+/** The shot from the street: my window in the middle of the building. */
+const STREET_SHOT = { vx: 800, vy: 330, vw: 5200, phone: 3400 };
+/** The stage's height over its width the shots are framed for (home.css). A shorter stage sees more to the sides, never less of the room's height. */
+const TALL = 600 / 1600;
+/** How much the floor's scale grows for each unit nearer the camera than the line the furniture stands on. */
+const SLOPE = (1 - WALL_DEPTH) / (FEET - SEAM);
+const mix = (from: number, to: number, k: number) => from + (to - from) * k;
+/** A steady random number, 0 to 1, for a whole number. */
+const chance = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 
 /** The drawing, from the state. Writes only what changed. */
-export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
+export function makeRender(stage: HTMLElement, S: State, loop: Loop, ui: Ui) {
   const R: Record<string, SVGElement> = {};
-  svg.querySelectorAll<SVGElement>('[data-r]').forEach(el => { R[el.dataset.r!] = el; });
-  const joints = Array.from(svg.querySelectorAll<SVGGElement>('[data-j]'), g => {
+  stage.querySelectorAll<SVGElement>('[data-r]').forEach(el => { R[el.dataset.r!] = el; });
+  const joints = Array.from(stage.querySelectorAll<SVGGElement>('[data-j]'), g => {
     const [ax, ay] = g.dataset.at!.split(',').map(Number);
     return { g, k: g.dataset.j!, ax, ay };
   });
-  const lines = Array.from(svg.querySelectorAll<SVGRectElement>('[data-code]'), r => ({ r, w: Number(r.dataset.code), i: Math.round((Number(r.getAttribute('y')) - CODE_TOP) / CODE_STEP) }));
-  const msgs = Array.from(svg.querySelectorAll<SVGTextElement>('[data-msg]'), el => {
+  const lines = Array.from(stage.querySelectorAll<SVGRectElement>('[data-code]'), r => ({ r, w: Number(r.dataset.code), i: Math.round((Number(r.getAttribute('y')) - CODE_TOP) / CODE_STEP) }));
+  const msgs = Array.from(stage.querySelectorAll<SVGTextElement>('[data-msg]'), el => {
     const pane = el.dataset.msg!, text = el.dataset.text!;
     return { el, pane, text, i: (pane === 'a' ? CLAUDE : CODEX).indexOf(text) };
   });
-  const zs = Array.from(svg.querySelectorAll<SVGTextElement>('[data-z]'));
-  const players = Array.from(svg.querySelectorAll<SVGCircleElement>('[data-p]'));
+  const zs = Array.from(stage.querySelectorAll<SVGTextElement>('[data-z]'));
+  const shafts = Array.from(stage.querySelectorAll<SVGPathElement>('[data-shaft]'));
+  const motes = Array.from(stage.querySelectorAll<SVGCircleElement>('[data-dust]'));
+  const windows = Array.from(stage.querySelectorAll<SVGRectElement>('[data-lit]'));
+  const layers = Object.fromEntries(Array.from(stage.querySelectorAll<SVGSVGElement>('[data-layer]'), el => [el.dataset.layer!, { el, x: 0, y: 0, unit: 0 }])) as Record<'wall' | 'floor' | 'mid' | 'street' | 'panes' | 'sign', Layer>;
+  const letters = Array.from(stage.querySelectorAll<SVGGElement>('[data-letter]'));
+  const players = Array.from(stage.querySelectorAll<SVGCircleElement>('[data-p]'));
 
   const seen = new WeakMap<Element, Record<string, string>>();
   const put = (el: Element | undefined, attr: string, v: string) => {
@@ -412,12 +472,52 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
   const tr = (el: Element | undefined, v: string) => put(el, 'transform', v);
   const text = (el: Element | undefined, v: string) => { if (el && el.textContent !== v) el.textContent = v; };
 
-  let lit = -1, rimAt = -1, code = -1, cam = -1, shown = '', inClose = false, drawn = '', sized = '', moved = '';
+  let lit = -1, rimAt = -1, code = -1, cam = -1, shown = '', width = 0;
+  let last = [0, 0, 0], sharp = [0, 0, 0, 0];
+
+  /** Draws a layer again: which part of the world, at how many pixels to a unit. The one costly step, so it's rare. */
+  const draw = (l: Layer, [x, y, w, h]: readonly number[], unit: number) => {
+    Object.assign(l, { x, y, unit });
+    l.el.setAttribute('viewBox', `${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)}`);
+    l.el.style.width = `${(w * unit).toFixed(1)}px`;
+    l.el.style.height = `${(h * unit).toFixed(1)}px`;
+  };
   const angle: Record<string, number> = {};
 
   return function render() {
     const T = loop.tl.totalTime(), t = T;
     const local = T % loop.length;
+
+    // The camera. On phones it follows me: it eases after me as I walk, and jumps when I'm far off (a skip, the first frame).
+    const phone = ui.narrow.on, W = ui.narrow.w || 1, H = ui.narrow.h;
+    let vx = S.vx, vy = S.vy, vw = S.vw;
+    if (phone) {
+      const target = Math.min(1300, Math.max(300, S.x));
+      cam = cam < 0 || Math.abs(target - cam) > 150 ? target : cam + (target - cam) * 0.12;
+      vx = mix(cam, PHONE_CLOSE.vx, S.zoom); vy = mix(PHONE.vy, PHONE_CLOSE.vy, S.zoom); vw = mix(PHONE.vw, PHONE_CLOSE.vw, S.zoom);
+    } else {
+      cam = -1;
+      vw *= Math.max(1, (TALL * W) / H);
+    }
+    // Out to the street: the width grows by a steady factor, which reads as a steady speed, and the middle slides with it.
+    const room = vw;
+    if (S.out > 0) {
+      const far = phone ? STREET_SHOT.phone : STREET_SHOT.vw * Math.max(1, (TALL * W) / H);
+      vw = room * (far / room) ** S.out;
+      const p = (vw - room) / (far - room);
+      vx = mix(vx, STREET_SHOT.vx, p); vy = mix(vy, STREET_SHOT.vy, p) - S.crane * 720 * p;
+    }
+    vy += S.crane * 46 * (1 - S.out);
+    // where the eye is, from the middle of the room: it drifts a little, as a held camera does, and leans with the pointer
+    const far = vw / room;
+    const eyeX = vx - VP[0] + (S.look * 110 + 16 * Math.sin(t * 0.31) + 7 * Math.sin(t * 0.83)) * far;
+    const eyeY = vy - 366 + (S.lookY * 60 + 7 * Math.sin(t * 0.43)) * far + S.crane * 120 * (1 - S.out);
+    const K = W / vw;
+    /** A layer's scale: near ones grow faster as the camera moves in. */
+    const scaleAt = (depth: number) => K * (1600 / vw) ** ((depth - 1) * (phone ? 0 : 0.55));
+    const wallK = scaleAt(WALL_DEPTH);
+    /** Where a point of the wall shows, in the furniture's units. */
+    const fromWall = (x: number) => vx + ((x - vx - eyeX * (WALL_DEPTH - 1)) * wallK) / K;
 
     // daylight: one number, every colour follows (room.css)
     if (Math.abs(S.day - lit) > 0.002) { lit = S.day; ui.root.style.setProperty('--day', lit.toFixed(3)); }
@@ -431,10 +531,45 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
     tr(R.sun, `translate(${n2(sunX)} ${n2(sunY)})`);
     tr(R.moon, `translate(${n2(moonX)} ${n2(moonY)})`);
     op(R.stars, 1 - S.day); op(R.lit, 1 - S.day); op(R.dawn, S.dawn);
-    const sunLight = S.day * Math.sin(Math.PI * S.sun), moonLight = (1 - S.day) * Math.sin(Math.PI * S.moon) * 0.8;
-    const shift = (235 - (sunLight > moonLight ? sunX : moonX)) * 0.9;
-    put(R.beam, 'd', `M146 366 L334 366 L${n2(334 + shift)} 560 L${n2(146 + shift)} 560 Z`);
-    op(R.beam, Math.max(sunLight, moonLight));
+    op(R.cloudA, 0.9 - 0.5 * S.day); tr(R.cloudA, `translate(${n2(100 + ((t * 5 + 90) % 270))} 0)`);
+    op(R.cloudB, 0.8 - 0.4 * S.day); tr(R.cloudB, `translate(${n2(90 + ((t * 3.1 + 200) % 300))} 0)`);
+    // beyond the glass, what is further keeps up with the camera more
+    tr(R.far, `translate(${n2(eyeX * 0.09)} 0)`); tr(R.cityFar, `translate(${n2(eyeX * 0.055)} 0)`); tr(R.cityNear, `translate(${n2(eyeX * 0.025)} 0)`);
+    put(R.plane, 'cx', n2(120 + ((t * 5.2) % 240))); put(R.plane, 'cy', n2(192 - ((t * 5.2) % 240) * 0.09)); op(R.plane, (1 - S.day) * (t % 1.5 < 0.14 ? 1 : 0.22));
+    op(R.mast, (1 - S.day) * (t % 2.6 < 1.2 ? 0.9 : 0.15));
+    windows.forEach((el, i) => op(el, chance(Math.floor(t / 6 + i * 0.37) + i * 13) > 0.28 ? 0.62 : 0.08));
+    const breeze = 0.9 * Math.sin(t * 0.7) + 0.4 * Math.sin(t * 1.9);
+    tr(R.curtL, `translate(0 140) skewX(${n2(breeze)}) translate(0 -140)`); tr(R.curtR, `translate(0 140) skewX(${n2(breeze * 0.8 - 0.4)}) translate(0 -140)`);
+
+    // what the sun or the moon lays into the room: shafts from the panes, their shape on the bed and on the floor
+    const sunLight = S.day * Math.sin(Math.PI * S.sun), moonLight = (1 - S.day) * Math.sin(Math.PI * S.moon) * (0.72 + 0.12 * Math.sin(t * 0.5));
+    // the lamps drown the moon: it takes the room over when they go off
+    const beam = Math.max(sunLight, moonLight * (1 - 0.75 * Math.max(S.lampB, S.pend))), shift = 46 + (235 - (sunLight > moonLight ? sunX : moonX)) * 0.8;
+    const panes = [[168, 261], [269, 362]].map(p => p.map(fromWall));
+    shafts.forEach((el, i) => {
+      put(el, 'd', panes.map(([l, r]) => {
+        const e = (i - 1) * 7, end = (x: number) => 265 + (x - 265) * 1.42 + shift;
+        return `M${n2(l + e)} 184 L${n2(r - e)} 184 L${n2(end(r) - e * 2)} 620 L${n2(end(l) + e * 2)} 620 Z`;
+      }).join(' '));
+      op(el, beam);
+    });
+    const onBed = panes.map(([l, r]) => {
+      const at = (x: number, y: number) => n2(265 + (x - 265) * 1.12 + shift * ((y - 370) / 190));
+      return `M${at(l, 424)} 424 L${at(r, 424)} 424 L${at(r, 486)} 486 L${at(l, 486)} 486 Z`;
+    }).join(' ');
+    for (const el of [R.bedSunA, R.bedSunB]) { put(el, 'd', onBed); op(el, beam); }
+    put(R.fSun, 'd', [[168, 261], [269, 362]].map(([l, r]) => {
+      const at = (x: number, y: number) => `${n2(onFloor(x + shift * 0.9, y))} ${y}`;
+      return `M${at(l, 578)} L${at(r, 578)} L${at(r, 632)} L${at(l, 632)} Z`;
+    }).join(' '));
+    op(R.fSun, beam);
+    motes.forEach((el, i) => {
+      const own = chance(i), p = (chance(i + 50) + t * (0.008 + 0.012 * own)) % 1, sway = 9 * Math.sin(t * 0.5 + i * 2.1);
+      const lamp = i % 3 === 0 && S.lampF > 0;
+      put(el, 'cx', n2(lamp ? 1323 + (own - 0.5) * (60 + 170 * p) + sway : mix(panes[0][0], panes[1][1], own) + (shift + (own - 0.5) * 90) * p + sway));
+      put(el, 'cy', n2(lamp ? 280 + 230 * p : 210 + 390 * p));
+      op(el, Math.sin(Math.PI * p) * (0.45 + 0.4 * Math.sin(t * 1.3 + i * 1.7)) * (lamp ? S.lampF * 0.8 : beam));
+    });
 
     // clocks
     const min = clockAt(loop, local), now = hhmm(min);
@@ -457,12 +592,28 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
     tr(R.wheel, `translate(962 420) scale(${n2(0.6 + 0.4 * S.wheel)}) translate(-962 -420)`);
 
     // light
-    op(R.monGlow, S.mon * (1 - 0.65 * S.day));
-    const tm = Math.round(S.tMode);
+    const tm = Math.round(S.tMode), dusk = 1 - 0.4 * S.day;
     const flicker = tm === 2 || tm >= 5 ? 0.82 + 0.18 * Math.sin(t * 7.3) * Math.sin(t * 2.9) : 1;
-    op(R.tvGlow, S.tv * flicker * (1 - 0.6 * S.day));
-    op(R.pcGlow, (0.3 + 0.5 * S.mon) * (1 - 0.6 * S.day));
-    op(R.floorGlow, S.lampF); op(R.floorBulb, S.lampF); op(R.floorCone, S.lampF * 0.8); op(R.bedGlow, S.lampB); op(R.bedCone, S.lampB * 0.8);
+    const tv = S.tv * flicker * dusk, mon = S.mon * dusk, pc = (0.3 + 0.5 * S.mon) * dusk, pend = S.pend * dusk;
+    // on the wall, behind everything
+    op(R.wWin, Math.max(sunLight * 0.95, beam * 0.34) + S.dawn * 0.3);
+    // from the street the lamps fill the whole window
+    op(R.wLamps, Math.max(S.lampB, pend) * (0.16 + 0.62 * S.out));
+    op(R.wBed, S.lampB); op(R.wPend, pend * (0.62 + 0.38 * S.out)); op(R.wMon, mon); op(R.wLamp, S.lampF * 0.46); op(R.wTv, tv * 0.95); op(R.wPc, pc * 0.6);
+    // on the floor
+    op(R.fBed, S.lampB * 0.7); op(R.fPend, pend * 0.75); op(R.fMon, mon * 0.6); op(R.fLamp, S.lampF * 0.7); op(R.fTv, tv * 0.9); op(R.fPc, pc);
+    // in the air, and over what stands in it
+    op(R.monGlow, mon * 0.5); op(R.tvGlow, tv * 0.42); op(R.pcGlow, pc);
+    // the pointer is a light in the room, brightest at night
+    const torch = S.torch * (1 - 0.7 * S.day);
+    if (torch > 0) {
+      const onWall = vx + eyeX * (WALL_DEPTH - 1) + ((S.px - vx) * K) / wallK;
+      put(R.wTorch, 'cx', n2(onWall)); put(R.wTorch, 'cy', n2(S.py)); put(R.torch, 'cx', n2(S.px)); put(R.torch, 'cy', n2(S.py));
+      put(R.fTorch, 'cx', n2(S.px + eyeX * 40 * SLOPE)); put(R.fTorch, 'cy', '600');
+    }
+    op(R.wTorch, torch * 0.8); op(R.torch, torch * 0.75); op(R.fTorch, torch * 0.7 * Math.max(0, Math.min(1, (S.py - 330) / 200)));
+    op(R.pendCone, pend * 0.75); op(R.pendGlow, pend * 0.6); op(R.bulb, S.pend);
+    op(R.floorGlow, S.lampF * 0.42); op(R.floorBulb, S.lampF); op(R.floorCone, S.lampF * 0.55); op(R.bedGlow, S.lampB); op(R.bedCone, S.lampB * 0.8);
 
     // the monitor
     op(R.monOn, S.mon);
@@ -486,6 +637,9 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
       for (const l of lines) put(l.r, 'width', n2(l.i < whole ? l.w : l.i === whole ? l.w * (typed % 1) : 0));
       tr(R.code, `translate(0 ${n2(-Math.max(0, whole - 12) * CODE_STEP)})`);
     }
+    // on the track, the lights go by over the wall
+    op(R.wSweep, mm === 4 ? S.mon * S.sway * 0.7 : 0);
+    if (mm === 4) put(R.wSweep, 'cx', n2(1290 - ((t * 420) % 560)));
     if (mm === 4) { tr(R.raceDash, `translate(0 ${n2((t * 40) % 12)})`); op(R.raceWin, 0.45 + 0.55 * S.flash); }
     if (mm === 5) { tr(R.cross, `translate(${n2(1077 + 30 * Math.sin(t * 1.7))} ${n2(344 + 8 * Math.sin(t * 2.3))})`); op(R.aimWin, S.flash); }
 
@@ -527,8 +681,9 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
     angle.handF = -(angle.spine + angle.uarmF + angle.farmF);
     const bob = -2.5 * (1 - Math.abs(sn)) * w;
     tr(R.me, `translate(${n2(S.x)} ${n2(S.y + bob)}) rotate(${n2(S.rot)}) scale(${S.face} 1)`);
+    put(R.meSh, 'cx', n2(S.x + 6 * S.face)); op(R.meSh, 1 - Math.min(1, Math.abs(S.rot) / 30));
     for (const j of joints) tr(j.g, `translate(${j.ax} ${j.ay}) rotate(${n2(angle[j.k])})`);
-    put(R.eye, 'ry', S.sleep > 0.5 || t % 3.9 < 0.12 ? '0.4' : '1.9');
+    tr(R.eye, S.sleep > 0.5 || t % 3.9 < 0.12 ? 'translate(0 -40.8) scale(1 0.08) translate(0 40.8)' : 'scale(1)');
     op(R.spoon, S.spoon); op(R.pad, S.pad); op(R.phone, S.phone); op(R.headset, S.headset);
     zs.forEach((z, i) => {
       const p = (t * 0.45 + i / 3) % 1;
@@ -539,6 +694,7 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
     // the cat
     const cp = Math.round(S.cpose);
     tr(R.cat, `translate(${n2(S.cx)} ${n2(S.cy - Math.sin(Math.PI * S.hop) * 14)}) scale(${S.cface} 1)`);
+    put(R.catSh, 'cx', n2(S.cx)); op(R.catSh, Math.max(0, 1 - (560 - S.cy) / 60));
     op(R.catSit, cp === 0); op(R.catWalk, cp === 1); op(R.catLoaf, cp === 2); op(R.catCurl, cp === 3);
     const frame = Math.floor(Math.abs(S.cx) / 9) % 2;
     op(R.legsA, frame === 0); op(R.legsB, frame === 1);
@@ -548,7 +704,7 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
     op(R.tailHang, S.chang); op(R.tailWrap, 1 - S.chang);
     const head = cp === 2 ? [31, -21] : [8, -44];
     const dx = (S.px - (S.cx + head[0] * S.cface)) * S.cface, dy = S.py - (S.cy + head[1]);
-    const len = Math.hypot(dx, dy) || 1, look = Math.min(1.3, len / 60);
+    const len = Math.hypot(dx, dy) || 1, look = Math.min(0.8, len / 60);
     const eyes = `translate(${n2((dx / len) * look)} ${n2((dy / len) * look * 0.6)})`;
     tr(R.pupS, eyes); tr(R.pupL, eyes);
     const shut = (t + 1.3) % 4.3 < 0.14 ? 0.15 : 1;
@@ -560,36 +716,57 @@ export function makeRender(svg: SVGSVGElement, S: State, loop: Loop, ui: Ui) {
     tr(R.heart, `translate(${n2(S.cx - 6 * S.cface)} ${n2(S.cy - 62 - S.heart * 10)})`); op(R.heart, S.heart);
     put(R.meow, 'x', n2(S.cx)); put(R.meow, 'y', n2(S.cy - (cp === 0 ? 70 : cp === 2 ? 48 : 38) - S.meow * 6)); op(R.meow, S.meow);
 
-    // the camera: the whole room, or on phones a window that follows me; it pushes in on the screen while I code.
-    // It moves by sliding and scaling a layer that is already drawn (no repaint), and redraws sharp once it settles.
-    const W = ui.narrow.w || 1;
-    let base = FULL, layer = FULL;
-    if (ui.narrow.on) {
-      const target = Math.min(1000, Math.max(0, S.x - 300));
-      // eases after me as I walk; jumps when I'm far off (a skip, or the first frame)
-      cam = cam < 0 || Math.abs(target - cam) > 150 ? target : cam + (target - cam) * 0.12;
-      base = [cam, 150, 600, 430];
-      layer = WIDE;
-    } else cam = -1;
-    const near = ui.narrow.on ? NEAR_PHONE : NEAR;
-    const view = S.zoom > 0.001 ? base.map((v, i) => v + (near[i] - v) * S.zoom) : base;
-    if (S.zoom >= 0.995) layer = near;
-    const unit = W / (layer === near ? near[2] : base[2]);
-    const key = layer.map(n2).join(' ');
-    if (key !== drawn) { drawn = key; svg.setAttribute('viewBox', key); }
-    // the layer's size follows the stage's width too, so a resize redraws it at the new size
-    const size = `${(layer[2] * unit).toFixed(1)}x${(layer[3] * unit).toFixed(1)}`;
-    if (size !== sized) {
-      sized = size;
-      svg.style.width = `${(layer[2] * unit).toFixed(1)}px`;
-      svg.style.height = `${(layer[3] * unit).toFixed(1)}px`;
+    // The layers follow the camera by transform alone, each at its own depth, so a move never repaints them. What is drawn
+    // stays at one size and is scaled; the furniture is drawn again, sharp, once a shot holds. The wall and the floor
+    // aren't, so a close shot leaves them a little out of focus.
+    const tall = H / K, held = Math.abs(vw - last[2]) < vw * 0.0014 && Math.abs(vx - last[0]) < 1.4 && Math.abs(vy - last[1]) < 1;
+    last = [vx, vy, vw];
+    if (W !== width) {
+      width = W; sharp = [0, 0, 0, 0];
+      const unit = W / (phone ? 600 : 1100);
+      for (const k of ['wall', 'floor', 'mid'] as const) draw(layers[k], WORLD, unit);
+      for (const k of ['street', 'panes', 'sign'] as const) draw(layers[k], STREET, W / (phone ? 2300 : 3400));
     }
-    const k = W / view[2] / unit;
-    const px = (v: number) => (Math.abs(k - 1) < 0.001 ? Math.round(v * 2) / 2 : v).toFixed(2);
-    const move = `translate(${px(-(view[0] - layer[0]) * (W / view[2]))}px, ${px(-(view[1] - layer[1]) * (W / view[2]))}px) scale(${k.toFixed(4)})`;
-    if (move !== moved) { moved = move; svg.style.transform = move; }
-    const zoomed = S.zoom > 0.02;
-    if (zoomed !== inClose) { inClose = zoomed; ui.root.toggleAttribute('data-zoomed', zoomed); }
+    const mid = layers.mid, inside = !sharp[2] || (vx - vw / 2 >= sharp[0] && vx + vw / 2 <= sharp[0] + sharp[2] && vy - tall / 2 >= sharp[1] && vy + tall / 2 <= sharp[1] + sharp[3]);
+    if (!inside) { sharp = [0, 0, 0, 0]; draw(mid, WORLD, W / (phone ? 600 : 1000)); }
+    else if (held && S.out === 0 && Math.abs(K / mid.unit - 1) > 0.07) {
+      const close = vw < 860;
+      sharp = close ? [vx - vw * 0.65, vy - tall * 0.65, vw * 1.3, tall * 1.3] : [0, 0, 0, 0];
+      draw(mid, close ? sharp : WORLD, K);
+    }
+    const place = (l: Layer, depth: number, k = scaleAt(depth)) => {
+      const x = W / 2 + (l.x - vx - eyeX * (depth - 1)) * k, y = H / 2 + (l.y - vy - eyeY * (depth - 1)) * k;
+      l.el.style.transform = `translate(${n2(x)}px, ${n2(y)}px) scale(${(k / l.unit).toFixed(4)})`;
+    };
+    place(layers.wall, WALL_DEPTH); place(mid, 1);
+    // the floor ties the two together: its far edge stays on the wall's foot and its middle under the furniture
+    const f = layers.floor, stand = H / 2 + (FEET - vy) * K, seam = H / 2 + (SEAM - vy - eyeY * (WALL_DEPTH - 1)) * wallK;
+    const rise = (stand - seam) / (FEET - SEAM), lean = -K * eyeX * SLOPE;
+    f.el.style.transform = `matrix(${[K / f.unit, 0, lean / f.unit, rise / f.unit, W / 2 + K * (f.x - vx) + lean * (f.y - FEET), stand + rise * (f.y - FEET)].map(v => v.toFixed(4)).join(', ')})`;
+
+    // the street, while any of it is in the frame: the neighbours keep their own hours
+    const outside = S.out > 0.02;
+    for (const k of ['street', 'panes', 'sign'] as const) layers[k].el.style.visibility = outside ? '' : 'hidden';
+    if (outside) {
+      const pass = (l: Layer, at: number) => { const near = 1 / (1 - at / Math.max(vw, at * 1.6)); place(l, near, K * near); };
+      pass(layers.street, FACADE_AT); pass(layers.panes, FACADE_AT); pass(layers.sign, SIGN_AT);
+      const open = 1 - Math.min(1, Math.max(0, (S.out - 0.3) / 0.36)), slide = open * open * (3 - 2 * open) * 780;
+      tr(R.paneL, `translate(${n2(-slide)} 0)`); tr(R.paneR, `translate(${n2(slide)} 0)`);
+      op(R.stMine, 0.3 + 0.35 * Math.max(S.lampB, S.pend));
+      const set = 0.62 + 0.38 * Math.sin(t * 4.1) * Math.sin(t * 1.7);
+      op(R.stTv, set); op(R.stTvOn, set * 0.75);
+      const beat = t * 5.2;
+      tr(R.dancerA, `translate(0 ${n2(-9 * Math.abs(Math.sin(beat)))}) rotate(${n2(4.5 * Math.sin(beat))} 690 500)`);
+      tr(R.dancerB, `translate(0 ${n2(-8 * Math.abs(Math.sin(beat + 0.7)))}) rotate(${n2(-5 * Math.sin(beat + 0.4))} 890 500)`);
+      tr(R.stTail, `rotate(${n2(7 * Math.sin(t * 1.7))} -14 -4)`); tr(R.roofTail, `rotate(${n2(9 * Math.sin(t * 1.3))} -14 -4)`);
+      // a car goes by below
+      const car = ((t + 2.4) % 7) / 3.2;
+      put(R.stCar, 'cx', n2(-2600 + 6800 * car)); op(R.stCar, car < 1 ? 0.75 * Math.sin(Math.PI * car) : 0);
+      // one tube is on its way out: it dips now and then, well under three times a second
+      const dip = t % 4.7 < 0.09 || (t % 4.7 > 0.5 && t % 4.7 < 0.62);
+      letters.forEach((el, i) => op(el, i === 3 && dip ? 0.22 : 1));
+      op(R.stSign, dip ? 0.66 : 0.8);
+    }
 
     // the bar under the room
     const [, act, says] = doingAt(loop, local);

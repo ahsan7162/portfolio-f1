@@ -215,10 +215,13 @@
 }
 
 /* Footer */
-.ftr { margin-top: clamp(88px, 14vh, 168px); border-top: var(--stroke) solid var(--line); overflow: hidden; container: ftr / inline-size; }
-/* the room's box (home/room/, styles/room.css): held at its exact size before the drawing loads, so nothing below it moves */
-.rm-stage { position: relative; aspect-ratio: 1600 / 460; }
-.rm-bar { min-height: 64px; padding: var(--sp-16) var(--pad); border-top: var(--stroke) solid var(--line); }
-@container ftr (max-width: 699px) { .rm-stage { aspect-ratio: 600 / 430; } }
+.ftr { margin-top: clamp(88px, 14vh, 168px); overflow: hidden; container: ftr / inline-size; }
+/* the room's box (home/room/, styles/room.css): held at its exact size before the drawing loads, so nothing below it moves.
+   No taller than what's left between the page's bar and the footer's last line, so the whole of it fits one screen */
+.rm-stage { position: relative; height: max(320px, min(37.5cqi, 100svh - clamp(56px, 5vw, 72px) - 76px)); }
+.rm-bar { min-height: 96px; padding: var(--sp-16) var(--pad) var(--sp-20); }
+@container ftr (min-width: 860px) { .rm-bar { margin-top: -96px; } }
+@container ftr (max-width: 859px) { .rm-bar { min-height: 128px; } }
+@container ftr (max-width: 699px) { .rm-stage { height: auto; aspect-ratio: 600 / 430; } }
 .ftr-base { display: flex; justify-content: space-between; gap: var(--sp-20); flex-wrap: wrap; padding: var(--sp-24) var(--pad) var(--sp-32); color: var(--dim); border-top: var(--stroke) solid var(--line); }
 .ftr-base a:hover { color: var(--acc); }

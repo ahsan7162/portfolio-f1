@@ -5,26 +5,31 @@
 .rm {
   --day: 0;
   --mix: calc(var(--day) * 100%);
-  --o: color-mix(in srgb, #2A2A28 var(--mix), #121211);
-  --o2: color-mix(in srgb, #3C3C39 var(--mix), #171716);
-  --o3: color-mix(in srgb, #6E6C65 var(--mix), #22221F);
-  --o4: color-mix(in srgb, #8C8981 var(--mix), #2C2B29);
-  --wd: color-mix(in srgb, #4C4B47 var(--mix), #191918);
+  --o: color-mix(in srgb, #34332F var(--mix), #191817);
+  --o2: color-mix(in srgb, #4A4944 var(--mix), #22211F);
+  --o3: color-mix(in srgb, #7E7B73 var(--mix), #2F2D2A);
+  --o4: color-mix(in srgb, #9A968D var(--mix), #3A3834);
+  --wd: color-mix(in srgb, #67645D var(--mix), #2A2926);
   --sk: color-mix(in srgb, #C9C5BA var(--mix), #8A867D);
   --sk2: color-mix(in srgb, #A9A59B var(--mix), #6E6B64);
   --hr: #0A0A09;
-  --cl: color-mix(in srgb, #E3E0D6 var(--mix), #3E3D3A);
-  --cl2: color-mix(in srgb, #CFCBC0 var(--mix), #33322F);
-  --cl3: color-mix(in srgb, #B5B1A6 var(--mix), #2C2B28);
-  --pn: color-mix(in srgb, #3C3C39 var(--mix), #1E1E1C);
-  --pn2: color-mix(in srgb, #2E2E2B var(--mix), #161615);
+  --cl: color-mix(in srgb, #EFECE2 var(--mix), #4C4A46);
+  --cl2: color-mix(in srgb, #DAD6CB var(--mix), #403E3A);
+  --cl3: color-mix(in srgb, #C6C2B6 var(--mix), #3B3935);
+  --pn: color-mix(in srgb, #4A4945 var(--mix), #282724);
+  --pn2: color-mix(in srgb, #383733 var(--mix), #1C1B1A);
   --sh: color-mix(in srgb, #F7F4EB var(--mix), #55534E);
-  --cat: color-mix(in srgb, #77756E var(--mix), #2E2D2A);
+  --cat: color-mix(in srgb, #8D8A82 var(--mix), #3C3A36);
   --leaf: color-mix(in srgb, #5C5A54 var(--mix), #1A1A18);
   --det: color-mix(in srgb, #5C5A54 var(--mix), color-mix(in srgb, #ECE9DF 22%, transparent));
-  --wall: color-mix(in srgb, #0E0E0D var(--mix), transparent);
-  --base: color-mix(in srgb, #181817 var(--mix), transparent);
-  --floor: color-mix(in srgb, #2A2A28 var(--mix), color-mix(in srgb, #ECE9DF 16%, transparent));
+  --wall: color-mix(in srgb, #1E1D1B var(--mix), #080807);
+  --slat: color-mix(in srgb, #2C2A26 var(--mix), #11100F);
+  --base: color-mix(in srgb, #242421 var(--mix), #0B0B0A);
+  --flr: color-mix(in srgb, #4A4741 var(--mix), #121110);
+  --rug: color-mix(in srgb, #55524B var(--mix), #1C1B19);
+  /* the faces the drawing's fronts turn away from the eye: tops catch the light, sides lose it */
+  --top: color-mix(in srgb, #827E75 var(--mix), #34322E);
+  --side: color-mix(in srgb, #2A2A27 var(--mix), #0D0D0C);
   --wire: color-mix(in srgb, #6E6C65 var(--mix), #2C2B29);
   --hand: color-mix(in srgb, #2A2A28 var(--mix), #0E0E0D);
   --sky1: color-mix(in srgb, #8C8981 var(--mix), #000000);
@@ -32,8 +37,7 @@
   --city: color-mix(in srgb, #3C3C39 var(--mix), #0B0B0A);
   --light: #ECE9DF;
   --sun: #F7F4EB;
-  --lens: color-mix(in srgb, #ECE9DF 24%, transparent);
-  --scr: #141413;
+  --scr: #10100F;
   --code: color-mix(in srgb, #ECE9DF 86%, transparent);
   --code2: color-mix(in srgb, #ECE9DF 36%, transparent);
   --shade: color-mix(in srgb, #000 30%, transparent);
@@ -42,39 +46,70 @@
 }
 
 /* the stage's size is in home.css, so the space is held before this file loads */
-/* the drawing is its own layer: the camera moves it by transform (day.ts), so a camera move never repaints it */
-.rm .rm-stage { overflow: hidden; }
-.rm-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; transform-origin: 0 0; will-change: transform; overflow: hidden; pointer-events: none; }
-.rm:not([data-ready]) .rm-svg { visibility: hidden; }
-@container ftr (max-width: 699px) { .rm-spot { display: none; } }
+/* the drawing is six layers, from the back wall to the sign on the street: the camera moves each by transform (day.ts), so a camera move never repaints them */
+.rm .rm-stage { overflow: hidden; background: var(--ground); }
+.rm-l { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; overflow: hidden; pointer-events: none; }
+.rm:not([data-ready]) .rm-l { visibility: hidden; }
+/* the lens: the frame falls away to the page's black at its edges, so the room has no box around it. */
+.rm .rm-stage::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--ground), transparent 11%),
+    linear-gradient(to top, var(--ground) 1%, color-mix(in srgb, var(--ground) 88%, transparent) 5%, transparent 26%),
+    linear-gradient(to right, var(--ground), transparent 14%, transparent 86%, var(--ground));
+}
+
+/* At a zoom of 90% or 110% the stage's edges land between pixels, and there the browser rounds the layers' clip and the
+   lens's differently, which leaves a bright hairline. These cover it, and have to be layers themselves to line up. */
+.rm::before, .rm-bar::after { content: ''; position: absolute; left: 0; right: 0; top: -2px; z-index: 2; height: 4px; background: var(--ground); pointer-events: none; will-change: transform; }
+@container ftr (min-width: 860px) { .rm-bar::after { top: 94px; } }
 
 /* paint roles */
 /* fine film grain over the whole room: one static tile, so it costs nothing per frame */
 .rm .rm-stage::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.55; mix-blend-mode: soft-light;
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.55; mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* the finish: shade and light laid over the flat paint, as black and white at low alpha, so --day still drives every colour */
 .rm .f-s { fill: var(--shade); }
-.rm .f-sl { fill: none; stroke: var(--shade); stroke-linecap: round; }
 .rm .f-st { fill: none; stroke: var(--shade); stroke-width: 1.6; stroke-linecap: round; }
 .rm .f-h { fill: none; stroke: var(--hl); stroke-width: 1.2; stroke-linecap: round; }
-.rm .f-hf { fill: var(--hl); }
 .rm .f-ao { fill: url(#rm-ao); }
-.rm .f-wallao { fill: url(#rm-wallao); }
-.rm .f-glass { fill: color-mix(in srgb, #FFF calc(3% + var(--day) * 6%), transparent); }
 .rm .f-rim { fill: none; stroke: color-mix(in srgb, var(--light) 60%, transparent); stroke-width: 1; stroke-linecap: round; opacity: var(--rim, 0); }
 /* round things: dark on the side away from the light, and the side that faces a lit screen brightens with it */
 .rm .f-tube { fill: url(#rm-tube); }
 .rm .rim-s { stop-opacity: calc(0.05 + var(--rim, 0) * 0.3); }
 .rm .f-d { fill: none; stroke: var(--det); stroke-width: 1; stroke-linecap: round; }
-.rm .f-bd { fill: none; stroke: color-mix(in srgb, var(--light) 14%, transparent); stroke-width: 0.8; stroke-linecap: round; }
-.rm .f-sheen { fill: none; stroke: color-mix(in srgb, var(--light) 13%, transparent); stroke-width: 2.2; stroke-linecap: round; }
-.rm .f-in { fill: color-mix(in srgb, #FFF 14%, transparent); }
+/* form, over a material (materials.tsx): what shines does it more by day */
+.rm .hi { stop-color: #FFF; stop-opacity: calc(var(--k) * (0.42 + var(--day) * 0.58)); }
+.rm .f-fold { fill: none; stroke: color-mix(in srgb, #000 26%, transparent); stroke-width: 1.8; stroke-linecap: round; }
+.rm .f-crease { fill: color-mix(in srgb, #000 34%, transparent); }
+.rm .wisp { fill: none; stroke-linecap: round; }
+.rm .f-gap { fill: none; stroke: color-mix(in srgb, #000 66%, transparent); stroke-width: 1.2; }
+/* stitching, laces and cords */
+.rm .f-tack { fill: none; stroke: color-mix(in srgb, var(--light) 30%, transparent); stroke-width: 0.5; stroke-dasharray: 1.7 1; }
+.rm .f-lace { fill: none; stroke: var(--sh); stroke-width: 1.5; stroke-linecap: round; }
+.rm .f-cord { fill: none; stroke: var(--cl); stroke-width: 1.3; stroke-linecap: round; } .rm .f-tip { fill: none; stroke: var(--o4); stroke-width: 1.5; stroke-linecap: round; }
+.rm .fringe { fill: none; stroke: var(--cl3); stroke-width: 1; stroke-linecap: round; }
+/* hair, a strand at a time */
+.rm .h-ends { fill: none; stroke: var(--hr); stroke-width: 0.44; stroke-linecap: round; }
+.rm .h-dark { fill: none; stroke: #000; stroke-width: 0.6; stroke-linecap: round; }
+.rm .h-mid { fill: none; stroke: color-mix(in srgb, var(--light) calc(10% + var(--day) * 9%), transparent); stroke-width: 0.36; stroke-linecap: round; }
+.rm .h-bright { fill: none; stroke: color-mix(in srgb, var(--light) calc(20% + var(--day) * 22%), transparent); stroke-width: 0.32; stroke-linecap: round; }
+.rm .nape { stop-color: var(--hr); }
+.rm .eye-w { fill: color-mix(in srgb, var(--light) 82%, var(--hr)); }
+.rm .spec { fill: none; stroke: #0B0B0A; stroke-width: 1.9; stroke-linecap: round; }
+.rm .band { fill: none; stroke: #161615; stroke-width: 4; stroke-linecap: round; }
+.rm .ear { fill: none; stroke: var(--o4); stroke-width: 2.6; }
+.rm .fluff { fill: none; stroke: color-mix(in srgb, var(--cat) 72%, #000); stroke-width: 0.4; stroke-linecap: round; }
+.rm .stripe { fill: none; stroke: color-mix(in srgb, #000 27%, transparent); stroke-width: 2.2; stroke-linecap: round; }
+.rm .ear-in { fill: color-mix(in srgb, #000 26%, transparent); } .rm .muzzle { fill: color-mix(in srgb, #FFF calc(5% + var(--day) * 7%), transparent); }
+.rm .crim { fill: none; stroke: var(--hr); stroke-width: 0.2; stroke-linecap: round; }
+.rm .f-lash { fill: none; stroke: color-mix(in srgb, #000 62%, transparent); stroke-width: 1; stroke-linecap: round; }
+.rm .grain { fill: none; stroke: var(--sk); stroke-width: 1.05; stroke-linecap: round; } .rm .grain-lit { stroke: var(--cl); } .rm .grain-deep { stroke: var(--o4); }
 /* the skyline's roofs catch a little light, so it still reads against the night sky */
 .rm .city { stroke: var(--hl); stroke-width: 0.8; }
 .rm .city-far { opacity: 0.5; }
-.rm .glassb { fill: color-mix(in srgb, var(--light) 7%, transparent); stroke: color-mix(in srgb, var(--light) 30%, transparent); stroke-width: 0.8; }
 .rm .water { fill: color-mix(in srgb, var(--light) 12%, transparent); }
 .rm .f-w { fill: none; stroke: color-mix(in srgb, var(--light) 42%, transparent); stroke-width: 0.6; stroke-linecap: round; }
 .rm .o { fill: var(--o); } .rm .o2 { fill: var(--o2); } .rm .o3 { fill: var(--o3); } .rm .o4 { fill: var(--o4); } .rm .wd { fill: var(--wd); }
@@ -82,25 +117,43 @@
 .rm .cl { fill: var(--cl); } .rm .cl2 { fill: var(--cl2); } .rm .cl3 { fill: var(--cl3); }
 .rm .pn { fill: var(--pn); } .rm .pn2 { fill: var(--pn2); } .rm .sh { fill: var(--sh); } .rm .sh2 { fill: var(--sh); opacity: 0.75; }
 .rm .cat { fill: var(--cat); } .rm .leaf { fill: var(--leaf); } .rm .city { fill: var(--city); }
-.rm .tail { fill: none; stroke: var(--cat); stroke-width: 7; stroke-linecap: round; }
 .rm .det { fill: none; stroke: var(--det); stroke-width: 1.5; stroke-linecap: round; }
 .rm .wire { fill: none; stroke: var(--wire); stroke-width: 1.5; }
 .rm .hand { fill: none; stroke: var(--hand); stroke-width: 2.6; stroke-linecap: round; }
 .rm .eye, .rm .cpup { fill: var(--hr); }
-.rm .brow { fill: none; stroke: var(--hr); stroke-width: 2.6; stroke-linecap: round; }
-.rm .ln { fill: var(--lens); stroke: var(--hr); stroke-width: 2.2; }
-.rm .frl { fill: none; stroke: var(--hr); stroke-width: 2; stroke-linecap: round; }
-.rm .glint { fill: none; stroke: var(--light); stroke-width: 1.4; stroke-linecap: round; opacity: 0.7; }
-.rm .ceye { fill: var(--light); }
-.rm .wall { fill: var(--wall); } .rm .base { fill: var(--base); } .rm .floor { stroke: var(--floor); stroke-width: 1.5; }
+.rm .ceye { fill: color-mix(in srgb, var(--light) 78%, #000); }
+.rm .wall { fill: var(--wall); } .rm .base { fill: var(--base); } .rm .slat { fill: var(--slat); } .rm .flr { fill: var(--flr); } .rm .rug { fill: var(--rug); }
+.rm .top { fill: var(--top); } .rm .side, .rm .under { fill: var(--side); }
+/* light that falls in from outside */
+.rm .shaft { fill: url(#rm-shaft); }
+/* no hard edge: the light spills a little past the panes */
+.rm .patch { fill: color-mix(in srgb, var(--light) 17%, transparent); stroke: color-mix(in srgb, var(--light) 8%, transparent); stroke-width: 9; stroke-linejoin: round; }
+.rm .mote { fill: var(--light); }
+.rm .cloud { opacity: calc(0.4 + var(--day) * 0.6); }
+/* the street outside: always night, so its colours are fixed */
+.rm .st-wall { fill: #1A1917; } .rm .st-roof { fill: #141413; } .rm .st-dark { fill: #050505; } .rm .st-ink { fill: #060605; } .rm .st-box { fill: #171715; }
+.rm .st-ledge { fill: #2B2A26; } .rm .st-sill { fill: #35332E; }
+.rm .st-bar { fill: none; stroke: #0C0C0B; stroke-width: 13; }
+.rm .st-edge { fill: none; stroke: color-mix(in srgb, var(--light) 13%, transparent); stroke-width: 3; }
+.rm .st-rail { fill: none; stroke: color-mix(in srgb, var(--light) 11%, transparent); stroke-width: 2; }
+.rm .st-limb { fill: none; stroke: #060605; stroke-linecap: round; stroke-linejoin: round; }
+.rm .st-stair, .rm .st-roofline { fill: none; stroke: #2B2A27; stroke-width: 9; }
+.rm .st-sheer { fill: color-mix(in srgb, var(--light) 34%, transparent); }
+.rm .st-sheen { fill: color-mix(in srgb, var(--light) 4%, transparent); }
+.rm .st-tube { fill: none; stroke: var(--light); }
+/* the sign: a glass tube, and its light in the air around it */
+.rm .st-neon, .rm .st-halo, .rm .st-gas { font-family: var(--display); font-weight: var(--w-black); font-size: 236px; font-variation-settings: 'wdth' var(--wd-100); text-anchor: middle; stroke-linejoin: round; }
+.rm .st-neon { fill: color-mix(in srgb, var(--light) 5%, transparent); stroke: color-mix(in srgb, var(--light) 74%, #000); stroke-width: 13; }
+/* the gas inside the glass, whiter than the tube around it */
+.rm .st-gas { fill: none; stroke: #FFFDF6; stroke-width: 5.5; }
+.rm .st-halo { fill: color-mix(in srgb, var(--light) 8%, transparent); stroke: color-mix(in srgb, var(--light) 62%, transparent); stroke-width: 20; }
 .rm .sky1 { stop-color: var(--sky1); } .rm .sky2 { stop-color: var(--sky2); }
 .rm .moon, .rm .star { fill: var(--light); } .rm .sun { fill: var(--sun); } .rm .lit { fill: var(--light); opacity: 0.55; }
-.rm .scr { fill: var(--scr); } .rm .code { fill: var(--code); } .rm .code2 { fill: var(--code2); } .rm .led { fill: var(--light); }
+.rm .bezel { fill: #070706; } .rm .scr { fill: var(--scr); } .rm .code { fill: var(--code); } .rm .code2 { fill: var(--code2); } .rm .led { fill: var(--light); }
 .rm .ink { fill: var(--light); } .rm .ink-line { fill: none; stroke: var(--light); stroke-width: 1.2; stroke-linecap: round; }
 .rm .ink-dim { fill: var(--code2); } .rm .ink-dim-line { fill: none; stroke: var(--code2); stroke-width: 1; }
 .rm .fan { fill: none; stroke: color-mix(in srgb, var(--light) 55%, transparent); stroke-width: 2.5; }
 .rm .gl { stop-color: var(--light); }
-.rm .steam { fill: none; stroke: var(--det); stroke-width: 1.6; stroke-linecap: round; }
 .rm .txt { fill: var(--light); font-family: var(--mono); font-weight: 700; letter-spacing: 0.04em; }
 .rm .txt.ink-dim { fill: color-mix(in srgb, var(--light) 58%, transparent); }
 .rm .txt-dark { fill: var(--scr); font-family: var(--mono); font-weight: 700; letter-spacing: 0.04em; }
@@ -109,18 +162,21 @@
 /* the drawing lets clicks through to the objects under it, except on the cat, which answers one */
 .rm-cat { pointer-events: visiblePainted; cursor: pointer; }
 
-/* the objects you can click to skip to their part of the day (pointer only; the bar below is the keyboard way) */
-.rm-spot { position: absolute; border-radius: 10px; cursor: pointer; }
-/* while the camera is pushed in, the spots no longer sit over their objects */
-.rm[data-zoomed] .rm-spot { display: none; }
-.rm-spot:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+/* the objects you can click to skip to their part of the day (pointer only; the bar is the keyboard way) */
+.rm-spot { fill: transparent; pointer-events: all; cursor: pointer; }
+.rm-spot:hover { fill: color-mix(in srgb, var(--ink) 4%, transparent); }
+@container ftr (max-width: 699px) { .rm-spot { display: none; } }
 
-/* the line under the room: what I am doing now, the five parts of the day, and pause */
-.rm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; color: var(--dim); }
-.rm-now { display: flex; gap: 14px; align-items: baseline; color: var(--ink); }
-.rm-now time { font-variant-numeric: tabular-nums; }
+/* over the foot of the frame, as a film's caption: what I am doing now, the five parts of the day, and pause.
+   On the right it keeps clear of the back-to-top button (shell.css .pp-up, 52px) */
+.rm-bar { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; color: var(--dim); }
+.rm-now { display: grid; gap: var(--sp-6); color: var(--ink); }
+.rm-now time { color: var(--dim); font-variant-numeric: tabular-nums; }
+.rm-now span { font-family: var(--display); font-size: clamp(26px, 3cqi, 52px); font-weight: var(--w-black); font-variation-settings: 'wdth' var(--wd-64); line-height: 0.92; letter-spacing: var(--tr-none); word-spacing: 0.08em; }
 .rm-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; list-style: none; }
 .rm-ctrl button { padding: 8px 10px; border-radius: 999px; color: var(--dim); transition: color 0.2s, background-color 0.2s; }
 .rm-ctrl button:hover { color: var(--ink); }
 .rm-ctrl button[aria-current='true'] { color: var(--on-acc); background: var(--acc); }
 .rm-ctrl .rm-pause { margin-left: 8px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+@container ftr (min-width: 860px) { .rm-now span { white-space: nowrap; } .rm-ctrl { flex-wrap: nowrap; margin-right: calc(52px + var(--sp-24)); } }
+@container ftr (max-width: 859px) { .rm-bar { flex-direction: column; align-items: flex-start; } }
