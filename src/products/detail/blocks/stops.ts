@@ -3,12 +3,12 @@
 // the last hands the wheel back to the page. A scroll that stops between two (keys, the scrollbar, a drag) settles on
 // the nearer. Stop 0 is the trigger's start and the last its end.
 import { gsap, type ScrollTrigger } from '../../motion';
-import { isJumping, setWheelGate, stepToY, wheelHand } from '../../scroll';
+import { addWheelGate, isJumping, stepToY, wheelHand } from '../../scroll';
 
-/** Make it before the trigger (pass `moved` as the trigger's onUpdate), then `hold` the trigger; `kill` on cleanup. */
-export function holdStops(count: number) {
+/** `glide` is a move's seconds. Make it before the trigger (pass `moved` as the trigger's onUpdate), then `hold` the trigger; `kill` on cleanup. */
+export function holdStops(count: number, glide = 0.9) {
   let trig: ScrollTrigger | null = null;
-  let busy = false, endedAt = 0, carried = false;
+  let busy = false, endedAt = 0, carried = false, ungate = () => {};
   const wheel = wheelHand();
   const yAt = (t: ScrollTrigger, i: number) => Math.round(t.start + (t.end - t.start) * (i / (count - 1)));
   const at = (t: ScrollTrigger) => ((window.scrollY - t.start) / Math.max(1, t.end - t.start)) * (count - 1);
@@ -16,8 +16,8 @@ export function holdStops(count: number) {
     if (busy) return;
     busy = true;
     const free = () => { busy = false; endedAt = performance.now(); wheel.reset(); };
-    const guard = window.setTimeout(free, 1600);
-    stepToY(yAt(t, i), () => { window.clearTimeout(guard); free(); }, 0.9);
+    const guard = window.setTimeout(free, glide * 1000 + 700);
+    stepToY(yAt(t, i), () => { window.clearTimeout(guard); free(); }, glide);
   };
   const settle = gsap.delayedCall(0.25, () => {
     const t = trig;
@@ -30,7 +30,8 @@ export function holdStops(count: number) {
     moved: () => { settle.restart(true); },
     hold(t: ScrollTrigger) {
       trig = t;
-      setWheelGate(({ deltaY, event }) => {
+      ungate();
+      ungate = addWheelGate(({ deltaY, event }) => {
         if (!(event instanceof WheelEvent) || event.ctrlKey || isJumping()) return true;
         const now = performance.now();
         const { byHand, fresh } = wheel.push(Math.abs(deltaY), now);
@@ -47,7 +48,7 @@ export function holdStops(count: number) {
         return false;
       });
     },
-    kill() { settle.kill(); setWheelGate(null); trig = null; },
+    kill() { settle.kill(); ungate(); trig = null; },
   };
 }
 

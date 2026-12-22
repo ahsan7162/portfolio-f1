@@ -86,9 +86,9 @@ export function wheelHand() {
 /** What a section sees of a wheel gesture. */
 export type Wheel = { deltaY: number; event: Event };
 type Gate = (wheel: Wheel) => boolean;
-let gate: Gate | null = null;
+const gates = new Set<Gate>();
 
-/** A section may take over wheel gestures while it is on screen: its gate returns false to swallow one. */
-export function setWheelGate(fn: Gate | null) { gate = fn; }
-/** Given to the smooth scroller: asks the current gate, if any. */
-export const wheelGate: Gate = wheel => (gate ? gate(wheel) : true);
+/** A section may take over wheel gestures while it is on screen: its gate returns false to swallow one. Returns the removal. */
+export function addWheelGate(fn: Gate) { gates.add(fn); return () => { gates.delete(fn); }; }
+/** Given to the smooth scroller: a gesture passes when no section wants it. */
+export const wheelGate: Gate = wheel => { for (const g of gates) if (!g(wheel)) return false; return true; };

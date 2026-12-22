@@ -6,7 +6,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
-import { isJumping, setWheelGate, stepToY, wheelHand } from '../../scroll';
+import { addWheelGate, isJumping, stepToY, wheelHand } from '../../scroll';
 import { Shot } from '../../stage/Frames';
 import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
@@ -196,7 +196,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         if (busy || isJumping() || p <= 0.002 || p >= 0.998) return;
         glide(dir > 0 ? p > 0.08 : p > 0.92);
       }).pause();
-      setWheelGate(({ deltaY, event }) => {
+      const ungate = addWheelGate(({ deltaY, event }) => {
         const st = triggers[0];
         if (!st || !(event instanceof WheelEvent) || event.ctrlKey || isJumping()) return true;
         const now = performance.now();
@@ -221,7 +221,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
         onRefresh: (self) => { if (self.progress > 0) { measure(); apply(self.progress); } },
       }));
       apply(triggers[0].progress);
-      undoGate = () => { settle.kill(); setWheelGate(null); };
+      undoGate = () => { settle.kill(); ungate(); };
     }
     place.current();
     const undo = startDrift(part, state, place, stop);

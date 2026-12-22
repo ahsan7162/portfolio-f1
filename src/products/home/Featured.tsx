@@ -5,7 +5,7 @@ import { brandVars } from '../brand';
 import { gsap, ScrollTrigger, useGSAP } from '../motion';
 import { pad } from '../format';
 import { Link, productPath } from '../router';
-import { isJumping, setWheelGate, stepToY, wheelHand } from '../scroll';
+import { addWheelGate, isJumping, stepToY, wheelHand } from '../scroll';
 import { Stage, tallyWords } from '../stage/Stage';
 import { FILM_ID, findBlock, KINDS, type Product } from '../types';
 import { toAll } from './Header';
@@ -123,7 +123,7 @@ export function Featured({ items, total }: { items: Product[]; total: number }) 
         stepToY(st.start + (st.end - st.start) * (Math.max(0, Math.min(last, i)) / Math.max(1, last)), () => { window.clearTimeout(guard); free(); });
       };
       stepTo.current = step;
-      setWheelGate(({ deltaY, event }) => {
+      const ungate = addWheelGate(({ deltaY, event }) => {
         const st = trigger.current;
         if (!st || last < 1 || !(event instanceof WheelEvent) || event.ctrlKey || isJumping()) return true;
         const now = performance.now();
@@ -178,7 +178,7 @@ export function Featured({ items, total }: { items: Product[]; total: number }) 
         .from(q(first, '.ft-copy'), { autoAlpha: 0, y: 12, duration: 0.6 }, 0)
         .from(q(first, '.ft-stage-wrap'), { autoAlpha: 0, y: 12, duration: 0.6 }, 0.06);
 
-      return () => { settle.kill(); setWheelGate(null); stepTo.current = null; trigger.current = null; setPinned(false); };
+      return () => { settle.kill(); ungate(); stepTo.current = null; trigger.current = null; setPinned(false); };
     });
 
     // Phones: the products simply follow one another down the page.
