@@ -24,14 +24,15 @@ const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 const two = (n: number) => String(n).padStart(2, '0');
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-/** Steps through `n` states while `run`, holding each for `hold` ms; `rest` is the one to show where nothing moves. */
-function useSteps(n: number, hold: number, run: boolean, rest = 0) {
-  const [at, setAt] = useState(rest);
+/** Steps through `n` states while `run`, holding each for `hold` ms, and on to the next at once each time `again` goes up; `rest` is the one to show where nothing moves. */
+function useSteps(n: number, hold: number, run: boolean, again: number, rest = 0) {
+  const [at, setAt] = useState(rest), [was, setWas] = useState(again);
+  if (was !== again) { setWas(again); if (!reducedMotion()) setAt((at + 1) % n); }
   useEffect(() => {
     if (!run || reducedMotion()) return;
-    const t = window.setInterval(() => setAt(i => (i + 1) % n), hold);
-    return () => clearInterval(t);
-  }, [n, hold, run]);
+    const t = window.setTimeout(() => setAt((at + 1) % n), hold);
+    return () => clearTimeout(t);
+  }, [n, hold, run, at]);
   return at;
 }
 
@@ -133,8 +134,8 @@ const FAN_BARS = [0.36, 0.52, 0.44, 0.66, 0.58, 0.8, 0.72, 1];
 // oxlint-disable-next-line react/no-array-index-key -- a fixed drawing, by place
 const bars = FAN_BARS.map((h, i) => <i key={i} style={v({ '--h': h, '--i': i })} />);
 /** The names roll, one at a time, and whichever is up draws the same thing again. */
-function Fan({ d, run }: { d: Extract<Diagram, { kind: 'fan' }>; run: boolean }) {
-  const at = useSteps(d.to.length, 2200, run);
+function Fan({ d, run, again }: { d: Extract<Diagram, { kind: 'fan' }>; run: boolean; again: number }) {
+  const at = useSteps(d.to.length, 2200, run, again);
   return (
     <div className="bs-dg-fan">
       <ul className="bs-dg-fan-names pp-display">
@@ -153,9 +154,9 @@ function Fan({ d, run }: { d: Extract<Diagram, { kind: 'fan' }>; run: boolean })
 }
 
 /** Lines meet a gate: one is wrong and turned back with the reason, then put right, and what they make appears past it. */
-function Gate({ d, run }: { d: Extract<Diagram, { kind: 'gate' }>; run: boolean }) {
+function Gate({ d, run, again }: { d: Extract<Diagram, { kind: 'gate' }>; run: boolean; again: number }) {
   // 0 written, 1 refused, 2 put right, 3 through; at rest it is through
-  const at = useSteps(4, 1700, run, 3);
+  const at = useSteps(4, 1700, run, again, 3);
   return (
     <div className="bs-dg-gate" data-at={at}>
       <pre className="bs-dg-gate-code">{d.lines.map((l, i) => {
@@ -177,8 +178,8 @@ const Tally = ({ d }: { d: Extract<Diagram, { kind: 'tally' }> }) => (
 );
 
 /** A host's window with one panel in it: the panel's look changes, and nothing outside it does. */
-function Contain({ d, run }: { d: Extract<Diagram, { kind: 'contain' }>; run: boolean }) {
-  const looks = d.looks ?? [], at = useSteps(Math.max(1, looks.length), 2400, run);
+function Contain({ d, run, again }: { d: Extract<Diagram, { kind: 'contain' }>; run: boolean; again: number }) {
+  const looks = d.looks ?? [], at = useSteps(Math.max(1, looks.length), 2400, run, again);
   const [was, setWas] = useState(at), [now, setNow] = useState(at);
   if (now !== at) { setWas(now); setNow(at); }
   return (
@@ -192,20 +193,20 @@ function Contain({ d, run }: { d: Extract<Diagram, { kind: 'contain' }>; run: bo
   );
 }
 
-/** One drawing. `run` is true while its block is on screen. */
-export function Draw({ d, run }: { d: Diagram; run: boolean }) {
+/** One drawing. `run` is true while its block is on screen; each time `again` goes up it plays again, or goes on to its next step. */
+export function Draw({ d, run, again }: { d: Diagram; run: boolean; again: number }) {
   switch (d.kind) {
-    case 'gauge': return <Gauge />;
-    case 'rings': return <Rings />;
-    case 'waffle': return <Waffle />;
+    case 'gauge': return <Gauge key={again} />;
+    case 'rings': return <Rings key={again} />;
+    case 'waffle': return <Waffle key={again} />;
     case 'countdown': return <Countdown run={run} />;
-    case 'gantt': return <Gantt />;
-    case 'candles': return <Candles />;
-    case 'bump': return <Bump />;
-    case 'fan': return <Fan d={d} run={run} />;
+    case 'gantt': return <Gantt key={again} />;
+    case 'candles': return <Candles key={again} />;
+    case 'bump': return <Bump key={again} />;
+    case 'fan': return <Fan d={d} run={run} again={again} />;
     case 'filter': return <Filter d={d} run={run} />;
-    case 'gate': return <Gate d={d} run={run} />;
-    case 'tally': return <Tally d={d} />;
-    case 'contain': return <Contain d={d} run={run} />;
+    case 'gate': return <Gate d={d} run={run} again={again} />;
+    case 'tally': return <Tally key={again} d={d} />;
+    case 'contain': return <Contain d={d} run={run} again={again} />;
   }
 }

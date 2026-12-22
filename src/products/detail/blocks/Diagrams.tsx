@@ -49,7 +49,8 @@ function film({ q, qa, pin }: Motion, root: HTMLElement, shapes: { shape: keyof 
     if (count) count.textContent = String(Math.max(1, Math.round((total * clamp01(p + 1)) * ((Math.min(last, Math.max(0, p)) + 1) / (last + 1)))));
     const now = Math.min(n, Math.max(0, Math.round(p)));
     if (now !== shown) { shown = now; setAt(now); }
-    if (pin) gsap.set(tiles, { autoAlpha: i => clamp01((p - n + 0.34 - i * 0.02) / 0.2) });
+    // the pieces under a tile that isn't there yet still take the pointer
+    if (pin) gsap.set(tiles, { opacity: i => clamp01((p - n + 0.34 - i * 0.02) / 0.2), pointerEvents: p < n ? 'none' : 'auto' });
   };
   // a chart comes alive as it lands and is still again a few seconds later
   const breathe = gsap.timeline({ paused: true }).to({}, { duration: 0.01 }).add(gsap.fromTo({ s: 0 }, { s: 0 }, { s: 1, duration: 0.8, onUpdate() { sway = this.targets()[0].s; } })).add(gsap.fromTo({ s: 1 }, { s: 1 }, { s: 0, duration: 1.2, immediateRender: false, onUpdate() { sway = this.targets()[0].s; } }), 3.2);
@@ -69,8 +70,20 @@ function film({ q, qa, pin }: Motion, root: HTMLElement, shapes: { shape: keyof 
     stops?.kill(); enter.kill(); main.kill(); breathe.kill(); wake.kill();
     delete root.dataset.film;
     if (count) count.textContent = String(total);
-    gsap.set(tiles, { clearProps: 'opacity,visibility' });
+    gsap.set(tiles, { clearProps: 'opacity,pointerEvents' });
   };
+}
+
+/** A tile; its drawing plays again when a mouse comes onto it. */
+function Tile({ t, run }: { t: BlockProps<'diagrams'>['block']['tiles'][number]; run: boolean }) {
+  const [again, setAgain] = useState(0);
+  return (
+    <li className="bs-dg-tile" data-wide={t.wide || undefined} data-big={t.big || undefined} data-tone={t.tone} onPointerEnter={e => { if (e.pointerType === 'mouse') setAgain(n => n + 1); }}>
+      <div className="bs-dg-pic" data-kind={t.draw.kind}><Draw d={t.draw} run={run} again={again} /></div>
+      <h3 className="bs-dg-name">{t.name}</h3>
+      {t.body && <p className="bs-dg-body">{t.body}</p>}
+    </li>
+  );
 }
 
 export function Diagrams({ block }: BlockProps<'diagrams'>) {
@@ -110,11 +123,7 @@ export function Diagrams({ block }: BlockProps<'diagrams'>) {
           <ul className="bs-dg-grid" data-bento={count ? '' : undefined}>
             {count && <li className="bs-dg-tile bs-dg-count"><b className="pp-display" data-count>{count.value}</b><span>{count.label}</span></li>}
             {block.tiles.map(t => (
-              <li key={t.name} className="bs-dg-tile" data-wide={t.wide || undefined} data-big={t.big || undefined} data-tone={t.tone}>
-                <div className="bs-dg-pic" data-kind={t.draw.kind}><Draw d={t.draw} run={run} /></div>
-                <h3 className="bs-dg-name">{t.name}</h3>
-                {t.body && <p className="bs-dg-body">{t.body}</p>}
-              </li>
+              <Tile key={t.name} t={t} run={run} />
             ))}
           </ul>
           </div>

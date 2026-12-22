@@ -476,7 +476,9 @@ li:nth-child(3n + 2) > .bs-feeds-rib .bs-feeds-run { fill: color-mix(in oklab, v
 
 /* ---- diagrams: tiles, each a drawing that fills it ---- */
 .bs-dg-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 18em; gap: 0.8em; list-style: none; margin: 0; padding: 0; }
-.bs-dg-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; grid-column: span 2; border-radius: 1em; }
+.bs-dg-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; grid-column: span 2; border-radius: 1em; transition: box-shadow var(--t-250); }
+/* pointed at, a tile takes the product's line and plays its drawing again (Diagrams.tsx) */
+@media (hover: hover) { .bs-dg-tile:not([data-tone='ink'], .bs-dg-count):hover { box-shadow: inset 0 0 0 var(--stroke) var(--acc); } }
 .bs-dg-tile[data-wide] { grid-column: span 4; }
 .bs-dg-pic { position: relative; flex: 1; min-height: 0; }
 .bs-dg-name { margin: 0; padding: 0 1.25em; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: max(1.2em, var(--fs-16)); letter-spacing: var(--tr-lede); line-height: var(--lh-snug); }
@@ -495,6 +497,7 @@ li:nth-child(3n + 2) > .bs-feeds-rib .bs-feeds-run { fill: color-mix(in oklab, v
 .bs-dg-count b { font-size: 10.4em; line-height: var(--lh-crush); margin-left: -0.02em; font-variant-numeric: tabular-nums; }
 .bs-dg-count span { font-size: max(1.05em, var(--fs-13)); font-weight: var(--w-medium); }
 .bs-dg-names { margin-top: 1.5em; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+@media (hover: hover) { .bs-dg-names span { transition: color var(--t-250); } .bs-dg-names span:hover { color: var(--acc); transition-duration: 0s; } }
 .bs-dg-names > div { display: flex; gap: 2em; width: max-content; font-family: var(--mono); font-size: max(0.8em, var(--fs-12)); color: var(--dim); }
 
 /* the film before the bento: the pieces, and the name of what they are just now. Off until motion turns it on */
@@ -502,6 +505,12 @@ li:nth-child(3n + 2) > .bs-feeds-rib .bs-feeds-run { fill: color-mix(in oklab, v
 .bs-dg-film { display: none; }
 .bs-dg[data-film] .bs-dg-film { display: block; }
 .bs-dg[data-film='pin'] .bs-dg-film { position: absolute; inset: 0; pointer-events: none; }
+/* each piece lights as the pointer crosses it, and fades behind it */
+@media (hover: hover) {
+  .bs-dg-film .pp-pieces path { pointer-events: auto; }
+  .bs-stage:hover > .bs-in .bs-dg-film path { transition: fill var(--t-500), stroke var(--t-500); }
+  .bs-stage > .bs-in .bs-dg-film path:hover { fill: var(--ink); stroke: var(--ink); transition-duration: 0s; }
+}
 .bs-dg[data-film='pass'] .bs-dg-film { position: relative; margin-bottom: 2em; aspect-ratio: 1000 / 640; }
 .bs-dg-now { position: absolute; left: 0; bottom: 0; width: 34%; overflow: hidden; margin: 0; white-space: nowrap; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: 3.1em; letter-spacing: var(--tr-lede); line-height: var(--lh-lede); padding-bottom: 0.14em; }
 .bs-dg-now span { display: block; transition: transform var(--t-700) var(--ease), opacity var(--t-300); transform: translateY(110%); opacity: 0; }
@@ -616,6 +625,7 @@ g:nth-child(2) > .bs-dg-ring { stroke: var(--ground); }
   .bs-dg-gantt span { --d: 3.4s; animation: bs-dg-grow var(--d) var(--ease) infinite alternate; animation-delay: calc(var(--i) * 160ms); }
   .bs-dg-candle { --d: 2.6s; animation: bs-dg-bob var(--d) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -330ms); }
   .bs-dg-bump { --d: 5s; animation: bs-dg-thread var(--d) ease-in-out infinite; animation-delay: calc(var(--i) * -0.25s); }
+  .bs-dg[data-run] .bs-dg-names:hover > div { animation-play-state: paused; }
   .bs-dg-names > div { --d: 40s; animation: bs-dg-slide var(--d) linear infinite; }
   .bs-dg-tally li::before { --d: 2.8s; animation: bs-dg-run var(--d) ease-in-out infinite; animation-delay: calc(var(--i) * 0.6s); }
   .bs-dg-fan-bars i { --d: 0.7s; animation: bs-dg-rise var(--d) var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
