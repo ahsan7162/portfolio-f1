@@ -12,8 +12,8 @@ export function Quote({ block }: BlockProps<'quote'>) {
     const text = q('.bc-quote-text');
     const fig = q('.bc-quote');
     if (!text || !fig) return;
-    gsap.from(q('.bc-quote-mark'), { yPercent: 30, autoAlpha: 0, duration: 0.6, scrollTrigger: enter(fig, 'top 88%') });
-    gsap.from(q('.bc-quote-by'), { autoAlpha: 0, y: 16, duration: 0.45, scrollTrigger: enter(fig, 'top 88%') });
+    gsap.from(q('.bc-quote-mark'), { yPercent: 30, opacity: 0, duration: 0.6, scrollTrigger: enter(fig, 'top 88%') });
+    gsap.from(q('.bc-quote-by'), { opacity: 0, y: 16, duration: 0.45, scrollTrigger: enter(fig, 'top 88%') });
     SplitText.create(text, {
       type: 'lines',
       mask: 'lines',

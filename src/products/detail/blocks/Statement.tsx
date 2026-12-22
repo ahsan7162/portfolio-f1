@@ -45,9 +45,9 @@ export function Statement({ block }: BlockProps<'statement'>) {
       });
     }
     const body = q('.dt-why-body');
-    if (body) gsap.from(body, { y: 24, autoAlpha: 0, duration: 0.5, scrollTrigger: enter(body) });
+    if (body) gsap.from(body, { y: 24, opacity: 0, duration: 0.5, scrollTrigger: enter(body) });
     const points = qa('.dt-point');
-    if (points[0]) gsap.from(points, { y: 14, autoAlpha: 0, duration: 0.4, stagger: 0.025, scrollTrigger: enter(points[0], 'top 94%') });
+    if (points[0]) gsap.from(points, { y: 14, opacity: 0, duration: 0.4, stagger: 0.025, scrollTrigger: enter(points[0], 'top 94%') });
     // the chips work only while the sentence is on screen
     if (head && chips) {
       const loop = chips.loop(q, qa);

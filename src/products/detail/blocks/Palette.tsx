@@ -22,7 +22,7 @@ export function Palette({ block }: BlockProps<'palette'>) {
       });
     }
     const faces = q('.bc-faces');
-    if (faces) gsap.from(qa('.bc-face'), { y: 28, autoAlpha: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(faces, 'top 92%') });
+    if (faces) gsap.from(qa('.bc-face'), { y: 28, opacity: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(faces, 'top 92%') });
   });
 
   return (

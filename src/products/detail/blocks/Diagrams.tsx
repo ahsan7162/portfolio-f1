@@ -87,7 +87,7 @@ export function Diagrams({ block }: BlockProps<'diagrams'>) {
     const total = Number(count?.value);
     const undoFilm = shapes && total ? film(m, root.current, shapes, total, setAt) : undefined;
     // without the film the tiles come up from below, small, and settle into the grid one after another
-    if (!undoFilm || !m.pin) travel(grid, qa('.bs-dg-tile'), { y: (i: number) => 90 + i * 22, scale: 0.84, autoAlpha: 0 }, { each: 0.07 });
+    if (!undoFilm || !m.pin) travel(grid, qa('.bs-dg-tile'), { y: (i: number) => 90 + i * 22, scale: 0.84, opacity: 0 }, { each: 0.07 });
     const n = q('[data-count]');
     const undoCount = !undoFilm && n && countUp(n, { scrollTrigger: enter(grid) });
     return () => { undoHead(); undoFilm?.(); if (undoCount) undoCount(); };

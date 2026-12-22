@@ -10,7 +10,7 @@ export function Notes({ block }: BlockProps<'notes'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const list = q('.bc-notes');
-    if (list) gsap.from(qa('.bc-note-item'), { y: 28, autoAlpha: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(list) });
+    if (list) gsap.from(qa('.bc-note-item'), { y: 28, opacity: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(list) });
   });
 
   return (

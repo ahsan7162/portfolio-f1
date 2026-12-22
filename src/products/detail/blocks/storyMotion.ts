@@ -19,12 +19,13 @@ export function headIn(m: Motion) {
  * `els` travel from `from` to where they sit, tied to the scroll: begun as `trigger`'s top crosses the bottom of the
  * screen, and done by the time its block's top is near the top of the screen, which is where a jump from the rail
  * lands. So at rest every piece has arrived, at any screen height. Several elements follow one another by `each`.
+ * Fade with `opacity`, never `autoAlpha`: a hidden control can't take focus, so Tab would skip what isn't on screen yet.
  */
 export function travel(trigger: Element, els: Element | Element[], from: gsap.TweenVars, { each = 0 }: { each?: number } = {}) {
   const to: gsap.TweenVars = { ease: 'none', stagger: each };
   // on a narrow screen a long sideways run starts off the edge and reads as a cut-off piece: keep it to 8% of the width
   const reach = window.innerWidth * 0.08;
   if (typeof from.x === 'number') from = { ...from, x: Math.max(-reach, Math.min(reach, from.x)) };
-  for (const k of Object.keys(from)) to[k] = k === 'autoAlpha' || k === 'scale' || k === '--open' ? 1 : k === 'clipPath' ? 'inset(0% 0% 0% 0% round 0em)' : 0;
+  for (const k of Object.keys(from)) to[k] = k === 'opacity' || k === 'scale' || k === '--open' ? 1 : k === 'clipPath' ? 'inset(0% 0% 0% 0% round 0em)' : 0;
   return gsap.timeline({ scrollTrigger: { trigger, start: 'top 98%', endTrigger: trigger.closest('.dt-block') ?? trigger, end: 'top 14%', scrub: true } }).fromTo(els, from, to);
 }

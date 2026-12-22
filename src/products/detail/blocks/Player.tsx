@@ -55,7 +55,7 @@ export function Player({ block, product }: BlockProps<'player'>) {
     const undo = headIn(m), stage = m.q('.bs-play-stage'), row = m.q('.bs-play-foot');
     if (stage) travel(stage, stage, { scale: 0.8, y: 70, clipPath: 'inset(10% 6% 10% 6% round 2em)' });
     // the steps come up with the stage, not at their own place: under a tall stage they would wait below the screen
-    if (row && stage) travel(stage, m.qa('.bs-play-hold, .bs-play-step'), { y: 26, autoAlpha: 0 }, { each: 0.08 });
+    if (row && stage) travel(stage, m.qa('.bs-play-hold, .bs-play-step'), { y: 26, opacity: 0 }, { each: 0.08 });
     return undo;
   });
 

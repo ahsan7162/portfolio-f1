@@ -15,7 +15,7 @@ export function Text({ block }: BlockProps<'text'>) {
         autoSplit: true,
         // A lines-only split keeps the words whole and readable; no aria-label on a <p>.
         aria: 'none',
-        onSplit: self => gsap.from(self.lines, { y: 18, autoAlpha: 0, duration: 0.5, stagger: 0.04, scrollTrigger: enter(el, 'top 92%') }),
+        onSplit: self => gsap.from(self.lines, { y: 18, opacity: 0, duration: 0.5, stagger: 0.04, scrollTrigger: enter(el, 'top 92%') }),
       });
     }
   });

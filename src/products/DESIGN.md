@@ -332,7 +332,7 @@ It takes the GSAP setup both pages share, from `src/motion/gsap.ts`: the plugins
 
 1. **Start entrances when the page is seen.** A curtain covers every page change. Anything that plays on arrival starts through `onReveal()` from `arrive.ts`, not on mount, or it plays behind the curtain.
 2. **Blocks use `useBlockMotion`.** It handles reduced motion, the reveal, the pin query and cleanup. Do not build a bare `ScrollTrigger` in a block.
-3. **Every tween is a `from` or a `fromTo`.** CSS never hides content waiting for JavaScript. With reduced motion the block is simply its final state.
+3. **Every tween is a `from` or a `fromTo`.** CSS never hides content waiting for JavaScript. With reduced motion the block is simply its final state. An entrance fades with `opacity`, never `autoAlpha`: that also sets `visibility: hidden`, and Tab skips whatever hasn't come in yet. A pinned block whose controls show late scrolls to them when Tab lands on one (`Lift.tsx`).
 4. **Entrances play once and never leave content hidden.** Use the `enter(el)` trigger from `useBlockMotion`: scrolled past fast, it lands on its end state.
 5. **Animate transforms, opacity and `clip-path`.** Not width, height, top or left. The exceptions: the catalogue list's height during a filter change, which exists to stop its bottom edge jumping; the sliding fill's size (`Slide`), which is absolutely placed, so nothing reflows; and the compare line's width while it is held.
 6. **Keep it brisk.** Entrances run 0.45 to 0.75 s with staggers of 0.04 to 0.08 s. The page change is 0.45 s down and 0.55 s up. A reader should see content within about 0.8 s of the reveal.
@@ -647,7 +647,7 @@ export function Pricing({ block }: BlockProps<'pricing'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const grid = q('.bc-plans');
-    if (grid) gsap.from(qa('.bc-plan'), { y: 28, autoAlpha: 0, duration: MOTION.enter, stagger: MOTION.stagger, scrollTrigger: enter(grid) });
+    if (grid) gsap.from(qa('.bc-plan'), { y: 28, opacity: 0, duration: MOTION.enter, stagger: MOTION.stagger, scrollTrigger: enter(grid) });
   });
 
   return (

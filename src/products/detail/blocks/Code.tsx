@@ -23,7 +23,7 @@ export function Code({ block, product }: BlockProps<'code'>) {
   useBlockMotion(root, ({ q, qa, enter }) => {
     const pair = q('.bc-code');
     if (!pair) return;
-    gsap.from(qa('.bc-code > *'), { y: 32, autoAlpha: 0, duration: 0.55, stagger: 0.1, scrollTrigger: enter(pair) });
+    gsap.from(qa('.bc-code > *'), { y: 32, opacity: 0, duration: 0.55, stagger: 0.1, scrollTrigger: enter(pair) });
     const lit = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: pair, start: 'top 80%', end: 'top 22%', scrub: true } });
     lit.fromTo(qa('.bc-code-pre b'), { '--on': 0 }, { '--on': 1, stagger: 0.35 }, 0);
     if (drawn) lit.fromTo(qa('.bc-part'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', stagger: (_, el: HTMLElement) => Number(el.dataset.i) * 0.35 }, 0);

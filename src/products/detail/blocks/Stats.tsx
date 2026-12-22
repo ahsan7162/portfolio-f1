@@ -10,7 +10,7 @@ export function Stats({ block }: BlockProps<'stats'>) {
     const undo = qa('[data-count]').map(el => {
       const st = enter(el, 'top 94%');
       const counted = countUp(el, { scrollTrigger: st });
-      if (!counted) gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.5, scrollTrigger: st });
+      if (!counted) gsap.from(el, { opacity: 0, y: 24, duration: 0.5, scrollTrigger: st });
       return counted;
     });
     return () => { for (const f of undo) f?.(); };

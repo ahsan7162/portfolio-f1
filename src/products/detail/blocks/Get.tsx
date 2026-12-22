@@ -62,7 +62,7 @@ export function Get({ block, product }: BlockProps<'get'>) {
   useBlockMotion(root, ({ q, qa, enter }) => {
     const fit = q('.dt-fit'), svg = fit?.querySelector('svg'), chart = fit && svg && product.pieces && lettersOf(fit, 0);
     const parts = qa(`${chart ? '' : '.dt-poster, '}.dt-poster-hook, .dt-get-main, .dt-credits`);
-    if (parts.length) gsap.from(parts, { y: 28, autoAlpha: 0, duration: 0.55, stagger: 0.06, scrollTrigger: enter(parts[0], 'top 90%') });
+    if (parts.length) gsap.from(parts, { y: 28, opacity: 0, duration: 0.55, stagger: 0.06, scrollTrigger: enter(parts[0], 'top 90%') });
     if (chart) return posterChart(fit, svg);
   });
 

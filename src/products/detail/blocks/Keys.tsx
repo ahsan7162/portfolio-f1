@@ -15,7 +15,7 @@ export function Keys({ block }: BlockProps<'keys'>) {
     const list = q('.dt-keys');
     if (!list) return;
     gsap.timeline({ scrollTrigger: enter(list, 'top 88%') })
-      .from(qa('.dt-keys-row'), { y: 28, autoAlpha: 0, duration: 0.45, stagger: 0.04 })
+      .from(qa('.dt-keys-row'), { y: 28, opacity: 0, duration: 0.45, stagger: 0.04 })
       .to(qa('.dt-key-face'), { yPercent: 9, duration: 0.09, ease: 'power2.in', yoyo: true, repeat: 1, stagger: 0.04 }, 0.3);
   });
 

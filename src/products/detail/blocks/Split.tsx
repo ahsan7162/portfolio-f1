@@ -13,9 +13,9 @@ export function Split({ block, product }: BlockProps<'split'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const media = q('.bv-split-media');
-    if (media) gsap.from(media, { xPercent: 14 * dir, rotation: 5 * dir, autoAlpha: 0, duration: 0.75, ease: 'expo.out', scrollTrigger: enter(media, 'top 88%') });
+    if (media) gsap.from(media, { xPercent: 14 * dir, rotation: 5 * dir, opacity: 0, duration: 0.75, ease: 'expo.out', scrollTrigger: enter(media, 'top 88%') });
     const words = qa('.bv-split-words > *');
-    if (words[0]) gsap.from(words, { y: 28, autoAlpha: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(words[0], 'top 92%') });
+    if (words[0]) gsap.from(words, { y: 28, opacity: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(words[0], 'top 92%') });
   });
 
   // With a label, the label is the section's heading; a split without one continues the run above it.

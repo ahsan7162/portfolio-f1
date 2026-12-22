@@ -61,7 +61,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
       const next = nextRef.current;
       if (next) {
         gsap.from(next, {
-          y: 40, autoAlpha: 0, duration: 0.55,
+          y: 40, opacity: 0, duration: 0.55,
           scrollTrigger: { trigger: next, start: 'top 96%', once: true, fastScrollEnd: true, onEnterBack: self => { self.animation?.progress(1); } },
         });
       }

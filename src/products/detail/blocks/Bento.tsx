@@ -19,7 +19,7 @@ export function Bento({ block, product }: BlockProps<'bento'>) {
   useBlockMotion(root, ({ q, qa, enter }) => {
     const grid = q('.bv-bento');
     if (!grid) return;
-    gsap.from(qa('.bv-tile'), { y: 40, autoAlpha: 0, duration: 0.55, stagger: 0.05, scrollTrigger: enter(grid, 'top 88%') });
+    gsap.from(qa('.bv-tile'), { y: 40, opacity: 0, duration: 0.55, stagger: 0.05, scrollTrigger: enter(grid, 'top 88%') });
     const undo = qa('[data-count]').map(el => countUp(el, { scrollTrigger: enter(grid, 'top 88%') }));
     return () => { for (const f of undo) f?.(); };
   });

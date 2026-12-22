@@ -34,9 +34,9 @@ export function Compose({ block }: BlockProps<'compose'>) {
     const grid = q('.bv-comp');
     if (!grid) return;
     gsap.timeline({ scrollTrigger: enter(grid, 'top 80%') })
-      .from(qa('.bv-comp-parts > *'), { x: -24, autoAlpha: 0, duration: 0.55, stagger: 0.07, ease: 'power3.out' })
-      .from(q('.bv-comp-out'), { y: 30, autoAlpha: 0, duration: 0.7, ease: 'expo.out' }, 0.15)
-      .from(qa('.bv-comp-sec'), { autoAlpha: 0, duration: 0.35, stagger: 0.12 }, 0.5);
+      .from(qa('.bv-comp-parts > *'), { x: -24, opacity: 0, duration: 0.55, stagger: 0.07, ease: 'power3.out' })
+      .from(q('.bv-comp-out'), { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out' }, 0.15)
+      .from(qa('.bv-comp-sec'), { opacity: 0, duration: 0.35, stagger: 0.12 }, 0.5);
   });
 
   // The hovered part's section scrolls into the middle of the text. It reads the drawn text, so it runs when that changes.

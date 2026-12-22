@@ -13,7 +13,7 @@ export function Features({ block }: BlockProps<'features'>) {
     if (!grid) return;
     gsap.timeline({ scrollTrigger: enter(grid, 'top 88%') })
       .from(qa('.dt-feat-rule'), { scaleX: 0, duration: 0.6, ease: 'expo.out', stagger: 0.04 })
-      .from(qa('.dt-feat-in'), { y: 32, autoAlpha: 0, duration: 0.5, stagger: 0.05 }, 0.05);
+      .from(qa('.dt-feat-in'), { y: 32, opacity: 0, duration: 0.5, stagger: 0.05 }, 0.05);
   });
 
   return (

@@ -39,7 +39,7 @@ export function Replay({ block }: BlockProps<'replay'>) {
   useBlockMotion(root, ({ q, enter }) => {
     const rep = q('.bv-rep');
     if (!rep) return;
-    gsap.from(rep, { y: 30, autoAlpha: 0, duration: 0.7, ease: 'expo.out', scrollTrigger: { ...enter(rep, 'top 75%'), onEnter: () => play() } });
+    gsap.from(rep, { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out', scrollTrigger: { ...enter(rep, 'top 75%'), onEnter: () => play() } });
   });
 
   const set = (sid: string, v: string) => { setOn(o => ({ ...o, [sid]: v })); setLast(sid); play(); };

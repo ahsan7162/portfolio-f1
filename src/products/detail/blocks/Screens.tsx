@@ -27,7 +27,7 @@ export function Screens({ block, product }: BlockProps<'screens'>) {
     const track = q('.dt-track');
     if (!sec || !gal || !track) return;
     if (!pin) {
-      gsap.from(qa('.dt-shot'), { x: 48, autoAlpha: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(gal) });
+      gsap.from(qa('.dt-shot'), { x: 48, opacity: 0, duration: 0.5, stagger: 0.05, scrollTrigger: enter(gal) });
       return;
     }
     const dist = () => Math.max(0, track.getBoundingClientRect().width - gal.clientWidth);

@@ -12,7 +12,7 @@ export function Faq({ block }: BlockProps<'faq'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const list = q('.bc-faq');
-    if (list) gsap.from(qa('.bc-faq-item'), { y: 24, autoAlpha: 0, duration: 0.45, stagger: 0.04, scrollTrigger: enter(list, 'top 88%') });
+    if (list) gsap.from(qa('.bc-faq-item'), { y: 24, opacity: 0, duration: 0.45, stagger: 0.04, scrollTrigger: enter(list, 'top 88%') });
 
     const off: (() => void)[] = [];
     for (const item of qa<HTMLDetailsElement>('.bc-faq-item')) {

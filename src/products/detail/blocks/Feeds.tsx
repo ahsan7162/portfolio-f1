@@ -56,8 +56,8 @@ export function Feeds({ block }: BlockProps<'feeds'>) {
     // scrolling in: each ribbon runs out of its source and across to its number
     const paths = qa('.bs-feeds-rib');
     if (paths[0]?.getClientRects().length) travel(flow, paths, { clipPath: 'inset(0% 100% 0% 0% round 0em)' }, { each: 0.18 });
-    travel(flow, qa('.bs-feeds-src'), { x: -40, autoAlpha: 0 }, { each: 0.18 });
-    travel(flow, qa('.bs-feeds-tile'), { x: 60, autoAlpha: 0 }, { each: 0.18 });
+    travel(flow, qa('.bs-feeds-src'), { x: -40, opacity: 0 }, { each: 0.18 });
+    travel(flow, qa('.bs-feeds-tile'), { x: 60, opacity: 0 }, { each: 0.18 });
     return undo;
   });
 

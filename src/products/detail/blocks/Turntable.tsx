@@ -32,9 +32,9 @@ function arrive(m: Motion) {
   const undo = headIn(m), wall = m.q('.bs-turn-wall'), ask = m.q('.bs-turn-ask');
   if (wall) {
     travel(wall, wall, { '--open': 0, y: 90, scale: 0.8 });
-    travel(wall, m.qa('.bs-turn-name'), { y: 40, autoAlpha: 0 }, { each: 0.06 });
+    travel(wall, m.qa('.bs-turn-name'), { y: 40, opacity: 0 }, { each: 0.06 });
   }
-  if (ask) travel(ask, ask, { x: 70, autoAlpha: 0 });
+  if (ask) travel(ask, ask, { x: 70, opacity: 0 });
   return undo;
 }
 

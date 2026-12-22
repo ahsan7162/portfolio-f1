@@ -35,8 +35,8 @@ export function Anatomy({ block }: BlockProps<'anatomy'>) {
   useBlockMotion(root, ({ q, qa, enter }) => {
     const el = q('.bv-anat-art');
     if (!el) return;
-    gsap.from(el, { autoAlpha: 0, y: 40, duration: 1, scrollTrigger: enter(el) });
-    gsap.from(qa('.bv-anat-part'), { autoAlpha: 0, y: -10, stagger: 0.06, duration: 0.6, delay: 0.35, scrollTrigger: enter(el) });
+    gsap.from(el, { opacity: 0, y: 40, duration: 1, scrollTrigger: enter(el) });
+    gsap.from(qa('.bv-anat-part'), { opacity: 0, y: -10, stagger: 0.06, duration: 0.6, delay: 0.35, scrollTrigger: enter(el) });
   });
   // The states play only while the block is on screen.
   useEffect(() => {

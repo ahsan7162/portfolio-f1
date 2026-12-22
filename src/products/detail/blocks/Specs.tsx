@@ -10,7 +10,7 @@ export function Specs({ block }: BlockProps<'specs'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const list = q('.bc-specs');
-    if (list) gsap.from(qa('.bc-spec'), { y: 24, autoAlpha: 0, duration: 0.45, stagger: 0.04, scrollTrigger: enter(list) });
+    if (list) gsap.from(qa('.bc-spec'), { y: 24, opacity: 0, duration: 0.45, stagger: 0.04, scrollTrigger: enter(list) });
   });
 
   return (

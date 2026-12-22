@@ -25,9 +25,9 @@ export function Rules({ block }: BlockProps<'rules'>) {
     const stage = q('.bv-rules-stage');
     if (!stage) return;
     gsap.timeline({ scrollTrigger: enter(stage, 'top 80%') })
-      .from(q('.bv-rules-draw'), { y: 40, autoAlpha: 0, duration: 0.8, ease: 'expo.out' })
-      .from(q('.bv-rules-count'), { x: 30, autoAlpha: 0, duration: 0.8, ease: 'expo.out' }, 0.1)
-      .from(qa('.bv-rules-in'), { y: 18, autoAlpha: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.25);
+      .from(q('.bv-rules-draw'), { y: 40, opacity: 0, duration: 0.8, ease: 'expo.out' })
+      .from(q('.bv-rules-count'), { x: 30, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.1)
+      .from(qa('.bv-rules-in'), { y: 18, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.25);
   });
 
   return (

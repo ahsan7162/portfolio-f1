@@ -28,7 +28,7 @@ export function Specimens({ block, product }: BlockProps<'specimens'>) {
 
   useBlockMotion(root, ({ qa, enter }) => {
     for (const g of qa('.bv-spec-group')) {
-      gsap.from(g.querySelectorAll('.bv-spec-name'), { yPercent: 60, autoAlpha: 0, duration: 0.7, stagger: 0.018, ease: 'expo.out', scrollTrigger: enter(g, 'top 85%') });
+      gsap.from(g.querySelectorAll('.bv-spec-name'), { yPercent: 60, opacity: 0, duration: 0.7, stagger: 0.018, ease: 'expo.out', scrollTrigger: enter(g, 'top 85%') });
     }
   });
 

@@ -14,7 +14,7 @@ export function Steps({ block }: BlockProps<'steps'>) {
     if (!list) return;
     const tl = gsap.timeline({ scrollTrigger: enter(list, 'top 88%') });
     for (const el of qa('.dt-node, .dt-conn')) {
-      if (el.classList.contains('dt-node')) tl.from(el, { y: 36, autoAlpha: 0, duration: 0.45 }, '-=0.3');
+      if (el.classList.contains('dt-node')) tl.from(el, { y: 36, opacity: 0, duration: 0.45 }, '-=0.3');
       // px insets past the line's box, so the arrowhead (which overhangs the 1.5px line) is not clipped.
       else tl.fromTo(el, { clipPath: 'inset(-8px 64px 64px -8px)' }, { clipPath: 'inset(-8px -8px -8px -8px)', duration: 0.25, ease: 'power2.out' }, '-=0.15');
     }

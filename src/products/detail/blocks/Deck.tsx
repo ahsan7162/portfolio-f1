@@ -40,7 +40,7 @@ export function Deck({ block, product }: BlockProps<'deck'>) {
     if (!hand) return;
     // the hand is dealt: every card starts stacked in the middle, then fans to its place
     gsap.from(qa('.bv-deck-card'), {
-      '--k': 0, y: 60, autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: { each: 0.035, from: 'center' },
+      '--k': 0, y: 60, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: { each: 0.035, from: 'center' },
       scrollTrigger: enter(hand, 'top 80%'), clearProps: '--k',
     });
   });

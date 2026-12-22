@@ -36,8 +36,8 @@ export function Build({ block, product }: BlockProps<'build'>) {
     if (!code) return;
     const undo = headIn(m);
     // scrolling in: the code comes from the left, the screen comes up from below
-    travel(code, code, { x: -70, autoAlpha: 0 });
-    if (made) travel(made, made, { y: 90, autoAlpha: 0 });
+    travel(code, code, { x: -70, opacity: 0 });
+    if (made) travel(made, made, { y: 90, opacity: 0 });
     const st = ScrollTrigger.create({ trigger: code, start: 'top 75%', once: true, onEnter: () => setGo(true) });
     return () => { st.kill(); undo(); };
   });

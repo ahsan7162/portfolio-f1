@@ -6,6 +6,7 @@
 import { lazy, Suspense, useCallback, useId, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '../../motion';
 import { clamp01, smooth } from '../../pieces/pieces';
+import { scrollToY } from '../../scroll';
 import { Label, useBlockMotion, type BlockProps } from './shared';
 import { holdStops, underBar } from './stops';
 import { travel } from './storyMotion';
@@ -33,11 +34,11 @@ function scene(pic: HTMLElement) {
     const scroll = last * over(p, 0, 1), away = tall * 1.25 * clamp01(p - 1) ** 1.6, home = over(p, 1.12, 1.8);
     gsap.set(log, { y: scroll - away });
     gsap.set(card, { x: from.x * (1 - home), y: (from.y + scroll) * (1 - home), scale: from.k + (1 - from.k) * home, transformOrigin: '0 0' });
-    others.forEach((el, i) => { const t = over(p, 1.42 + i * 0.1, 1.78 + i * 0.1); gsap.set(el, { autoAlpha: t, x: el === bar || i === 1 ? 0 : 60 * (1 - t), y: el === bar || i === 1 ? -46 * (1 - t) : 0 }); });
-    gsap.set(frame, { autoAlpha: over(p, 1.4, 1.8) });
-    gsap.set(chips, { autoAlpha: over(p, 2.2, 2.6), x: 24 * (1 - over(p, 2.2, 2.7)) });
+    others.forEach((el, i) => { const t = over(p, 1.42 + i * 0.1, 1.78 + i * 0.1); gsap.set(el, { opacity: t, x: el === bar || i === 1 ? 0 : 60 * (1 - t), y: el === bar || i === 1 ? -46 * (1 - t) : 0 }); });
+    gsap.set(frame, { opacity: over(p, 1.4, 1.8) });
+    gsap.set(chips, { opacity: over(p, 2.2, 2.6), x: 24 * (1 - over(p, 2.2, 2.7)), pointerEvents: p < 2.4 ? 'none' : 'auto' });
   };
-  return { measure, place, clear: () => { gsap.set([log, card, frame, chips, ...others], { clearProps: 'transform,opacity,visibility' }); } };
+  return { measure, place, clear: () => { gsap.set([log, card, frame, chips, ...others], { clearProps: 'transform,opacity,pointerEvents' }); } };
 }
 
 export function Lift({ block }: BlockProps<'lift'>) {
@@ -55,9 +56,9 @@ export function Lift({ block }: BlockProps<'lift'>) {
     const box = q('.bs-lift-pin'), pic = q('.bs-lift-pic');
     if (!box || !pic) return;
     const rest = qa('.dt-why-body, .dt-point');
-    if (rest[0]) gsap.from(rest, { y: 18, autoAlpha: 0, duration: 0.5, stagger: 0.03, scrollTrigger: enter(rest[0], 'top 92%') });
+    if (rest[0]) gsap.from(rest, { y: 18, opacity: 0, duration: 0.5, stagger: 0.03, scrollTrigger: enter(rest[0], 'top 92%') });
     if (!pin) {
-      travel(pic, pic, { y: 60, autoAlpha: 0 });
+      travel(pic, pic, { y: 60, opacity: 0 });
       let roll: gsap.core.Tween | undefined;
       ready.current = () => {
         const thread = q('.bs-lift-thread'), log = q('.bs-lift-log');
@@ -84,7 +85,10 @@ export function Lift({ block }: BlockProps<'lift'>) {
     travel(pic, pic, { y: 90 });
     ready.current = () => { sc = scene(pic); sc?.measure(); go(trig.progress * n); };
     ready.current();
-    return () => { ready.current = () => {}; stops.kill(); trig.kill(); sc?.clear(); delete root.current?.dataset.film; setFilm(false); setAt(n); };
+    // Tab gets to the filters before the scroll does: go to where they show
+    const reach = (e: FocusEvent) => { if (trig.progress < 1 && (e.target as Element).matches(':focus-visible')) scrollToY(trig.end); };
+    pic.addEventListener('focusin', reach);
+    return () => { pic.removeEventListener('focusin', reach); ready.current = () => {}; stops.kill(); trig.kill(); sc?.clear(); delete root.current?.dataset.film; setFilm(false); setAt(n); };
   });
 
   return (

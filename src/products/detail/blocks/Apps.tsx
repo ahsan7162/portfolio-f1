@@ -69,15 +69,15 @@ export function Apps({ block, product }: { block: AppsBlock; product: Product })
     // GSAP only moves elements whose rotate, translate and scale CSS leaves alone: tweening one CSS owns would bake its
     // current angle or offset into an inline transform (the rings' turn, the fan's spread, the pile's lean).
     const tl = gsap.timeline({ scrollTrigger: enter(grid), defaults: { ease: MOTION.easeOut } });
-    tl.from(qa('.bv-ap-tile'), { y: 40, autoAlpha: 0, duration: MOTION.enter, stagger: MOTION.stagger })
+    tl.from(qa('.bv-ap-tile'), { y: 40, opacity: 0, duration: MOTION.enter, stagger: MOTION.stagger })
       .from(q('.bv-ap-orbit'), { scale: 0.82, duration: 0.9, ease: 'back.out(1.6)' }, 0.1)
-      .from(qa('.bv-ap-ring'), { autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: MOTION.ease }, 0.15)
+      .from(qa('.bv-ap-ring'), { opacity: 0, duration: 1.1, stagger: 0.12, ease: MOTION.ease }, 0.15)
       .from(qa('.bv-ap-spot .bv-ap-icon'), { scale: 0, duration: 0.5, stagger: { each: 0.025, from: 'random' }, ease: 'back.out(1.7)' }, 0.3)
-      .from(qa('.bv-ap-fc .bv-ap-icon'), { y: 36, autoAlpha: 0, duration: 0.6, stagger: 0.06, ease: 'back.out(1.4)' }, 0.25)
+      .from(qa('.bv-ap-fc .bv-ap-icon'), { y: 36, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'back.out(1.4)' }, 0.25)
       .from(qa('.bv-ap-wave'), { scaleY: 0, duration: 0.6, ease: MOTION.ease }, 0.3)
-      .from(qa('.bv-ap-pic > *'), { y: 30, autoAlpha: 0, duration: 0.6, stagger: 0.08 }, 0.3)
+      .from(qa('.bv-ap-pic > *'), { y: 30, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.3)
       .fromTo(qa('.bv-ap-clip'), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', clearProps: 'clipPath', duration: 0.7, stagger: 0.05, ease: MOTION.ease }, 0.3)
-      .from(qa('.bv-ap-names li'), { y: 16, autoAlpha: 0, filter: 'blur(8px)', duration: 0.7, stagger: 0.03 }, 0.35);
+      .from(qa('.bv-ap-names li'), { y: 16, opacity: 0, filter: 'blur(8px)', duration: 0.7, stagger: 0.03 }, 0.35);
     // the loops run only while the block is on screen
     const st = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: s => el.toggleAttribute('data-run', s.isActive) });
     el.toggleAttribute('data-run', st.isActive);
