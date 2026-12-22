@@ -1,5 +1,5 @@
 /* Hero: its frame (the car itself is styled in hero-car.css). */
-.hero { position: relative; min-height: max(100svh, 640px); overflow: hidden; }
+.hero { position: relative; min-height: max(100svh, 540px); overflow: hidden; }
 
 /* Header: one bar for the whole page, sticky and frosted, no border. Its negative margin lets it overlay the top of
    the hero and the featured screen as the old per-section bars did, so nothing under it moves. Solid without blur. */
