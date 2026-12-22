@@ -643,7 +643,14 @@ g:nth-child(2) > .bs-dg-ring { stroke: var(--ground); }
   .bs-dg-count b { font-size: 6em; }
   .bs-dg-fan-names { font-size: 3.4em; }
 }
-/* a phone: the small filter screen needs the height for its picks, its number and its bars */
-@media (max-width: 639px) { .bs-dg-pic[data-kind='filter'], .bs-dg-tile[data-wide] > .bs-dg-pic[data-kind='filter'] { height: 14.5em; } }
-/* a phone: the fan's list needs the room its arrows took */
-@media (max-width: 639px) { .bs-dg-fan { gap: 0.8em; padding-left: 1em; } .bs-dg-fan > .bs-dg-chev { display: none; } }
+
+/* the way out: a stage falls back as it leaves the top of the screen, so the next one comes up in front of it.
+   Never on a pinned block: a scaled parent would move its pin. A browser without scroll timelines just scrolls. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    .bs-build-grid, .bs-play .bs-stage, .bs-feeds .bs-stage, .bs-turn-wall {
+      animation: bs-leave linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; transform-origin: 50% 100%;
+    }
+  }
+}
+@keyframes bs-leave { to { scale: 0.88; } }
