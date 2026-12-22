@@ -78,6 +78,7 @@ export const products: Product[] = [
     stack: ['TypeScript', 'React', 'OpenUI Lang', 'MCP', 'Zod'],
     stage: 'dash-demo',
     icon: 'LayoutDashboard',
+    pieces: true,
     featured: true,
     seo: {
       title: 'bb Dashboards: AI Dashboards You Keep, a Plugin for bb',

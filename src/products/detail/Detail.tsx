@@ -13,6 +13,8 @@ import { Blocks, listed } from './blocks';
 import { IconBack, IconCaret, IconCopy, IconNext, IconPlay, IconPrev } from './blocks/icons';
 import { CopyStatus, Out, StoreButtons, SwapLabel, useCopy } from './blocks/shared';
 import { useDock } from './dock';
+import { heroPieces } from './heroPieces';
+import { PieceSvg } from '../pieces/draw';
 import { useFit } from './fit';
 import '../styles/detail.css';
 import { Stop } from '../stop';
@@ -24,6 +26,7 @@ const letters = (line: string) => [...new Intl.Segmenter().segment(line)].map(({
 export function Detail({ product, blocks }: { product: Product; blocks?: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const piecesRef = useRef<SVGSVGElement>(null);
   const nextRef = useRef<HTMLSpanElement>(null);
   const jump = useRef<HTMLDivElement>(null);
   const [copied, copy] = useCopy();
@@ -34,17 +37,27 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
 
   // Hero intro and the Next band. Each block owns its own motion. The intro is built paused (its
   // from-states hold the hero hidden under the curtain) and starts as the curtain lifts; it is
-  // brisk, so the name and everything under it read within about 0.8 s of the reveal.
+  // brisk, so the name and everything under it read within about 0.8 s of the reveal (a name built of pieces settles a little after the lines under it).
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const name = gsap.from('.dt-ch', { yPercent: 118, duration: 0.55, ease: 'expo.out', stagger: { amount: 0.2 } });
-      const intro = gsap.timeline({ paused: true })
-        .add(name, 0)
-        // The button row moves as one: .pp-btn has its own transform transition and :active scale.
-        .from('[data-in]', { y: 20, autoAlpha: 0, duration: 0.45, ease: 'expo.out', stagger: 0.04 }, 0.1);
-      // A first visit's curtain flies the name onto this title (Name in the noise): the title is already in place.
-      const cancel = onReveal(() => { if (takeDocked()) { intro.remove(name); name.progress(1).kill(); } intro.play(); });
+      const fit = nameRef.current?.querySelector<HTMLElement>('.dt-fit'), svg = piecesRef.current;
+      const made = fit && svg ? heroPieces(fit, svg) : null, built = made?.arrive();
+      const name = built ?? gsap.from('.dt-ch', { yPercent: 118, duration: 0.55, ease: 'expo.out', stagger: { amount: 0.2 } }).pause();
+      // The button row moves as one: .pp-btn has its own transform transition and :active scale.
+      const rest = gsap.from('[data-in]', { y: 20, autoAlpha: 0, duration: 0.45, ease: 'expo.out', stagger: 0.04, paused: true });
+      const untouch = made && nameRef.current && matchMedia('(hover: hover) and (pointer: fine)').matches ? made.touch(nameRef.current) : null;
+      let later: gsap.core.Tween | null = null, wave: gsap.core.Tween | null = null;
+      const cancel = onReveal(() => {
+        // a first visit's curtain flies the name onto this title (Name in the noise), and a page opened part-way down has
+        // it in the top bar: either way the title is already in place
+        const docked = takeDocked(), placed = docked || window.scrollY > 4;
+        if (placed) name.progress(1).kill(); else name.play();
+        if (placed) made?.rest();
+        if (docked) wave = made?.ripple() ?? null;
+        later = gsap.delayedCall(built && !placed ? 0.55 : 0.1, () => rest.play()); // as the pieces rise off it: the pitch is the largest paint, so it cannot wait for the last one
+        gsap.delayedCall(1.5, () => made?.free());
+      });
       const next = nextRef.current;
       if (next) {
         gsap.from(next, {
@@ -52,7 +65,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
           scrollTrigger: { trigger: next, start: 'top 96%', once: true, fastScrollEnd: true, onEnterBack: self => { self.animation?.progress(1); } },
         });
       }
-      return cancel;
+      return () => { cancel(); later?.kill(); wave?.kill(); untouch?.(); made?.rest(); };
     });
     return () => mm.revert();
   }, { scope: root });
@@ -159,6 +172,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
                 <span className="dt-name-line">{letters(line).map(l => <span className="dt-ch" key={l.id}>{l.ch}</span>)}</span>
               </span>
             ))}
+            {product.pieces && <PieceSvg ref={piecesRef} />}
           </span>
         </h1>
         <div className="dt-row">

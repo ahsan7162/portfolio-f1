@@ -329,6 +329,8 @@ export interface Product {
   stage: StageKind;
   /** The plugin's own icon in bb, by its manifest's name. The featured stage opens out of it. */
   icon?: PluginIconName;
+  /** The name arrives as a chart whose columns become its letters (detail/heroPieces.ts). For a name of twelve letters, each with an outline in pieces/glyphs.gen.ts. */
+  pieces?: boolean;
   /** Which of the sample-screen variants a dummy product shows (0, 1 or 2). */
   variant?: number;
   /**

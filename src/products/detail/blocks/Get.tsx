@@ -2,8 +2,10 @@
 // wide ticket, and a credits line, on the black page.
 import { useId, useRef } from 'react';
 import { ME } from '../../home/hero/shared';
-import { gsap } from '../../motion';
+import { gsap, ScrollTrigger } from '../../motion';
 import { findBlock, type Product } from '../../types';
+import { bounds, lettersOf, pen, PieceSvg } from '../../pieces/draw';
+import { inTurn, PIECES, rect } from '../../pieces/pieces';
 import { useFit } from '../fit';
 import { IconCopy } from './icons';
 import { CopyStatus, Label, Out, StoreButtons, SwapLabel, useBlockMotion, useCopy, type BlockProps } from './shared';
@@ -31,6 +33,24 @@ function credits(product: Product) {
   return [licence && 'Free and open source', licence, bb && `for bb ${bb}`, `built by ${ME.name}`].filter(Boolean);
 }
 
+/** The poster of a product with `pieces`: a chart as it comes up the screen, whose columns close into the name with the scroll. */
+function posterChart(fit: HTMLElement, svg: SVGSVGElement) {
+  const draw = pen(svg);
+  const st = ScrollTrigger.create({
+    trigger: fit, start: 'top 98%', end: 'top 46%', scrub: true, onRefresh: s => at(s.progress), onUpdate: s => at(s.progress),
+  });
+  function at(t: number) {
+    const to = t < 1 ? lettersOf(fit, 0) : null, foot = fit.offsetHeight;
+    fit.style.color = to ? 'transparent' : '';
+    for (let i = 0; i < PIECES; i++) {
+      if (!to) { draw(i, null); continue; }
+      const b = bounds(to[i]), h = foot * (0.18 + 0.82 * Math.abs(Math.sin(i * 1.9 + 0.6))) * inTurn(Math.min(1, t * 2.2), i, 0.5);
+      draw(i, rect({ x: b.x, y: b.y + b.h - Math.max(2, h), w: b.w, h: Math.max(2, h) }, -0.5 * (i % 3) / 2, 0), to[i], inTurn(Math.max(0, (t - 0.42) / 0.58), i, 0.5));
+    }
+  }
+  return () => { st.kill(); fit.style.color = ''; for (let i = 0; i < PIECES; i++) draw(i, null); };
+}
+
 export function Get({ block, product }: BlockProps<'get'>) {
   const root = useRef<HTMLElement>(null);
   const name = useRef<HTMLParagraphElement>(null);
@@ -39,9 +59,11 @@ export function Get({ block, product }: BlockProps<'get'>) {
   const { via } = block;
   useFit(name, 34);
 
-  useBlockMotion(root, ({ qa, enter }) => {
-    const parts = qa('.dt-poster, .dt-poster-hook, .dt-get-main, .dt-credits');
+  useBlockMotion(root, ({ q, qa, enter }) => {
+    const fit = q('.dt-fit'), svg = fit?.querySelector('svg'), chart = fit && svg && product.pieces && lettersOf(fit, 0);
+    const parts = qa(`${chart ? '' : '.dt-poster, '}.dt-poster-hook, .dt-get-main, .dt-credits`);
     if (parts.length) gsap.from(parts, { y: 28, autoAlpha: 0, duration: 0.55, stagger: 0.06, scrollTrigger: enter(parts[0], 'top 90%') });
+    if (chart) return posterChart(fit, svg);
   });
 
   return (
@@ -49,7 +71,7 @@ export function Get({ block, product }: BlockProps<'get'>) {
       <div className="pp-wrap">
         <Label id={id}>{block.label}</Label>
         {/* the name again, as a poster: the label above already names the section */}
-        <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.name}</span></p>
+        <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.name}{product.pieces && <PieceSvg />}</span></p>
         {product.hook && <p className="dt-poster-hook pp-lede"><Stop text={product.hook} /></p>}
         <div className="dt-get-main">
           {via.kind === 'command' && (
