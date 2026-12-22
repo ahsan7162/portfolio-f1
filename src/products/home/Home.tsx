@@ -1,5 +1,6 @@
 // The main page: the introduction, the featured products, then the whole catalogue.
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
+import { whenIdle } from '../../lib/idle';
 import { BackToTop } from '../BackToTop';
 import { products } from '../data';
 import { Catalogue } from './Catalogue';
@@ -42,15 +43,15 @@ function RoomSlot() {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {
-    let idle = 0;
+    let drop = () => {};
     // mounted in idle time, as a transition React can split up, so it never lands in a scroll frame
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      idle = requestIdleCallback(() => startTransition(() => setNear(true)), { timeout: 1500 });
+      drop = whenIdle(() => startTransition(() => setNear(true)), 1500, 200);
     }, { rootMargin: '900px 0px' });
     io.observe(ref.current!);
-    return () => { io.disconnect(); cancelIdleCallback(idle); };
+    return () => { io.disconnect(); drop(); };
   }, []);
   return <div ref={ref}>{near ? <Suspense fallback={<EmptyRoom />}><Room /></Suspense> : <EmptyRoom />}</div>;
 }

@@ -12,6 +12,7 @@ The libraries both pages use are set up in one place each. Apart from these modu
 - Lenis: `src/motion/lenis.ts` (`startLenis`). Each page passes its own options.
 - Reduced motion: `src/motion/reduced.ts`.
 - Vercel Analytics and Speed Insights: `src/components/Vitals.tsx`.
+- Waiting until the browser is idle: `src/lib/idle.ts` (`whenIdle`). Safari has no `requestIdleCallback`, so never call it directly.
 - The ui-sdk dev bridge: `src/lib/devAgent.ts`.
 
 ## Check a change through the agent bridge

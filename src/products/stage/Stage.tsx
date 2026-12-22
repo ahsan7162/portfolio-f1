@@ -1,5 +1,6 @@
 // The stage shows a product the way its kind calls for: a live demo, phones, or a browser.
 import { lazy, Suspense } from 'react';
+import { whenIdle } from '../../lib/idle';
 import type { DemoProps, Media, Product, StageKind } from '../types';
 import { DashDemo } from './DashDemo';
 import { BrowserFrame, PhoneFrame, Shot, WindowFrame } from './Frames';
@@ -13,7 +14,7 @@ import '../styles/usage-demo.css';
 // The Jira Board demo and its invented site load on their own, on idle, so the other pages don't carry them.
 const loadJira = () => import('./JiraDemo');
 const JiraDemo = lazy(() => loadJira().then((m) => ({ default: m.JiraDemo })));
-if (typeof window !== 'undefined') (window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500)))(() => void loadJira());
+if (typeof window !== 'undefined') whenIdle(() => void loadJira(), 10000, 1500);
 /** The panel's own box while its code loads, sized by the same stylesheet, so nothing moves when it arrives. */
 const JiraHold = () => <div className="jbd" aria-hidden="true"><div className="jbd-cam"><div className="jbd-win" /></div></div>;
 

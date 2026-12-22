@@ -1,5 +1,6 @@
 // The footer room: my day on a loop. Loaded on its own, when the footer comes near (Home.tsx).
 import { useEffect, useRef, useState } from 'react';
+import { whenIdle } from '../../../lib/idle';
 import { onReveal } from '../../arrive';
 import { gsap, reducedMotion } from '../../motion';
 import { ACTS, buildLoop, initialState, makeRender, nextMark, type Act } from './day';
@@ -20,16 +21,16 @@ export default function Room() {
     // The drawing mounts hidden. Its materials are fetched and decoded first, so it never shows as bare paint and no image is
     // decoded while the camera moves (a slow network, or a browser without AVIF, gets the paint). Then the timeline is built
     // and the room posed in the next idle moment, so the mount and the setup never share one frame.
-    let stop = () => {}, idle = 0, gone = false;
+    let stop = () => {}, drop = () => {}, gone = false;
     const made = Array.from(root.current!.querySelectorAll('image'), el => {
       const img = new Image();
       img.src = el.getAttribute('href')!;
       return img.decode().catch(() => {});
     });
     void Promise.race([Promise.all(made), new Promise(r => { setTimeout(r, 2500); })]).then(() => {
-      if (!gone) idle = requestIdleCallback(() => { stop = setUp(root.current!, { time: time.current!, doing: doing.current!, jumpTo, toggle, setPaused }); }, { timeout: 600 });
+      if (!gone) drop = whenIdle(() => { stop = setUp(root.current!, { time: time.current!, doing: doing.current!, jumpTo, toggle, setPaused }); }, 600, 60);
     });
-    return () => { gone = true; cancelIdleCallback(idle); stop(); };
+    return () => { gone = true; drop(); stop(); };
   }, []);
 
   return (
