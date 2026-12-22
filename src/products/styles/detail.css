@@ -9,6 +9,7 @@
 .dt-top-link:is(:hover, :active) { color: var(--acc); }
 :is(.dt-back, .dt-pos):active { scale: 0.95; transition-duration: var(--t-70); }
 .dt-back, .dt-pos { display: inline-flex; align-items: center; gap: var(--sp-6); }
+.dt-back { min-height: 40px; }
 .dt-pos { min-height: 40px; padding-inline: var(--sp-8); color: inherit; cursor: pointer; }
 .dt-top-link.pp-ib { border-radius: var(--r-round); }
 .dt-top-link.pp-ib:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
@@ -409,8 +410,9 @@
    longer bar in the product's colour; a bar's section name shows beside it on hover or focus, and a click scrolls there. */
 .dt-rail { position: fixed; z-index: var(--z-float); right: max(8px, calc(var(--pad) / 2 - 12px)); top: 50%; translate: 0 -50%; display: none; }
 .dt-rail ol { display: grid; justify-items: end; list-style: none; }
-.dt-rail-item { position: relative; display: block; width: 28px; height: 12px; }
-.dt-rail-item::before { content: ''; position: absolute; right: 0; top: 5px; width: 24px; height: 2px; border-radius: 1px; background: var(--faint); transform: scaleX(0.5); transform-origin: right center; transition: transform var(--t-250) var(--ease), background-color var(--t-200); }
+/* 24px each, the least a target should be */
+.dt-rail-item { position: relative; display: block; width: 28px; height: 24px; }
+.dt-rail-item::before { content: ''; position: absolute; right: 0; top: 11px; width: 24px; height: 2px; border-radius: 1px; background: var(--faint); transform: scaleX(0.5); transform-origin: right center; transition: transform var(--t-250) var(--ease), background-color var(--t-200); }
 .dt-rail-item:is(:hover, :focus-visible)::before { background: var(--dim); }
 .dt-rail-item[aria-current]::before { background: var(--acc); transform: none; }
 .dt-rail-label { position: absolute; right: calc(100% + 12px); top: 50%; translate: 0 -50%; padding: var(--sp-4) var(--sp-8); border-radius: var(--r-6); background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line); color: var(--ink); font-size: var(--fs-11); text-transform: none; letter-spacing: 0.01em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-150); }

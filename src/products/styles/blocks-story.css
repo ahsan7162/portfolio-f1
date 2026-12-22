@@ -127,6 +127,7 @@
   /* a phone: the names are a row that scrolls to both edges, the note and Pause under it */
   .bs-turn-foot { display: flex; flex-direction: column; align-items: stretch; margin-top: var(--sp-24); }
   .bs-turn-names { margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); overflow-x: auto; scrollbar-width: none; }
+  .bs-turn-name { padding-block: 0.5em 0.6em; }
   .bs-turn-foot .bv-rot-btn { order: 1; align-self: center; margin-top: var(--sp-12); }
   /* room for the longest ask and note, so nothing under them moves as the wall turns */
   .bs-turn-bar b { min-height: 3em; }
