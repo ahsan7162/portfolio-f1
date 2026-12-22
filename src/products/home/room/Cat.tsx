@@ -1,6 +1,7 @@
 // The cat: a grey tabby in four poses (sitting, walking, lying, curled up). day.ts shows one at a time and moves its
 // tail, eyes and breath.
-import { dice, Fold, Part } from './materials';
+import { dice, Part } from '../paint';
+import { Fold } from './materials';
 
 /** Fur past an oval's edge, lying back the way it grows. */
 function fluff(count: number, seed: number, cx: number, cy: number, rx: number, ry: number, from: number, to: number, long = 1.1, lean = -0.1) {

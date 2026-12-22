@@ -4,7 +4,8 @@
 // rotated about the point in data-at).
 import { Cat } from './Cat';
 import type { Act } from './day';
-import { dice, Fold, Part, Wisp } from './materials';
+import { dice, Part } from '../paint';
+import { Fold, Wisp } from './materials';
 import { foreArm, hand, head, shin, shoe, thigh, torso, upperArm } from './Me';
 import { CLAUDE, CODE, CODE_STEP, CODE_TOP, CODEX, VP } from './plan';
 

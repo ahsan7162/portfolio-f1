@@ -1,7 +1,7 @@
 // What the room is made of. A shape is painted flat from the palette (room.css), then a material goes over it (black at
 // a varying alpha, baked by scripts/room-materials.ts) and then its form: how the light rolls over it. All three are
 // fills, so the day and night palette still sets every colour and nothing here is a filter.
-import type { CSSProperties, SVGAttributes } from 'react';
+import { bare, stops, type Fall } from '../paint';
 import brick from './materials/brick.avif';
 import denim from './materials/denim.avif';
 import fleece from './materials/fleece.avif';
@@ -20,8 +20,6 @@ const TILES: [string, string, number, number, number?][] = [
   ['furx', fur, 40, 40, 78], ['plaster', plaster, 460, 460], ['brick', brick, 1398, 730],
 ];
 
-/** How light falls across a shape: [where, how much], below zero for shade and above for shine. */
-type Fall = [number, number][];
 const DOWN: Record<string, Fall> = {
   round: [[0, 0.26], [0.16, 0.06], [0.45, -0.04], [0.8, -0.34], [1, -0.6]],
   front: [[0, -0.2], [0.07, 0.06], [0.5, -0.06], [1, -0.42]],
@@ -34,17 +32,13 @@ const ACROSS: Record<string, Fall> = {
   drape: [[0, -0.4], [0.05, 0.16], [0.13, -0.08], [0.19, -0.52], [0.26, 0.2], [0.37, -0.04], [0.43, -0.48], [0.51, 0.14], [0.6, -0.14], [0.65, -0.58], [0.73, 0.18], [0.85, -0.1], [0.91, -0.46], [0.97, 0.1], [1, -0.34]],
   tumbler: [[0, 0.7], [0.07, 0.12], [0.18, 0.34], [0.27, 0.05], [0.8, 0.02], [0.92, 0.4], [1, 0.62]],
 };
-const stops = (fall: Fall) => fall.map(([at, v]) => (v <= 0
-  ? <stop key={at} offset={at} stopColor="#000" stopOpacity={-v} />
-  : <stop key={at} offset={at} className="hi" style={{ '--k': v } as CSSProperties} />));
-
 /** The definitions every layer paints with: they go in one of the drawings, and all of them can use them. */
 export function Materials() {
   return (
     <>
       {TILES.map(([id, src, w, h, turn]) => (
         <pattern key={id} id={`m-${id}`} patternUnits="userSpaceOnUse" width={w} height={h} patternTransform={turn ? `rotate(${turn})` : undefined}>
-          <image href={src} width={w} height={h} preserveAspectRatio="none" />
+          <image onError={bare} href={src} width={w} height={h} preserveAspectRatio="none" />
         </pattern>
       ))}
       {Object.entries(DOWN).map(([id, fall]) => <linearGradient key={id} id={`g-${id}`} x1="0" y1="0" x2="0" y2="1">{stops(fall)}</linearGradient>)}
@@ -62,13 +56,6 @@ export function Materials() {
       <linearGradient id="g-batten" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="7.4" y2="0">{stops([[0, -0.5], [0.14, 0.34], [0.32, 0.1], [0.7, -0.14], [1, -0.55]])}</linearGradient>
     </>
   );
-}
-
-type Shape = SVGAttributes<SVGElement> & { d?: string };
-/** One shape, painted in layers: `of` names a paint (a class), then a material (m-) and a form (g-) laid over it. */
-export function Part({ of, ...shape }: Shape & { of: string }) {
-  const Tag = (shape.d ? 'path' : shape.r ? 'circle' : shape.cx ? 'ellipse' : 'rect') as 'path';
-  return <>{of.split(' ').map(on => <Tag key={on} {...(/^[mg]-/.test(on) ? { fill: `url(#${on})` } : { className: on })} {...shape} />)}</>;
 }
 
 /**
@@ -92,9 +79,3 @@ export function Fold({ d, w = 6, lit }: { d: string; w?: number; lit?: boolean }
 
 /** Steam: a curl that thins out at both ends and has no edge. */
 export const Wisp = ({ d }: { d: string }) => <>{[9, 7.2, 5.4, 3.8, 2.2, 1].map(w => <path key={w} className="wisp" d={d} stroke="url(#g-wisp)" strokeWidth={w} />)}</>;
-
-/** The same random numbers every time, so hair and rice are drawn alike on every visit. */
-export function dice(seed: number) {
-  let s = seed;
-  return () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-}

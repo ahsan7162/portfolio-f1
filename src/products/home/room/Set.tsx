@@ -1,7 +1,8 @@
 // The set around the room's furniture: the back wall and the floor.
 // Each is its own layer at its own depth, and day.ts moves them by one camera (see `camera` there).
 // The floor is drawn in one-point perspective about VP (plan.ts), so a sideways move of the eye is a shear of the whole plane.
-import { Fold, Materials, Part } from './materials';
+import { bare, Part } from '../paint';
+import { Fold, Materials } from './materials';
 import floor from './materials/floor.avif';
 import { FEET, onFloor, SEAM, WORLD } from './plan';
 
@@ -194,7 +195,7 @@ export function Floor() {
 
       <ellipse data-r="fTorch" rx="230" ry="46" fill="url(#rm-pool)" opacity="0" />
 
-      <image href={floor} x={WORLD[0]} y={SEAM} width={WORLD[2]} height={NEAR_EDGE - SEAM} preserveAspectRatio="none" />
+      <image onError={bare} href={floor} x={WORLD[0]} y={SEAM} width={WORLD[2]} height={NEAR_EDGE - SEAM} preserveAspectRatio="none" />
       <g mask="url(#rm-mirror)">
         {MIRROR.map(([x, w, c]) => <rect key={x} className={c} x={x} y={FEET + 1} width={w} height="80" opacity="0.55" />)}
         <g data-r="fPc">{[1138, 1156].map((x, i) => <rect key={x} x={x - i * 10} y="566" width="26" height="70" fill="url(#rm-streak)" />)}</g>

@@ -3,48 +3,9 @@
 // so the room's day and night palette still sets every colour.
 //
 //   npx tsx scripts/room-materials.ts [name ...]     needs avifenc (brew install libavif); commit what it writes
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { crc32, deflateSync } from 'node:zlib';
+import { bake, cells, clamp, fbm, mix, mod, noise, rnd, step, type Bake } from './bake';
 
-const OUT = resolve('src/products/home/room/materials');
-
-// ---- noise. Everything repeats over its lattice, so the tiles have no seams.
 const { floor, sin, cos, abs, min, max, sqrt, PI } = Math;
-const mod = (a: number, b: number) => ((a % b) + b) % b;
-const clamp = (v: number, lo = 0, hi = 1) => min(hi, max(lo, v));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const step = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-/** A random number from 0 to 1 for a lattice point. */
-function rnd(x: number, y: number, seed = 0) {
-  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed + 11, 1442695041);
-  h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 15), 2246822519);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-/** Smooth noise, 0 to 1, repeating every w by h lattice cells. */
-function noise(x: number, y: number, w: number, h: number, seed = 0) {
-  const xi = floor(x), yi = floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-  const x0 = mod(xi, w), x1 = mod(xi + 1, w), y0 = mod(yi, h), y1 = mod(yi + 1, h);
-  return mix(mix(rnd(x0, y0, seed), rnd(x1, y0, seed), sx), mix(rnd(x0, y1, seed), rnd(x1, y1, seed), sx), sy);
-}
-/** Noise at several sizes at once. */
-function fbm(x: number, y: number, w: number, h: number, octaves: number, seed = 0) {
-  let sum = 0, amp = 0.5, total = 0;
-  for (let i = 0; i < octaves; i++) { const k = 2 ** i; sum += amp * noise(x * k, y * k, w * k, h * k, seed + i * 7); total += amp; amp *= 0.5; }
-  return sum / total;
-}
-/** The distances to the nearest and second nearest of one point per cell: how a hide is pebbled. */
-function cells(x: number, y: number, w: number, h: number, seed = 0) {
-  const xi = floor(x), yi = floor(y); let a = 9, b = 9;
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-    const cx = mod(xi + i, w), cy = mod(yi + j, h);
-    const d = Math.hypot(xi + i + 0.15 + 0.7 * rnd(cx, cy, seed) - x, yi + j + 0.15 + 0.7 * rnd(cx, cy, seed + 1) - y);
-    if (d < a) { b = a; a = d; } else if (d < b) b = d;
-  }
-  return [a, b] as const;
-}
 
 // ---- the materials: how dark each point is, 0 to 1
 type Shade = (x: number, y: number) => number;
@@ -149,30 +110,5 @@ const BAKE: Record<string, { w: number; h: number; shade: Shade; per?: [number, 
   brick: { w: 736, h: 384, shade: brick, per: [2, 2], q: 46 },
 };
 
-function png(w: number, h: number, alpha: Uint8Array) {
-  const raw = Buffer.alloc((w * 2 + 1) * h); // grey + alpha: black everywhere, only the alpha varies
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw[y * (w * 2 + 1) + 2 + x * 2] = alpha[y * w + x];
-  const chunk = (type: string, data: Buffer) => {
-    const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
-    out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(crc32(body), body.length + 4); return out;
-  };
-  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 4;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-}
-
-const tmp = mkdtempSync(join(tmpdir(), 'room-materials-')), only = process.argv.slice(2);
-mkdirSync(OUT, { recursive: true });
-for (const [name, { w, h, shade, per: [sx, sy] = [1, 1], q, k = 1 }] of Object.entries(BAKE)) {
-  if (only.length && !only.includes(name)) continue;
-  const alpha = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let sum = 0;
-    for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) sum += shade((x + (i + 0.5) / sx) / k, (y + (j + 0.5) / sy) / k);
-    alpha[y * w + x] = Math.round((sum / (sx * sy)) * 255);
-  }
-  const from = join(tmp, `${name}.png`), to = join(OUT, `${name}.avif`);
-  writeFileSync(from, png(w, h, alpha));
-  execFileSync('avifenc', ['-s', '1', '-y', '400', '-q', '100', '--qalpha', String(q), from, to], { stdio: 'pipe' });
-  console.log(`${name.padEnd(8)} ${w}x${h}  ${(statSync(to).size / 1024).toFixed(1)} KB`);
-}
-rmSync(tmp, { recursive: true });
+bake('src/products/home/room/materials', Object.fromEntries(Object.entries(BAKE).map(([name, { w, h, shade, per, q, k = 1 }]): [string, Bake] =>
+  [name, { w, h, per, q: 100, qa: q, at: (x, y) => [0, 0, 0, shade(x / k, y / k)] }])));

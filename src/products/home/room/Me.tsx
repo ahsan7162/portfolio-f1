@@ -1,6 +1,7 @@
 // Me: a jointed figure. Each limb is a data-j group, rotated about the point in its data-at by day.ts, and drawn here
 // about its own joint, facing right.
-import { dice, Fold, Part } from './materials';
+import { dice, Part } from '../paint';
+import { Fold } from './materials';
 
 const n1 = (v: number) => v.toFixed(1);
 

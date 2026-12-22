@@ -3,7 +3,7 @@
 // the building, my window's two sliding panes, and the sign. Drawn in the room's own units, so the hole in the
 // wall is exactly the room's open side.
 import type { ReactNode } from 'react';
-import { Part } from './materials';
+import { Part } from '../paint';
 import { STREET } from './plan';
 
 /** My window, and the grid of windows it belongs to. */
