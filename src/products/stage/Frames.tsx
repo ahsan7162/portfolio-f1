@@ -111,10 +111,10 @@ export function KindFrame({ kind, slug, title, className, children }: FrameProps
 export const SHOT_SIZES = '(min-width: 900px) 50vw, 92vw';
 
 /** `active` reaches a live screen only: it builds itself in each time this turns true. */
-export function Shot({ media, kind, active = true, build }: { media: Media; kind: Kind; active?: boolean; build?: boolean }) {
+export function Shot({ media, kind, active = true, build, sizes = SHOT_SIZES }: { media: Media; kind: Kind; active?: boolean; build?: boolean; sizes?: string }) {
   if ('live' in media) return <LiveScreen name={media.live} alt={media.alt} active={active} build={build} />;
   return 'src' in media
-    ? <img className="frm-shot" src={media.src} srcSet={srcSet(media.src)} sizes={SHOT_SIZES} alt={media.alt} width={media.width} height={media.height} loading="lazy" decoding="async" />
+    ? <img className="frm-shot" src={media.src} srcSet={srcSet(media.src)} sizes={sizes} alt={media.alt} width={media.width} height={media.height} loading="lazy" decoding="async" />
     : <SampleScreen kind={kind} variant={media.sample} dark={media.dark} />;
 }
 

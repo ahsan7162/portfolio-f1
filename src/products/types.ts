@@ -27,6 +27,21 @@ export type Media =
   | { sample: number; dark?: boolean }
   | { live: LiveName; alt: string };
 
+type Point = [x: number, y: number];
+/**
+ * One picture cut out of a screen, on nothing: `box` is where it sits, as [x, y, width, height]. `move` is what it does
+ * once it is out, a loop of `time` seconds begun `late` seconds in: spin, breathe (from its foot), sway and wag (by `turn`
+ * degrees round `about`), float (up and gone), bob, or run along `path`.
+ */
+export interface Part { src: string; box: [x: number, y: number, w: number, h: number]; move?: 'spin' | 'breathe' | 'sway' | 'wag' | 'float' | 'bob' | 'run'; time?: number; late?: number; turn?: number; about?: Point; path?: Point[] }
+/**
+ * Parts that leave the screen together: they grow to `size` times round `from`, shift `by`, and stand `near` px in
+ * front of it. `via` are the places they pass on the way, each a shift like `by`; `stamp` brings them down onto it instead.
+ */
+export interface Lift { from: Point; by: Point; size: number; near: number; via?: Point[]; stamp?: boolean; parts: Part[] }
+/** A screen that comes apart: `plate` is the screen without its parts. Everything is measured on a screen 900 wide. */
+export interface Lifts { plate: string; lifts: Lift[] }
+
 /** What every live screen takes. It fills the box it is given and never changes that box's size. */
 export interface LiveProps {
   /**
@@ -232,10 +247,11 @@ export type Block =
   | { type: 'chapters'; label: string; head?: string; note?: string; scene: ChapterSceneName;
       chapters: { verb: string; pop?: string; stamp?: string }[] }
   /**
-   * Several unlike screens on a turning table: the front one in colour with what was asked for it typed in a prompt
-   * bar (`lead` is the bar's small line), its `note` under the table, the names along the rim as tabs. Four to eight.
+   * Several unlike screens on a wall curved round the reader: the front one in colour with what was asked
+   * for it typed in a prompt bar (`lead` is the bar's small line), the names under the wall as tabs, its `note` under
+   * those. With `lifts`, the front screen comes apart: its parts climb out of the frame and move. Four to eight.
    */
-  | { type: 'turntable'; label: string; head: string; body?: string; lead?: string; items: { name: string; ask?: string; note?: string; media: Media }[] }
+  | { type: 'turntable'; label: string; head: string; body?: string; lead?: string; items: { name: string; ask?: string; note?: string; media: Media; lifts?: Lifts }[] }
   /** A few lines of the product's own language lighting in turn (`title` is the language or file), then the screen they make builds beside them. */
   | { type: 'build'; label: string; head: string; body?: string; title: string; code: string; media: Media; caption?: string }
   /** One screen under several named looks, a key per look: a press wipes the next one in. `sets` are short lists beside it (typefaces, densities). */

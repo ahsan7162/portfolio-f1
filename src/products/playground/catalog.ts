@@ -56,7 +56,7 @@ export const CATALOG: Entry[] = [
   { type: 'wall', name: 'Wall', use: 'Many small screens drifting on a bowed wall', group: 'Show it', glyph: [R(1, 2, 11, 7), F(14, 2, 12, 7), R(28, 2, 11, 7), F(7, 11, 12, 7), R(21, 11, 12, 7), R(1, 20, 11, 7), F(14, 20, 12, 7), R(28, 20, 11, 7)] },
   { type: 'specimens', name: 'Specimens', use: 'Every named part, beside an inspector', group: 'Show it', glyph: [L(4, 5, 10, 3), L(4, 11, 14, 3), L(4, 17, 8, 3), R(23, 4, 13, 20)] },
   { type: 'chips', name: 'Chips', use: 'A wall of names as pills', group: 'Show it', glyph: [R(3, 5, 12, 6), R(17, 5, 10, 6), R(29, 5, 8, 6), R(3, 15, 9, 6), R(14, 15, 14, 6)] },
-  { type: 'turntable', name: 'Turntable', use: 'Unlike screens on a turning table, one in front', group: 'Open with', glyph: [R(2, 8, 9, 12), F(12, 4, 16, 16), R(29, 8, 9, 12), L(6, 24, 28, 1)] },
+  { type: 'turntable', name: 'Turntable', use: 'Unlike screens on a wall curved round the reader', group: 'Open with', glyph: [R(2, 8, 9, 12), F(12, 4, 16, 16), R(29, 8, 9, 12), L(6, 24, 28, 1)] },
   { type: 'looks', name: 'Looks', use: 'One screen under several named looks', group: 'Show it', glyph: [R(4, 4, 7, 4), R(13, 4, 7, 4), F(22, 4, 7, 4), F(4, 11, 24, 14), L(31, 12, 6, 2), L(31, 17, 6, 2)] },
   { type: 'fit', name: 'Fit', use: 'The sizes it takes inside its host’s window', group: 'Show it', glyph: [R(4, 4, 32, 20), L(8, 9, 10, 2), L(8, 14, 7, 2), F(25, 4, 11, 20)] },
   { type: 'diagrams', name: 'Diagrams', use: 'Facts as tiles, each one small moving drawing', group: 'Tell it', glyph: [F(4, 4, 15, 9), R(21, 4, 15, 9), R(4, 16, 9, 8), R(15, 16, 10, 8), R(27, 16, 9, 8)] },

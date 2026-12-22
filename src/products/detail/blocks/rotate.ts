@@ -12,6 +12,12 @@ export function stepIndex(index: number, count: number, move: Move): number {
   return ((to % count) + count) % count;
 }
 
+/** How many places to turn from `from` to `to` on a ring of `n`, whole places or part of one, the short way: negative is backwards. */
+export function shortTurn(from: number, to: number, n: number) {
+  const d = (((to - from) % n) + n) % n;
+  return d > n / 2 ? d - n : d;
+}
+
 /**
  * Which item is showing, and the clock that moves it on. The clock is one tween on the active item's
  * fill bar (`[data-rot="<i>"] .bv-rot-fill`, scaleX 0 to 1 over `hold` seconds); finishing it steps to

@@ -33,15 +33,19 @@ export function RotRoot({ r, keep, root, ...props }: { r: Rot; keep?: boolean; r
   return <Tabs value={String(r.index)} onValueChange={(v) => r.go(Number(v), keep)} render={<section ref={root} />} {...props} />;
 }
 
+/** On a phone the tabs are one row that scrolls sideways: the active one is brought into view, the page itself never moves. */
+export function useTabInView(id: string, index: number) {
+  useEffect(() => {
+    const tab = document.getElementById(`${id}-t${index}`), row = tab?.parentElement;
+    if (!tab || !row || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [id, index]);
+}
+
 /** The tab pills: the active one fills as the clock runs. */
 /** `controls` names the one panel every tab drives, when they share a stage; otherwise each tab drives its own `<id>-p<i>`. */
 export function RotTabs({ tabs, r, id, keep, controls }: { tabs: string[]; r: Rot; id: string; keep?: boolean; controls?: string }) {
-  // On a phone the tabs are one row that scrolls sideways: the active one is brought into view, the page itself never moves.
-  useEffect(() => {
-    const tab = document.getElementById(`${id}-t${r.index}`), row = tab?.parentElement;
-    if (!tab || !row || row.scrollWidth <= row.clientWidth) return;
-    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }, [id, r.index]);
+  useTabInView(id, r.index);
   return (
     <TabsList className="bv-rot-tabs">
       {tabs.map((t, i) => (

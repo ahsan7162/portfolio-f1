@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { brandVars } from './brand';
 import { products } from './data';
+import { LIFTS } from './lifts';
 import { parseRoute, RESERVED } from './router';
 
 void test('routes: /products is the main page, /products/<slug> a product', () => {
@@ -99,4 +100,11 @@ void test('every screenshot has its half-width copy beside it', async () => {
     const small = srcSet(src)?.split(' ')[0];
     assert.ok(small && existsSync(`public${small}`), `${src}: make ${small} (ffmpeg -i in.jpg -vf scale=960:-2 -q:v 4 out-960.jpg)`);
   }
+});
+
+void test('every part a turntable screen comes apart into is on disk', async () => {
+  const { existsSync } = await import('node:fs');
+  const srcs = [...JSON.stringify(LIFTS).matchAll(/"(\/products-media[^"]+)"/g)].map(m => m[1]);
+  assert.ok(srcs.length > 0);
+  assert.deepEqual(srcs.filter(s => !existsSync(`public${s}`)), []);
 });

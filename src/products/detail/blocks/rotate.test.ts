@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stepIndex } from './rotate';
+import { shortTurn, stepIndex } from './rotate';
 
 void test('rotate: next and previous wrap around both ends', () => {
   assert.equal(stepIndex(0, 4, 'next'), 1);
@@ -21,4 +21,13 @@ void test('rotate: a count of 1 (or none) always stays on 0', () => {
     assert.equal(stepIndex(0, 1, move), 0);
     assert.equal(stepIndex(0, 0, move), 0);
   }
+});
+
+void test('shortTurn goes the short way round, from a whole place or between two', () => {
+  assert.equal(shortTurn(0, 1, 6), 1);
+  assert.equal(shortTurn(5, 0, 6), 1);
+  assert.equal(shortTurn(0, 5, 6), -1);
+  assert.equal(shortTurn(-7, 5, 6), 0); // turned past the start
+  assert.equal(shortTurn(5.5, 0, 6), 0.5);
+  assert.equal(shortTurn(0.25, 0, 6), -0.25);
 });

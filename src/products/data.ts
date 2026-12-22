@@ -7,6 +7,7 @@ import { PR_MENU, PR_PROMPTS, PR_RUNS } from './stage/prData.gen';
 import { FINDINGS, MORNING, OPEN, PR } from './stage/prSample';
 import { AROUND, kindName, PART_SOURCES } from './stage/dash';
 import { OUI_UNDRAWN, type LiveName } from './stage/names';
+import { LIFTS } from './lifts';
 import type { Product } from './types';
 import { pages } from './pages';
 
@@ -323,12 +324,12 @@ export const products: Product[] = [
         body: 'Name a subject and a style. Six that share nothing but the plugin.',
         lead: 'You ask your agent for',
         items: [
-          { name: 'Sporty', ask: 'last night’s match as a matchday board', note: 'A banner over three columns: a scoreboard and stat duels built from Box and Text, a TimeSeries and a Table', media: shot('kind-match', 'A football matchday dashboard: a scoreboard over three columns of head to head bars, expected goals and the league table', 773, 1200) },
-          { name: 'Cute', ask: 'my cat’s day, and make it cute', note: 'Two Panes, 2 to 3: a face, treats and an hour strip built from Box, a Donut and bars in a Bento', media: shot('kind-cute', 'A pink dashboard of a cat’s day: the cat on the left, its naps, treats and hours on the right', 829, 1200) },
-          { name: 'Techy', ask: 'rack 12, unit by unit', note: 'A list beside its detail, 5 to 4: a rack of units built from Box, a step TimeSeries and a Log', media: shot('kind-rack', 'A jet black dashboard of a server rack: the rack’s units down the left, power and a log on the right', 826, 1200) },
-          { name: 'Solar', ask: 'the roof’s day, with the sun where it is now', note: 'A wide sky over two cards: the sun placed by vars, hour columns built from Box, a LiquidGauge', media: shot('kind-solar', 'A warm dashboard of a solar roof: the sun on its arc across a wide sky, over the hours and the battery', 821, 1200) },
-          { name: 'Travel', ask: 'our Tokyo trip budget as a boarding pass', note: 'A tall ticket beside a Bento of four: the pass, stub and barcode built from Box and CSS', media: shot('kind-trip', 'A trip budget dashboard: a tall boarding pass with its stub and barcode beside four cards of spending', 822, 1200) },
-          { name: 'Record shop', ask: 'the record shop’s week, like a sleeve', note: 'Three Panes, 3 to 5 to 3: a turning record and a crate of sleeves built from Box, a Donut and a Compare', media: shot('kind-vinyl', 'A record shop dashboard in three columns: a record, a crate of sleeves, and the week’s numbers', 834, 1200) },
+          { name: 'Sporty', ask: 'last night’s match, seen from above', note: 'Players and passes are Boxes on a pitch of CSS, thicker where a pair passed more', lifts: LIFTS.match, media: shot('kind-match', 'A football dashboard drawn on a pitch in low sun: eleven numbered players joined by their passes, three goals curving into the net, a slim 3 1 score and who had the push along the bottom', 1210, 1920) },
+          { name: 'Cute', ask: 'my cat’s day, like a picture book', note: 'A mark for each of her 24 hours, and a cat drawn with clip-paths in the theme’s CSS', lifts: LIFTS.cute, media: shot('kind-cute', 'A pastel picture-book page: a ginger cat asleep on a lilac cushion under an arch of 24 marks, beside her sleep, treats, one vase and the week’s zoomies', 1210, 1920) },
+          { name: 'Techy', ask: 'rack 12 as an old amber terminal', note: 'Hairline traces cut from CSS, a tick for each minute of power from Box, and a Log', lifts: LIFTS.rack, media: shot('kind-rack', 'A server rack dashboard in thin amber lines on black: twelve units with their load traces, one bracketed at 83%, beside a dial of the last hour’s power and a log', 1210, 1920) },
+          { name: 'Solar', ask: 'the roof’s day as a calm sky', note: 'The day’s output is one curve cut from CSS, with the sun on it at ten past two', lifts: LIFTS.solar, media: shot('kind-solar', 'A solar roof dashboard in a hazy blue to peach sky: a large light 18.4, the sun riding the day’s curve, and four frosted cards for the battery, house and grid', 1210, 1920) },
+          { name: 'Travel', ask: 'our Tokyo trip, like an old engraving', note: 'A globe of hatched clip-paths with the great circle in red, and a budget typeset from Text', lifts: LIFTS.trip, media: shot('kind-trip', 'A trip dashboard engraved on ivory paper: a hatched globe with a red route from Lisbon to Tokyo, a postmark, and the budget set as a ledger with dotted leaders', 1210, 1920) },
+          { name: 'Record shop', ask: 'the record shop’s week on a turntable', note: 'Wood, vinyl and brass from CSS gradients; each title’s band on the record is as wide as it sold', lifts: LIFTS.vinyl, media: shot('kind-vinyl', 'A record shop dashboard as a turntable on walnut: a record with a terracotta label, a brass tonearm, two lit meters for formats and a card of the week’s titles', 1210, 1920) },
         ],
       },
       {
