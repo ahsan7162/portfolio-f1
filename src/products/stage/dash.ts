@@ -3,7 +3,7 @@
 // so it can be tested. All data is invented; Harbor Coffee's numbers are the plugin's own example program.
 import type { DashName } from './names';
 
-export type Fmt = 'usd' | 'usd2' | 'usdk' | 'int' | 'ms' | 'plus';
+export type Fmt = 'usd' | 'usd2' | 'usdk' | 'int' | 'pct' | 'ms' | 'plus';
 export type Tone = 'good' | 'warn' | 'bad' | 'acc' | 'muted';
 /** One period of a status strip; null is a period with nothing to report. */
 export type State = 'good' | 'warn' | 'bad' | null;
@@ -31,14 +31,15 @@ export interface Goal { label: string; value: number; target: number; fmt: Fmt; 
 
 /** One part of a dashboard. `id` is its grid area. */
 export type Part =
-  | { kind: 'kpis'; id: string; tiles: Kpi[] }
+  /** `pairs`: two tiles to a row, for a block of them at the side. */
+  | { kind: 'kpis'; id: string; tiles: Kpi[]; pairs?: boolean }
   /** Over time: a line (area under the first series) or, with `as: 'bars'`, columns. */
   | { kind: 'line'; id: string; title: string; sub?: string; x: string[]; series: Series[]; fmt: Fmt; as?: 'bars' }
   /** Horizontal bars; two series sit as a pair in each row. `as: 'dumbbell'` joins the second to the first with a line. */
   | { kind: 'bars'; id: string; title: string; sub?: string; labels: string[]; series: Series[]; fmt: Fmt; as?: 'dumbbell'; good?: 'up' | 'down' }
   | { kind: 'donut'; id: string; title: string; sub?: string; labels: string[]; values: number[]; total: string }
-  /** `picked`: the row whose details a drawer shows. */
-  | { kind: 'list'; id: string; title: string; sub?: string; rows: Row[]; picked?: number }
+  /** `picked`: the row whose details a drawer shows. `rail`: the rows are steps on one line, a node each in its badge's tone. */
+  | { kind: 'list'; id: string; title: string; sub?: string; rows: Row[]; picked?: number; rail?: boolean }
   | { kind: 'sliders'; id: string; title: string; sub?: string; sliders: Slider[]; results: { label: string; value: number; fmt: Fmt; unit?: string; tone?: Tone }[] }
   /** Parts of a whole as rectangles sized by value, biggest first, coloured by group. */
   | { kind: 'treemap'; id: string; title: string; sub?: string; labels: string[]; values: number[]; groups: string[]; fmt: Fmt }
@@ -54,7 +55,8 @@ export type Part =
   | { kind: 'drawer'; id: string; title: string; badge?: { text: string; tone: Tone }; rows: [string, Cell][] }
   /** A start, signed steps, and the total they come to (`end`). */
   | { kind: 'waterfall'; id: string; title: string; sub?: string; labels: string[]; values: number[]; end: string; fmt: Fmt }
-  | { kind: 'goal'; id: string; title: string; sub?: string; goals: Goal[] };
+  /** `as`: a lane without it, or the plugin's Gauge, Waffle (a hundred squares) or LiquidGauge (`tank`). */
+  | { kind: 'goal'; id: string; title: string; sub?: string; goals: Goal[]; as?: 'gauge' | 'waffle' | 'tank' };
 
 export interface Dash {
   title: string;
@@ -81,6 +83,7 @@ export function fmt(v: number, f: Fmt): string {
     case 'usdk': return a === 0 ? '$0' : `${sign}$${Number((a / 1000).toFixed(1))}K`;
     case 'int': return `${sign}${whole.format(a)}`;
     case 'ms': return `${sign}${whole.format(a)} ms`;
+    case 'pct': return `${sign}${whole.format(a)}%`;
     case 'plus': return `${v < 0 ? MINUS : '+'}${whole.format(a)}`;
   }
 }
@@ -234,13 +237,13 @@ const TOP = 5;
 export function salesDash(ch: Channel, spec: Spec = FIRST): Dash {
   const d = sales(ch);
   const [last, prev] = [WEEKS.length - 1, WEEKS.length - 2];
-  const orders: Part = { kind: 'line', id: 'o', title: 'Orders by week', sub: 'Last 8 weeks', x: WEEKS, fmt: 'int', series: [{ name: 'Orders', values: d.orders }] };
+  const orders: Part = { kind: 'line', id: 'o', title: 'Orders by week', sub: 'Last 8 weeks', x: WEEKS, fmt: 'int', as: 'bars', series: [{ name: 'Orders', values: d.orders }] };
   return {
     title: 'Harbor Coffee, weekly sales',
     mode: 'Refreshes itself',
     areas: spec.orders ? ['k k k k k', 't t t b b', 'o o o b b'] : ['k k k k k', 't t t b b', 't t t b b'],
     narrow: spec.orders ? ['k k', 't o', 'b b'] : ['k k', 't t', 'b b'],
-    rows: 'auto 1fr 1fr',
+    rows: 'auto 1.25fr 1fr',
     parts: [
       {
         kind: 'kpis', id: 'k', tiles: [
@@ -284,20 +287,16 @@ const history = (b: Bench, row: number) => [...WOBBLE.map((_, k) => Math.round(b
 
 function benchDash(): Dash {
   const labels = BENCH.map((b) => b.endpoint);
-  const delta = (now: number, was: number): Cell => ({ text: change(now, was), tone: now > was ? 'bad' : 'good' });
   return {
     title: 'Latency benchmark', mode: 'Run 48 against run 47',
-    areas: ['d d d h h', 't t t t t'], rows: '1fr auto',
+    areas: ['d d d h h', 'k k k k k'], rows: '1fr auto',
     parts: [
+      { kind: 'kpis', id: 'k', tiles: BENCH.slice(0, 4).map((b) => ({ label: `${b.endpoint}, p95`, value: b.p95, prev: b.p95prev, good: 'down' as const, fmt: 'ms' as const, note: `p50 ${b.p50} ms, was ${b.p50prev}` })) },
       {
         kind: 'bars', as: 'dumbbell', good: 'down', id: 'd', title: 'p95 by endpoint', sub: 'Run 47 to run 48 · worst regression first', labels, fmt: 'ms',
         series: [{ name: 'This run', values: BENCH.map((b) => b.p95) }, { name: 'Previous run', values: BENCH.map((b) => b.p95prev), muted: true }],
       },
       { kind: 'heatmap', id: 'h', title: 'p95 over the last 8 runs', sub: 'Brighter is slower, per endpoint', rows: labels, cols: RUNS, values: BENCH.map(history) },
-      {
-        kind: 'table', id: 't', title: 'Worst regressions', sub: 'Against run 47', cols: ['Endpoint', 'p50', 'Change', 'p95', 'Change'],
-        rows: BENCH.map((b) => [b.endpoint, { v: b.p50, f: 'ms' }, delta(b.p50, b.p50prev), { v: b.p95, f: 'ms' }, delta(b.p95, b.p95prev)]),
-      },
     ],
   };
 }
@@ -327,17 +326,17 @@ function branchDash(): Dash {
   return {
     title: 'This branch', mode: 'loyalty-stamps against main',
     note: 'Updated just now · refreshes itself',
-    areas: ['k k k k k', 'c c c t t'], rows: 'auto 1fr',
+    areas: ['c c c k k', 'c c c t t'], rows: 'auto 1fr',
     parts: [
       {
-        kind: 'kpis', id: 'k', tiles: [
+        kind: 'kpis', id: 'k', pairs: true, tiles: [
           { label: 'Commits', value: COMMITS.length, fmt: 'int', note: 'Ahead of main', spark: [1, 0, 2, 1, 0, 2, 1] },
           { label: 'Checks passed', value: runs.filter((s) => s === 'good').length, fmt: 'int', note: `Of ${runs.length} runs, oldest first`, states },
           { label: 'Files reviewed', value: 9, fmt: 'int', note: `Of ${FILES.length} changed`, target: FILES.length },
           { label: 'Lines added', value: LINES.added, fmt: 'plus', note: `${LINES.removed} removed` },
         ],
       },
-      { kind: 'list', id: 'c', title: 'Commits', sub: 'Newest first', rows: COMMITS },
+      { kind: 'list', id: 'c', title: 'Commits', sub: 'Newest first', rail: true, rows: COMMITS },
       {
         kind: 'treemap', id: 't', title: 'Lines changed by file', sub: `${FILES.length} files · ${LINES.added + LINES.removed} lines`, fmt: 'int',
         groups: FILES.map((f) => f[0]), labels: FILES.map((f) => f[1]), values: FILES.map((f) => f[2]),
@@ -364,7 +363,7 @@ function ordersDash(): Dash {
   return {
     title: 'Open orders', mode: 'Sprocket & Co. via its order system',
     note: 'Updated just now · refreshes itself',
-    areas: ['a a a a a', 'x x x x x', 'l l l d d', 'l l l f f'], rows: 'auto auto auto 1fr',
+    areas: ['a a a x x', 'l l l d d', 'l l l f f'], rows: 'auto auto 1fr',
     parts: [
       { kind: 'tabs', id: 'a', on: 0, tabs: [['Open', Object.values(ORDER_COUNTS).reduce((a, b) => a + b, 0)], ['On hold', held], ['Shipped today', TODAY.values[TODAY.values.length - 1]]] },
       { kind: 'callout', id: 'x', tone: 'warn', head: `${held} orders on hold`, text: 'The oldest, #5182, has waited 2 days for payment.' },
@@ -416,7 +415,7 @@ function pricingDash(): Dash {
         labels: ['Revenue', 'Cost of cups', 'Rent'], values: month(price, cups, rent), end: 'Profit',
       },
       {
-        kind: 'goal', id: 'g', title: 'Break-even', sub: 'At these numbers', goals: [
+        kind: 'goal', id: 'g', title: 'Break-even', sub: 'At these numbers', as: 'gauge', goals: [
           { label: 'Cups a day', value: cups, target: even, fmt: 'int', unit: `break-even ${even}`, note: `Sales can fall ${Math.round(((cups - even) / cups) * 100)}% before a loss` },
           { label: 'Rent paid off by day', value: rentDay(price, cups, rent) ?? DAYS, target: DAYS, fmt: 'int', unit: `of ${DAYS}`, note: 'Every cup after that is profit' },
         ],
@@ -449,7 +448,7 @@ export const AROUND: Record<string, Part[]> = (() => {
         kind: 'heatmap', id: 'a2', title: 'Busiest hours', sub: 'Orders by day and hour', rows: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cols: ['7', '9', '11', '13', '15', '17'],
         values: [[14, 22, 9, 12, 8, 5], [15, 24, 10, 13, 9, 6], [13, 21, 11, 12, 8, 6], [16, 25, 10, 14, 10, 7], [18, 27, 13, 15, 12, 9], [9, 19, 24, 22, 17, 11], [6, 14, 21, 18, 12, 7]],
       },
-      { kind: 'goal', id: 'a3', title: 'Weekly target', sub: 'Week of Nov 9', goals: [{ label: 'Revenue', value: week('all'), target: 24000, fmt: 'usd', unit: 'of $24,000', note: 'Two days left in the week' }] },
+      { kind: 'goal', id: 'a3', title: 'Weekly target', sub: 'Week of Nov 9', as: 'gauge', goals: [{ label: 'Revenue', value: week('all'), target: 24000, fmt: 'usd', unit: 'of $24,000', note: 'Two days left in the week' }] },
       {
         kind: 'list', id: 'a4', title: 'Running low', sub: 'Days of stock left', rows: [
           { title: 'Ethiopia Guji, whole bean', badge: { text: '2 days', tone: 'bad' }, meta: ['Reorder 12 kg', 'Field & Co'] },
@@ -461,7 +460,7 @@ export const AROUND: Record<string, Part[]> = (() => {
     ],
     branch: [
       { kind: 'line', id: 'a1', title: 'Tests in the suite', sub: 'Last 8 runs', x: ['1', '2', '3', '4', '5', '6', '7', '8'], fmt: 'int', series: [{ name: 'Tests', values: [182, 186, 186, 193, 198, 204, 209, 214] }] },
-      { kind: 'goal', id: 'a2', title: 'Test coverage', sub: 'Changed files', goals: [{ label: 'Lines covered', value: 81, target: 85, fmt: 'int', unit: '% of 85%', note: 'Stamps.tsx is the gap' }] },
+      { kind: 'goal', id: 'a2', title: 'Test coverage', sub: 'Changed files', as: 'waffle', goals: [{ label: 'Lines covered', value: 81, target: 85, fmt: 'pct', unit: 'of 85%', note: 'Stamps.tsx is the gap' }] },
       {
         kind: 'heatmap', id: 'a3', title: 'Commits by day', sub: 'Last 4 weeks', rows: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], cols: ['W1', 'W2', 'W3', 'W4'],
         values: [[2, 3, 1, 4], [5, 2, 3, 6], [3, 4, 2, 5], [1, 3, 4, 3], [0, 1, 2, 1]],
@@ -475,13 +474,13 @@ export const AROUND: Record<string, Part[]> = (() => {
       { kind: 'line', id: 'a1', title: `p95 of ${BENCH[0].endpoint}`, sub: 'Last 8 runs', x: RUNS, fmt: 'ms', series: [{ name: 'p95', values: history(BENCH[0], 0) }] },
       { kind: 'donut', id: 'a2', title: 'Where its time goes', sub: `${BENCH[0].endpoint}, p95`, labels: ['Database', 'App', 'Network'], values: [218, 141, BENCH[0].p95 - 218 - 141], total: 'ms at p95' },
       { kind: 'kpis', id: 'a3', tiles: [{ label: 'Requests a second', value: 1240, prev: 1310, fmt: 'int' }, { label: 'Errors per 1,000', value: 4, prev: 3, good: 'down', fmt: 'int' }] },
-      { kind: 'goal', id: 'a4', title: 'Error budget', sub: 'This month', goals: [{ label: 'Budget left', value: 62, target: 100, fmt: 'int', unit: '% left', note: 'At this rate it lasts 19 days' }] },
+      { kind: 'goal', id: 'a4', title: 'Error budget', sub: 'This month', as: 'tank', goals: [{ label: 'Budget left', value: 62, target: 100, fmt: 'pct', unit: 'of the month’s', note: 'At this rate it lasts 19 days' }] },
     ],
     orders: [
       { kind: 'donut', id: 'a1', title: 'Open orders by status', sub: 'Right now', labels: Object.keys(ORDER_COUNTS), values: Object.values(ORDER_COUNTS), total: 'open' },
       { kind: 'line', id: 'a2', title: 'Orders a day', sub: 'Last 7 days', x: ['Nov 3', 'Nov 4', 'Nov 5', 'Nov 6', 'Nov 7', 'Nov 8', 'Nov 9'], fmt: 'int', series: [{ name: 'Orders', values: [31, 36, 29, 40, 44, 38, 42] }] },
       { kind: 'bars', id: 'a3', title: 'Top customers', sub: 'This month', labels: ORDER_ROWS.slice(0, 4).map((r) => r.meta[0]), series: [{ name: 'Spent', values: [8420, 6310, 4980, 3740] }], fmt: 'usd' },
-      { kind: 'goal', id: 'a4', title: 'Shipped on time', sub: 'Last 30 days', goals: [{ label: 'On time', value: 92, target: 95, fmt: 'int', unit: '% of 95%', note: 'Holds cost most of the gap' }] },
+      { kind: 'goal', id: 'a4', title: 'Shipped on time', sub: 'Last 30 days', as: 'waffle', goals: [{ label: 'On time', value: 92, target: 95, fmt: 'pct', unit: 'of 95%', note: 'Holds cost most of the gap' }] },
     ],
     pricing: [
       {
@@ -496,10 +495,12 @@ export const AROUND: Record<string, Part[]> = (() => {
 })();
 
 /** A part's kind in plain words, for the frame of a card that shows one. */
-export const KIND_NAMES: Record<Part['kind'], string> = {
+const KIND_NAMES: Record<Part['kind'] | 'gauge' | 'waffle' | 'tank', string> = {
   kpis: 'Tiles', line: 'Trend', bars: 'Bars', donut: 'Donut', list: 'List', sliders: 'Sliders', treemap: 'Treemap', heatmap: 'Heatmap',
   table: 'Table', tabs: 'Tabs', callout: 'Callout', funnel: 'Funnel', drawer: 'Details', waterfall: 'Waterfall', goal: 'Goal',
+  gauge: 'Gauge', waffle: 'Waffle', tank: 'Liquid gauge',
 };
+export const kindName = (p: Part) => KIND_NAMES[(p.kind === 'goal' && p.as) || p.kind];
 
 /** The dashboards a single part can be drawn from, by key: `sales` is `dash:sales`. */
 export const PART_SOURCES: Record<string, Dash> = Object.fromEntries(Object.entries(DASHES).map(([k, d]) => [k.slice('dash:'.length), d]));

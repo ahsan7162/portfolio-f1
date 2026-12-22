@@ -5,7 +5,7 @@ import { ASK_COPY, CI_TEXT } from './stage/oui/copy';
 import { DOCUMENT_TEMPLATES, fillTemplate } from './stage/mdTemplates';
 import { PR_MENU, PR_PROMPTS, PR_RUNS } from './stage/prData.gen';
 import { FINDINGS, MORNING, OPEN, PR } from './stage/prSample';
-import { AROUND, KIND_NAMES, PART_SOURCES } from './stage/dash';
+import { AROUND, kindName, PART_SOURCES } from './stage/dash';
 import { OUI_UNDRAWN, type LiveName } from './stage/names';
 import type { Product } from './types';
 import { pages } from './pages';
@@ -43,8 +43,8 @@ const OUI_WALL = ['Decision', 'Pipeline', 'Gauge', 'Board', 'Quiz', 'Heatmap', '
   'Flashcards', 'Treemap', 'Timer', 'Benchmark', 'CalendarHeatmap', 'Plan', 'Coverage', 'Swatches', 'Waterfall', 'PullRequest', 'Rating', 'Timeline'];
 /** What floats around a dashboard on the orbit: four other parts that kind of dashboard could hold, named by their kind. */
 const around = (key: string) => AROUND[key].map((p) => ({
-  title: KIND_NAMES[p.kind],
-  media: { live: `dash-part:${key}.${p.id}` as LiveName, alt: `${'title' in p && p.title ? p.title : 'Tiles'}, a ${KIND_NAMES[p.kind].toLowerCase()} the same dashboard could also hold` },
+  title: kindName(p),
+  media: { live: `dash-part:${key}.${p.id}` as LiveName, alt: `${'title' in p && p.title ? p.title : 'Tiles'}, a ${kindName(p).toLowerCase()} the same dashboard could also hold` },
 }));
 
 /** Each dashboard's signature panel: what its orbit card shows, and where on the wall that card lands. */
@@ -100,7 +100,7 @@ export const products: Product[] = [
           {
             word: 'this week’s sales', title: 'Harbor Coffee, weekly sales',
             ask: 'Build me a dashboard of this week’s sales.',
-            media: { live: 'dash:sales', alt: 'A weekly sales dashboard: tiles for revenue, orders, average order value and new customers, revenue and orders by week as lines, and revenue by product as bars' },
+            media: { live: 'dash:sales', alt: 'A weekly sales dashboard: tiles for revenue, orders, average order value and new customers, revenue by week as an area, orders by week as columns, and revenue by product as bars' },
             card: { live: 'dash-part:sales.t', alt: '' },
             around: around('sales'),
             caption: 'A prompt becomes a checked, saved dashboard that refreshes itself. A second ask added the orders chart.',
@@ -108,7 +108,7 @@ export const products: Product[] = [
           {
             word: 'this branch', title: 'This branch',
             ask: 'Make a dashboard for this branch: its commits since main and the changed files. Keep it refreshing.',
-            media: { live: 'dash:branch', alt: 'A branch dashboard that refreshes itself: tiles for commits, checks passed as a strip of status dots, files reviewed as a progress bar and lines added, the list of commits, and a treemap of lines changed by file' },
+            media: { live: 'dash:branch', alt: 'A branch dashboard that refreshes itself: the commits as a line of nodes, tiles for commits, checks passed as a strip of blocks, files reviewed as a progress bar and lines added, and a treemap of lines changed by file' },
             card: { live: 'dash-part:branch.k', alt: '' },
             around: around('branch'),
             caption: 'Reads the branch’s commits and changed files, and refreshes itself while you work.',
@@ -116,7 +116,7 @@ export const products: Product[] = [
           {
             word: 'a benchmark', title: 'Latency benchmark',
             ask: 'Read bench/results.json and compare p50 and p95 latency per endpoint with the previous run, worst regressions first.',
-            media: { live: 'dash:bench', alt: 'A benchmark dashboard: p95 per endpoint as dumbbells from the previous run to this one, a heatmap of p95 over the last eight runs, and a table of the worst regressions' },
+            media: { live: 'dash:bench', alt: 'A benchmark dashboard: p95 per endpoint as bars with the difference from the previous run marked, a heatmap of p95 over the last eight runs, and a tile for each of the four worst regressions' },
             card: { live: 'dash-part:bench.d', alt: '' },
             around: around('bench'),
             caption: 'Reads a results file and shows p50 and p95 per endpoint against the previous run, worst regressions first.',
@@ -124,7 +124,7 @@ export const products: Product[] = [
           {
             word: 'open orders', title: 'Open orders',
             ask: 'Using the shop connection, build a board of open orders, with a list I can click for details.',
-            media: { live: 'dash:orders', alt: 'A board of open orders: tabs with counts, a warning about orders on hold, the order list with one order picked and its details in a drawer, and a funnel of how far today’s orders got' },
+            media: { live: 'dash:orders', alt: 'A board of open orders: tabs with counts, a note about orders on hold, the order list with one order picked and its details in a drawer, and a funnel of how far today’s orders got' },
             card: { live: 'dash-part:orders.f', alt: '' },
             around: around('orders'),
             caption: 'Reads a read-only tool of an MCP connection, refreshes on a timer with no model call, and gives a list you can click.',
@@ -132,7 +132,7 @@ export const products: Product[] = [
           {
             word: 'a what-if', title: 'Café pricing, what-if',
             ask: 'Build a small pricing tool for a café: sliders for the price of a coffee, cups sold per day and monthly rent, showing monthly profit and how many cups a day it takes to break even.',
-            media: { live: 'dash:pricing', alt: 'A café pricing tool: sliders for price, cups a day and rent with the profit and break-even they give, a waterfall from revenue to profit, and goals for cups a day and the day the rent is paid off' },
+            media: { live: 'dash:pricing', alt: 'A café pricing tool: sliders for price, cups a day and rent with the profit and break-even they give, a waterfall from revenue to profit, and two gauges for cups a day and the day the rent is paid off' },
             card: { live: 'dash-part:pricing.w', alt: '' },
             around: around('pricing'),
             caption: 'Sliders set the numbers and the program computes the profit, with no data source at all.',

@@ -182,7 +182,7 @@ CSS class prefixes, one per area. Keep to them so nothing collides:
 | `stg-`, `frm-` | `stage.css`, `frames.css` | stages and device frames |
 | `prd-` | `pr-demo.css` | the PR Dashboard demo, its kit and its pieces |
 | `jbd-`, `jbf-` | `jira-demo.css` | the Jira Board demo (`jbd-`), its film layer (`jbf-`), and its row screen (`.jbd-live`) |
-| `dsd-` | `dash-demo.css`, `dash-film.css` | the bb Dashboards demo and its dashboard kit; the demo's film layer, camera and versions deck |
+| `dsd-` | `dash-demo.css`, `dash-film.css` | the bb Dashboards demo and its dashboard kit (jet black, the ink and one accent a dashboard, solid shapes, one filled tile, large condensed numerals); the demo's film layer, camera and versions deck |
 | `mwd-` | `md-demo.css` | the Markwright demo, its film layer, and its template pages (`.mwd-live`) |
 | `ued-` | `usage-demo.css` | the Usage Explorer demo: the limits screen and its week |
 | `oud-` | `openui-demo.css` (its box in `stage.css`) | the OpenUI Live Replies demo: the thread, the render line, Edit, the film layer |

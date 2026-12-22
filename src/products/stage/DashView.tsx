@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNo
 import { onReveal } from '../arrive';
 import { gsap, reducedMotion, useGSAP } from '../motion';
 import type { LiveProps } from '../types';
-import { change, fmt, funnel, lead, ticks, treemap, waterfall, type Cell, type Dash, type Fmt, type Kpi, type Part, type Series } from './dash';
+import { change, fmt, funnel, lead, ticks, treemap, waterfall, type Cell, type Dash, type Fmt, type Goal, type Kpi, type Part, type Series } from './dash';
 import '../styles/dash-demo.css';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
@@ -20,24 +20,24 @@ const Num = ({ k, v, f, className }: { k: string; v: number; f: Fmt; className?:
   <b className={className} data-k={k} data-v={v} data-f={f}>{fmt(v, f)}</b>
 );
 
-/** A smooth line through every point (Catmull-Rom as Béziers), straight where the data is. */
-const smooth = (pts: [number, number][]) =>
+/** A smooth line through every point (Catmull-Rom as Béziers), straight where the data is: a move, then a curve per point. */
+const curves = (pts: [number, number][]) =>
   pts.map(([x, y], i) => {
     if (!i) return `M${r2(x)} ${r2(y)}`;
     const [a, b, c] = [pts[Math.max(0, i - 2)], pts[i - 1], pts[Math.min(pts.length - 1, i + 1)]];
     return `C${r2(b[0] + (x - a[0]) / 6)} ${r2(b[1] + (y - a[1]) / 6)} ${r2(x - (c[0] - b[0]) / 6)} ${r2(y - (c[1] - b[1]) / 6)} ${r2(x)} ${r2(y)}`;
-  }).join('');
+  });
 
+/** The last periods as columns, the latest in ink. */
 function Spark({ values }: { values: number[] }) {
-  const [lo, hi] = [Math.min(...values), Math.max(...values)];
-  const pts = values.map((v, i): [number, number] => [3 + (i / (values.length - 1)) * 92, 86 - ((v - lo) / (hi - lo || 1)) * 72]);
-  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r2(x)} ${r2(y)}`).join('');
-  const [ex, ey] = pts[pts.length - 1];
+  const [lo, hi] = [Math.min(...values), Math.max(...values)], slot = 100 / values.length;
   return (
-    <svg className="dsd-spark dsd-draw" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path className="dsd-mark dsd-area" d={`${d}L95 100L3 100Z`} />
-      <path className="dsd-mark dsd-stroke" d={d} />
-      <path className="dsd-mark dsd-dot" d={`M${r2(ex)} ${r2(ey)}h0`} />
+    <svg className="dsd-spark" viewBox="0 0 100 100" preserveAspectRatio="none">
+      {values.map((v, i) => {
+        const h = r2(12 + ((v - lo) / (hi - lo || 1)) * 88);
+        // oxlint-disable-next-line react/no-array-index-key -- a period, by its place
+        return <rect key={i} className="dsd-mark dsd-col" data-last={i === values.length - 1 ? '' : undefined} x={r2(i * slot)} y={r2(100 - h)} width={r2(slot * 0.8)} height={h} style={{ '--d': i } as Vars} />;
+      })}
     </svg>
   );
 }
@@ -107,24 +107,30 @@ function Line({ p }: { p: Of<'line'> }) {
   const n = p.x.length;
   const slot = 100 / n;
   const x = (i: number) => (p.as ? (i + 0.5) * slot : (i / (n - 1)) * 100);
-  const width = (slot * 0.56) / p.series.length;
+  const width = (slot * 0.86) / p.series.length;
   return (
     <Axes t={t} f={p.fmt} x={p.x} at={x}>
       {p.as ? (
         <svg className="dsd-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
           {p.series.map((s, si) => s.values.map((v, i) => (
             <rect key={`${s.name}:${p.x[i]}`} className="dsd-mark dsd-col" data-k={`${p.id}:${si}:${i}`} data-v={v}
-              x={r2(i * slot + slot * 0.22 + si * width)} y={r2(y(Math.max(v, 0)))} width={r2(width * 0.9)} height={r2(Math.abs(y(v) - y(0)))}
+              data-last={p.series.length === 1 && i === n - 1 ? '' : undefined} x={r2(i * slot + slot * 0.07 + si * width)} y={r2(y(Math.max(v, 0)))} width={r2(width * 0.9)} height={r2(Math.abs(y(v) - y(0)))}
               style={{ '--c': colour(s, si), '--d': i } as Vars} />
           )))}
         </svg>
       ) : (
         <svg className="dsd-svg dsd-draw" viewBox="0 0 100 100" preserveAspectRatio="none">
           {p.series.map((s, si) => {
-            const d = smooth(s.values.map((v, i) => [x(i), y(v)]));
+            const steps = curves(s.values.map((v, i) => [x(i), y(v)])), d = steps.join(''), base = r2(y(Math.max(lo, 0)));
             return (
               <g key={s.name} style={{ '--c': colour(s, si), '--d': si * 4 } as Vars}>
-                {si === 0 && <path className="dsd-mark dsd-area" d={`${d}L100 ${r2(y(Math.max(lo, 0)))}L0 ${r2(y(Math.max(lo, 0)))}Z`} />}
+                {si === 0 && (
+                  <>
+                    <path className="dsd-mark dsd-area" d={`${d}L100 ${base}L0 ${base}Z`} />
+                    <path className="dsd-area" data-last="" d={`M${r2(x(n - 2))} ${r2(y(s.values[n - 2]))}${steps[n - 1]}V${base}H${r2(x(n - 2))}Z`} />
+                    <path className="dsd-slit" d={p.x.slice(1, -1).map((_, i) => `M${r2(x(i + 1))} 0V100`).join('')} />
+                  </>
+                )}
                 <path className="dsd-mark dsd-stroke" data-dashed={s.dashed ? '' : undefined} d={d} />
               </g>
             );
@@ -136,46 +142,41 @@ function Line({ p }: { p: Of<'line'> }) {
 }
 
 function Bars({ p }: { p: Of<'bars'> }) {
-  const t = ticks(0, Math.max(...p.series.flatMap((s) => s.values)));
-  const hi = t[t.length - 1];
-  const h = 7 / p.series.length;
-  const at = (v: number) => r2((v / hi) * 100);
+  const [now, was] = p.series, hi = Math.max(...p.series.flatMap((s) => s.values)), at = (v: number) => r2(v / hi);
   return (
-    <div className="dsd-hbars" style={{ '--steps': t.length - 1, '--rows': p.labels.length } as Vars}>
-      <i className="dsd-hgrid" />
-      {/* Rows are placed by number: the gridlines share the bar column. */}
-      {p.labels.map((l, i) => (
-        <Fragment key={l}>
-          <span className="dsd-hlabel" style={{ gridRow: i + 1 }}>{l}</span>
-          {p.as ? (
-            // A dumbbell: the previous value's dot, a line coloured by whether the change is good, this value's dot on top.
-            <svg className="dsd-hbar dsd-draw" viewBox="0 0 100 10" preserveAspectRatio="none" style={{ gridRow: i + 1 }}>
-              <path className="dsd-mark dsd-db-line" d={`M${at(p.series[1].values[i])} 5H${at(p.series[0].values[i])}`}
-                data-tone={(p.series[0].values[i] > p.series[1].values[i]) === ((p.good ?? 'up') === 'up') ? 'good' : 'bad'} />
-              {[1, 0].map((si) => (
-                <path key={si} className="dsd-mark dsd-dot" d={`M${at(p.series[si].values[i])} 5h0`} style={{ '--c': colour(p.series[si], si), '--d': i } as Vars} />
-              ))}
-            </svg>
-          ) : (
-            <svg className="dsd-hbar" viewBox="0 0 100 10" preserveAspectRatio="none" style={{ gridRow: i + 1 }}>
-              {p.series.map((s, si) => (
-                <rect key={s.name} className="dsd-mark dsd-bar" data-k={`${p.id}:${si}:${i}`} data-v={s.values[i]}
-                  x="0" y={r2(1.5 + si * (h + 0.3))} width={r2((s.values[i] / hi) * 100)} height={r2(h - 0.3)} rx="0.9" ry={r2(h / 2.4)}
-                  style={{ '--c': colour(s, si), '--d': i } as Vars} />
-              ))}
-            </svg>
-          )}
-          <span className="dsd-hval" style={{ gridRow: i + 1 }}>
-            <Num k={`${p.id}:v${i}`} v={p.series[0].values[i]} f={p.fmt} />
-            {p.series[1] && <small>{fmt(p.series[1].values[i], p.fmt)}</small>}
-          </span>
-        </Fragment>
-      ))}
+    <div className="dsd-hbars" data-pair={p.as ? '' : undefined} style={{ '--rows': p.labels.length } as Vars}>
+      {p.labels.map((l, i) => {
+        const v = now.values[i], num = <Num k={`${p.id}:v${i}`} v={v} f={p.fmt} />;
+        if (!p.as) {
+          // the words are drawn twice, in ink on the ground and in the ground's black on the bar, so they read wherever the bar ends
+          return (
+            <div key={l} className="dsd-hbar" data-top={v === hi ? '' : undefined}>
+              <span className="dsd-lane">{l}{num}</span>
+              <span className="dsd-mark dsd-lane dsd-bar" aria-hidden="true" data-k={`${p.id}:0:${i}`} data-v={v} data-w={at(v)} style={{ '--w': at(v), '--d': i } as Vars}>{l}{num}</span>
+            </div>
+          );
+        }
+        // two runs: the bar is what they share, and the difference is solid when it is worse, an outline when it is better
+        const [a, b] = [Math.min(v, was.values[i]), Math.max(v, was.values[i])];
+        const worse = (v > was.values[i]) === (p.good === 'down');
+        return (
+          <Fragment key={l}>
+            <span className="dsd-hlabel">{l}</span>
+            <div className="dsd-hbar">
+              <i className="dsd-mark dsd-bar" data-w={at(a)} style={{ '--w': at(a), '--d': i } as Vars} />
+              <i className="dsd-mark dsd-gap" data-worse={worse ? '' : undefined} style={{ left: `${at(a) * 100}%`, width: `${r2((at(b) - at(a)) * 100)}%`, '--d': i } as Vars} />
+            </div>
+            <span className="dsd-hval">{num}<small data-worse={worse ? '' : undefined}>{change(v, was.values[i])}</small></span>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }
 
-const C = 2 * Math.PI * 40;
+const C = 2 * Math.PI * 36;
+/** Length of a gauge's half ring, radius 38. */
+const HALF = Math.PI * 38;
 function Donut({ p }: { p: Of<'donut'> }) {
   const total = p.values.reduce((a, b) => a + b, 0);
   const starts = p.values.map((_, i) => (p.values.slice(0, i).reduce((a, b) => a + b, 0) / total) * C);
@@ -183,11 +184,11 @@ function Donut({ p }: { p: Of<'donut'> }) {
     <div className="dsd-donut">
       <div className="dsd-ring-box">
         <svg className="dsd-ring-svg" viewBox="0 0 100 100">
-          <circle className="dsd-ring-bg" cx="50" cy="50" r="40" />
+          <circle className="dsd-ring-bg" cx="50" cy="50" r="36" />
           {p.values.map((v, i) => {
-            const len = Math.max(0, (v / total) * C - 1.4);
+            const len = Math.max(0, (v / total) * C - 2);
             return (
-              <circle key={p.labels[i]} className="dsd-mark dsd-arc" cx="50" cy="50" r="40" transform="rotate(-90 50 50)" data-len={r2(len)}
+              <circle key={p.labels[i]} className="dsd-mark dsd-arc" cx="50" cy="50" r="36" transform="rotate(-90 50 50)" data-len={r2(len)}
                 style={{ '--c': SERIES[i % SERIES.length], '--d': i, strokeDasharray: `${r2(len)} ${r2(C)}`, strokeDashoffset: r2(-starts[i]) } as Vars} />
             );
           })}
@@ -207,9 +208,10 @@ function Donut({ p }: { p: Of<'donut'> }) {
 
 function List({ p }: { p: Of<'list'> }) {
   return (
-    <ul className="dsd-list">
+    <ul className="dsd-list" data-rail={p.rail ? '' : undefined}>
       {p.rows.map((r, i) => (
-        <li key={r.title} className="dsd-row" data-picked={i === p.picked ? '' : undefined}>
+        <li key={r.title} className="dsd-row" data-tone={r.badge?.tone} data-picked={i === p.picked ? '' : undefined}>
+          {p.rail && <i className="dsd-node" />}
           <span className="dsd-row-title">{r.title}</span>
           <span className="dsd-row-meta">
             {r.badge && <span className="dsd-badge" data-tone={r.badge.tone}>{r.badge.text}</span>}
@@ -255,7 +257,7 @@ function Treemap({ p }: { p: Of<'treemap'> }) {
   return (
     <div className="dsd-tree">
       {treemap(p.values).map((r, i) => (
-        <div key={p.labels[i]} className="dsd-mark dsd-cell"
+        <div key={p.labels[i]} className="dsd-mark dsd-cell" data-g={groups.indexOf(p.groups[i])}
           style={{ left: `${r2(r.x)}%`, top: `${r2(r.y)}%`, width: `${r2(r.w)}%`, height: `${r2(r.h)}%`, '--c': SERIES[groups.indexOf(p.groups[i]) % SERIES.length], '--d': i } as Vars}>
           <span>{p.labels[i]}</span>
           <Num k={`${p.id}:${i}`} v={p.values[i]} f={p.fmt} />
@@ -276,7 +278,7 @@ function Heatmap({ p }: { p: Of<'heatmap'> }) {
             <span className="dsd-hlabel">{row}</span>
             {p.values[i].map((v, j) => {
               const at = r2((v - lo) / (hi - lo || 1));
-              return <i key={p.cols[j]} className="dsd-mark dsd-heat" data-hot={at > 0.6 ? '' : undefined} style={{ '--v': at, '--d': j } as Vars}>{v}</i>;
+              return <i key={p.cols[j]} className="dsd-mark dsd-heat" data-last={at === 1 ? '' : undefined} style={{ '--v': at, '--d': j } as Vars}>{at === 1 && v}</i>;
             })}
           </Fragment>
         );
@@ -323,9 +325,9 @@ function Funnel({ p }: { p: Of<'funnel'> }) {
       {p.labels.map((l, i) => (
         <Fragment key={l}>
           <span className="dsd-hlabel" style={{ gridRow: i + 1 }}>{l}</span>
+          <span className="dsd-fun-n" style={{ gridRow: i + 1 }}><Num k={`${p.id}:${i}`} v={p.values[i]} f="int" /></span>
           <span className="dsd-fun-val" style={{ gridRow: i + 1 }}>
-            <Num k={`${p.id}:${i}`} v={p.values[i]} f="int" />
-            {i > 0 && <small data-tone={i === weakest ? 'bad' : undefined}>{rates[i - 1]}%{i === weakest && <em> weakest</em>}</small>}
+            {i > 0 && <small data-tone={i === weakest ? 'bad' : undefined}>{rates[i - 1]}%</small>}
           </span>
         </Fragment>
       ))}
@@ -342,7 +344,7 @@ const Drawer = ({ p }: { p: Of<'drawer'> }) => (
   </>
 );
 
-/** Floating columns from each running total to the next, joined by a hairline, then the total from zero. */
+/** Floating columns from each running total to the next, then the total from zero. */
 function Waterfall({ p }: { p: Of<'waterfall'> }) {
   const bars = waterfall(p.values);
   const t = ticks(Math.min(...bars.map((b) => b.to)), Math.max(...bars.map((b) => Math.max(b.from, b.to))));
@@ -355,11 +357,11 @@ function Waterfall({ p }: { p: Of<'waterfall'> }) {
     <Axes t={t} f={p.fmt} x={labels} at={x} all>
       <svg className="dsd-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
         {bars.map((b, i) => (
-          <Fragment key={labels[i]}>
-            {i > 0 && <path className="dsd-wf-link" d={`M${r2(x(i - 1) + slot * 0.26)} ${r2(y(bars[i - 1].to))}H${r2(x(i) - slot * 0.26)}`} />}
-            <rect className="dsd-mark dsd-col" x={r2(x(i) - slot * 0.26)} y={top(i)} width={r2(slot * 0.52)} height={r2(Math.abs(y(b.to) - y(b.from)))}
-              style={{ '--c': b.to < b.from ? 'var(--dsd-bad)' : 'var(--dsd-acc)', '--d': i } as Vars} />
-          </Fragment>
+          <rect
+            key={labels[i]} className="dsd-mark dsd-col" data-last={i === bars.length - 1 ? '' : undefined}
+            x={r2(x(i) - slot * 0.46)} y={top(i)} width={r2(slot * 0.92)} height={r2(Math.abs(y(b.to) - y(b.from)))}
+            style={{ '--c': b.to < b.from ? 'var(--dsd-s3)' : 'var(--dsd-acc)', '--d': i } as Vars}
+          />
         ))}
       </svg>
       {bars.map((b, i) => (
@@ -369,7 +371,55 @@ function Waterfall({ p }: { p: Of<'waterfall'> }) {
   );
 }
 
+/** The plugin's Gauge, Waffle and LiquidGauge: how far a goal has got as a half dial, a hundred squares or a filled tank. */
+function Dial({ g, as }: { g: Goal; as: 'gauge' | 'waffle' | 'tank' }) {
+  const scale = Math.max(g.value, g.target), at = as === 'gauge' ? g.value / scale : g.value / 100;
+  if (as === 'waffle') {
+    return (
+      <span className="dsd-waffle">
+        {/* filled from the bottom, the target's square in ink; a hundred squares that never move: the place is the key */}
+        {Array.from({ length: 100 }, (_, i) => (9 - Math.floor(i / 10)) * 10 + (i % 10) + 1).map((n) => (
+          <i key={n} className="dsd-mark dsd-heat" data-last={n === g.target ? '' : undefined} style={{ '--v': n <= g.value ? 1 : 0, '--d': n / 10 } as Vars} />
+        ))}
+      </span>
+    );
+  }
+  if (as === 'tank') {
+    const y = r2(96 - at * 92);
+    return (
+      <svg className="dsd-dial" viewBox="0 0 100 100">
+        <circle className="dsd-dial-rest" cx="50" cy="50" r="46" />
+        <path className="dsd-mark dsd-col" d={`M0 ${y}C18 ${r2(y - 7)} 32 ${r2(y + 7)} 50 ${y}S82 ${r2(y + 7)} 100 ${y}V100H0Z`} />
+      </svg>
+    );
+  }
+  // the target is a tick, unless it is the dial's own end
+  const len = r2(at * HALF), a = Math.PI * (1 - g.target / scale), on = (r: number) => `${r2(50 + r * Math.cos(a))} ${r2(48 - r * Math.sin(a))}`;
+  return (
+    <svg className="dsd-dial" viewBox="0 0 100 50">
+      <path className="dsd-dial-lane" d="M12 48A38 38 0 0 1 88 48" />
+      <path className="dsd-mark dsd-arc" d="M12 48A38 38 0 0 1 88 48" data-len={len} style={{ '--c': 'var(--dsd-acc)', strokeDasharray: `${len} ${r2(C)}` } as Vars} />
+      {g.target < scale && <path className="dsd-dial-tick" d={`M${on(26)}L${on(50)}`} />}
+    </svg>
+  );
+}
+
 function Goals({ p }: { p: Of<'goal'> }) {
+  const { as } = p;
+  if (as) {
+    return (
+      <div className="dsd-goals" data-as={as}>
+        {p.goals.map((g, i) => (
+          <div className="dsd-goal-dial" key={g.label}>
+            <Dial g={g} as={as} />
+            <Num k={`${p.id}:${i}`} v={g.value} f={g.fmt} />
+            <span className="dsd-goal-label">{g.label}</span>
+            {g.unit && <small>{g.unit}</small>}
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="dsd-goals">
       {p.goals.map((g, i) => {
@@ -438,9 +488,10 @@ function Lead({ p }: { p: Part }) {
 function Card({ part, order, slot, card }: { part: Part; order: number; slot?: (p: Part) => ReactNode; card?: boolean }) {
   // on a card of its own a row of tiles keeps its first two: four would be too narrow to read
   const p = card && part.kind === 'kpis' ? { ...part, tiles: part.tiles.slice(0, 2) } : part;
-  const series = legend(p);
+  // one series is what the title already names
+  const names = legend(p), series = names && names.length > 1 ? names : undefined;
   return (
-    <section className={`dsd-card dsd-card--${p.kind}`} data-flip-id={p.id} data-sig={sig(p)} style={{ gridArea: p.id, '--o': order, ...(p.kind === 'kpis' && { '--n': p.tiles.length }) } as Vars}>
+    <section className={`dsd-card dsd-card--${p.kind}`} data-flip-id={p.id} data-sig={sig(p)} data-pairs={p.kind === 'kpis' && p.pairs ? '' : undefined} style={{ gridArea: p.id, '--o': order, ...(p.kind === 'kpis' && { '--n': p.tiles.length }) } as Vars}>
       {'title' in p && (
         <header className="dsd-card-head">
           <div><h4>{p.title}</h4>{'sub' in p && p.sub && <p>{p.sub}</p>}</div>
@@ -484,6 +535,9 @@ function count(n: HTMLElement, from: number, duration: number) {
   return gsap.to(o, { v: to, duration, ease: 'power2.out', onUpdate: write, onComplete: () => { n.textContent = fmt(to, f); } });
 }
 
+/** A bar's own length, 0 to 1, as React wrote it: what a tween of it ends on. */
+const barOf = (t: HTMLElement) => Number(t.dataset.w);
+
 /**
  * The build: header, cards, tiles pop, numbers count, lines and dumbbells draw, bars and columns grow, the donut
  * sweeps, rows arrive, status dots pop, treemap and heatmap cells appear, funnel steps widen.
@@ -503,7 +557,8 @@ export function build(el: Element, whole = true): gsap.core.Timeline {
   add('.dsd-tile', { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.5, stagger: 0.06, ease: 'back.out(1.7)' }, 0.12);
   all('[data-f]').forEach((n, i) => tl.add(count(n, 0, 0.8), 0.18 + Math.min(i, 10) * 0.03));
   add('.dsd-draw', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, stagger: 0.05, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.3);
-  add('.dsd-bar', { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.6, stagger: 0.04 }, 0.35);
+  add('.dsd-bar', { '--w': 0 }, { '--w': (_: number, t: HTMLElement) => barOf(t), duration: 0.7, stagger: 0.05 }, 0.3);
+  add('.dsd-gap', { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.45, stagger: 0.05 }, 0.75);
   add('.dsd-col', { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.6, stagger: 0.04 }, 0.35);
   add('.dsd-row', { autoAlpha: 0, x: '-0.6em' }, { autoAlpha: 1, x: 0, duration: 0.45, stagger: 0.06 }, 0.3);
   add('.dsd-fill', { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: (_: number, t: HTMLElement) => Number(t.dataset.p), duration: 0.7, stagger: 0.08 }, 0.3);
@@ -534,7 +589,7 @@ export function retween(root: Element, before: Map<string, number>) {
     if (was === undefined || was === now) continue;
     if (n.dataset.f) tl.add(count(n, was, 0.4), 0);
     else if (now > 0 && n.classList.contains('dsd-col')) tl.fromTo(n, { scaleY: was / now, transformOrigin: '50% 100%' }, { scaleY: 1 }, 0);
-    else if (now > 0) tl.fromTo(n, { scaleX: was / now, transformOrigin: '0% 50%' }, { scaleX: 1 }, 0);
+    else if (now > 0) tl.fromTo(n, { '--w': barOf(n) * (was / now) }, { '--w': barOf(n) }, 0);
   }
   return tl;
 }

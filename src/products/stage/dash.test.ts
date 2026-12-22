@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DASH_NAMES } from './names';
 import {
   ACCENTS, BENCH, CHANNELS, COST_PER_CUP, DASHES, HAND, breakEven, change, contrast, fmt, forMarks, funnel, month, palette, parseHex, profit,
-  rentDay, sales, salesDash, send, shown, split, ticks, toHex, treemap, waterfall, lead, AROUND, KIND_NAMES, PART_SOURCES, partDash, type Kpi, type Part, WEEKS,
+  rentDay, sales, salesDash, send, shown, split, ticks, toHex, treemap, waterfall, lead, AROUND, kindName, PART_SOURCES, partDash, type Kpi, type Part, WEEKS,
 } from './dash';
 import type { DashName } from './names';
 
@@ -117,6 +117,7 @@ void test('formats and ticks', () => {
   assert.equal(fmt(-2720, 'usd'), '−$2,720');
   assert.equal(fmt(24000, 'usdk'), '$24K');
   assert.equal(fmt(486, 'plus'), '+486');
+  assert.equal(fmt(81, 'pct'), '81%');
   assert.deepEqual(ticks(0, 22460), [0, 6000, 12000, 18000, 24000]);
   const t = ticks(-2720, 18700);
   assert.ok(t[0] <= -2720 && t.at(-1)! >= 18700 && t.includes(0) && t.length <= 7);
@@ -202,7 +203,7 @@ void test('each dashboard has four other parts to float around it, each well for
     for (const p of parts) {
       const at = `${key}.${p.id}`;
       assert.ok(partDash(at), at);
-      assert.ok(KIND_NAMES[p.kind], at);
+      assert.ok(kindName(p), at);
       if (p.kind === 'line') assert.ok(p.series.every((x) => x.values.length === p.x.length && x.values.every(Number.isFinite)), at);
       if (p.kind === 'bars') assert.ok(p.series.every((x) => x.values.length === p.labels.length), at);
       if (p.kind === 'donut') assert.ok(p.values.length === p.labels.length && p.values.every((v) => v > 0), at);
