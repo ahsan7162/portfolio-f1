@@ -1,3 +1,4 @@
+import type { ShapeName } from './pieces/pieces';
 import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName, HeadChipsName, PluginIconName } from './stage/names';
 
 /** What a product is. Adding a kind here adds its filter, its stage frame and its Get-it slot. */
@@ -270,10 +271,17 @@ export type Block =
    */
   | { type: 'player'; label: string; head: string; window: { title: string; tools?: string[] }; steps: PlayerStep[] }
   /**
-   * Facts as tiles, each with one small looping drawing (`draw`), a name and a line; `wide` tiles are the larger ones.
-   * With `count`, the tiles are a bento around one big number and `names` run under it as a band.
+   * Facts as tiles, each a drawing (`draw`) over its name and, on a larger tile, a line. `wide` tiles are twice as wide,
+   * a `big` one twice as tall too, and `tone` sets a tile on the ink instead of the page's black.
+   * With `count`, the tiles are a bento around one big number and `names` run under it as a band. `shapes` then plays
+   * before the bento: twelve pieces (pieces/pieces.ts) turn from one named drawing into the next, a push of the wheel
+   * each, while the number climbs, and come to rest as the tiles.
    */
-  | { type: 'diagrams'; label: string; head: string; body?: string; count?: { value: string; label: string }; names?: string[]; tiles: { name: string; body?: string; wide?: boolean; draw: Diagram }[] }
+  | {
+      type: 'diagrams'; label: string; head: string; body?: string; count?: { value: string; label: string }; names?: string[];
+      shapes?: { name: string; shape: ShapeName }[];
+      tiles: { name: string; body?: string; wide?: boolean; big?: boolean; tone?: 'ink'; draw: Diagram }[];
+    }
   | { type: 'get'; label: string; note: string; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string } }
   /**
    * A block written in the playground: `name` is its component in detail/blocks/saved/ (saved there by the
@@ -295,19 +303,19 @@ export type PlayerStep = { tab: string; line: string; tool?: string } & (
   | { kind: 'change'; say: string; part: Box; from: Media; to: Media; tag?: string }
 );
 
-/** A small looping drawing for a `diagrams` tile: a chart glyph by name, or one of the idea drawings with its words. */
+/** A drawing for a `diagrams` tile: a chart glyph by name, or one of the ideas acted out with its words. */
 export type Diagram =
-  | { kind: 'gauge' | 'rings' | 'radar' | 'waffle' | 'countdown' | 'podium' | 'sunburst' | 'gantt' | 'candles' | 'bump' }
-  /** One thing going out to many: `to` rolls past. */
+  | { kind: 'gauge' | 'rings' | 'waffle' | 'countdown' | 'gantt' | 'candles' | 'bump' }
+  /** One thing any of many can make: the names in `to` roll, and each draws `from` again. */
   | { kind: 'fan'; from: string; to: { name: string; note?: string }[] }
   /** A small screen whose picks change its number and bars at once; `tag` is what that costs. */
   | { kind: 'filter'; tag?: string; picks: { name: string; value: string; bars: number[] }[] }
-  /** Things passing a gate and coming out checked. */
-  | { kind: 'gate'; gate: string; before: string; after: string }
-  /** Rows counted through; a row with 0 is stopped. */
+  /** `lines` meeting a `gate`: line `wrong.line` first reads `wrong.text`, is turned back with `wrong.why`, is put right, and then what they make (`after`) appears. */
+  | { kind: 'gate'; gate: string; after: string; lines: string[]; wrong: { line: number; text: string; why: string } }
+  /** Lanes with how many ways in each has; one with 0 is closed. */
   | { kind: 'tally'; rows: { name: string; count: number }[] }
-  /** Something that spreads but stays inside its box. */
-  | { kind: 'contain'; outer: string; inner: string };
+  /** A panel (`inner`) that changes its look inside a host (`outer`) that stays as it is. */
+  | { kind: 'contain'; outer: string; inner: string; looks?: { src: string }[] };
 
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 

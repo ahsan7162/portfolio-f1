@@ -239,14 +239,18 @@ export const products: Product[] = [
         head: 'Over a hundred parts.',
         count: { value: '104', label: 'parts the agent can place today' },
         names: ['Gauge', 'Radar', 'CalendarHeatmap', 'WordCloud', 'Tree', 'Timeline', 'Steps', 'Board', 'Gantt', 'Countdown', 'Clock', 'Log', 'Collapsible', 'SparkCard', 'Rings', 'LiquidGauge', 'Bullet', 'Counter', 'Compare', 'Meter', 'Icon', 'Sunburst', 'CirclePack', 'Chord', 'Bump', 'Streamgraph', 'Ridgeline', 'Rose', 'Waffle', 'Candlestick', 'Network', 'People', 'Podium', 'Agenda', 'Hero', 'Quote', 'Tiles', 'Bento'],
+        shapes: [
+          { name: 'Podium', shape: 'podium' },
+          { name: 'Candlestick', shape: 'candles' },
+          { name: 'Rose', shape: 'rose' },
+          { name: 'Streamgraph', shape: 'stream' },
+          { name: 'Sunburst', shape: 'sunburst' },
+        ],
         tiles: [
-          { name: 'Gauge', wide: true, draw: { kind: 'gauge' } },
-          { name: 'Rings', draw: { kind: 'rings' } },
-          { name: 'Radar', draw: { kind: 'radar' } },
+          { name: 'Gauge', big: true, draw: { kind: 'gauge' } },
           { name: 'Waffle', draw: { kind: 'waffle' } },
-          { name: 'Countdown', draw: { kind: 'countdown' } },
-          { name: 'Podium', draw: { kind: 'podium' } },
-          { name: 'Sunburst', draw: { kind: 'sunburst' } },
+          { name: 'Rings', tone: 'ink', draw: { kind: 'rings' } },
+          { name: 'Countdown', wide: true, draw: { kind: 'countdown' } },
           { name: 'Gantt', wide: true, draw: { kind: 'gantt' } },
           { name: 'Candlestick', wide: true, draw: { kind: 'candles' } },
           { name: 'Bump', wide: true, draw: { kind: 'bump' } },
@@ -274,17 +278,17 @@ export const products: Product[] = [
             name: 'Any agent in bb', body: 'Claude, Codex, Qwen, DeepSeek or any open model you run there can build one.', wide: true,
             draw: { kind: 'fan', from: 'One dashboard', to: [{ name: 'Claude', note: 'Claude Code' }, { name: 'Codex', note: 'OpenAI' }, { name: 'Qwen', note: 'open model' }, { name: 'DeepSeek', note: 'open model' }, { name: 'Your own', note: 'any model you run in bb' }] },
           },
-          {
-            name: 'Answers without the model', body: 'Filters and drill-down run in the dashboard. Nobody asks the agent again.', wide: true,
-            draw: { kind: 'filter', tag: '0 model calls', picks: [
-              { name: 'Last 30 days', value: '$22,460', bars: [0.5, 0.62, 0.55, 0.7, 0.66, 0.8, 0.74, 0.86, 0.78, 0.9, 0.84, 1] },
-              { name: 'Last 7 days', value: '$5,318', bars: [0.3, 0.42, 0.36, 0.5, 0.58, 0.44, 0.62, 0.7, 0.52, 0.66, 0.8, 0.74] },
-              { name: 'Today', value: '$742', bars: [0.1, 0.12, 0.2, 0.34, 0.5, 0.62, 0.7, 0.58, 0.4, 0.3, 0.22, 0.16] },
-            ] },
-          },
-          { name: 'Checked before it saves', body: 'A program that would not draw is refused with the reason, so the agent fixes it.', draw: { kind: 'gate', gate: 'save check', before: 'program', after: 'saved' } },
           { name: 'Read-only tools', body: 'A dashboard can read what you connected. It has nothing that writes.', draw: { kind: 'tally', rows: [{ name: 'read a file', count: 1 }, { name: 'GET an address', count: 1 }, { name: 'write or delete', count: 0 }] } },
-          { name: 'Its style stays inside', body: 'A dashboard’s CSS is scoped and contained. It cannot reach bb or load anything.', draw: { kind: 'contain', outer: 'bb', inner: 'its own CSS' } },
+          { name: 'Its style stays inside', body: 'A dashboard’s CSS is scoped and contained. It cannot reach bb or load anything.', draw: { kind: 'contain', outer: 'bb', inner: 'its own CSS', looks: ['runs-pastel', 'runs-editorial', 'runs-mono'].map(n => ({ src: `${v020}/${n}.jpg` })) } },
+          {
+            name: 'Checked before it saves', body: 'A program that would not draw is refused with the reason, so the agent fixes it.', wide: true,
+            // the reason is the plugin's own wording (server/validate.ts)
+            draw: {
+              kind: 'gate', gate: 'save check', after: 'Saved',
+              lines: ['runs = Query("runs", {}, {rows: []}, 30)', 'spend = @Sum(runs.rows.cost)', 'top = Section("This week", [Kpis([', '  Kpi("Spend", spend)])])', 'root = Dashboard([top])'],
+              wrong: { line: 3, text: '  Kpi("Spend", spent)])])', why: 'Undefined names: spent.' },
+            },
+          },
         ],
       },
       {

@@ -1,29 +1,95 @@
-// The small looping drawings a diagrams tile can hold: chart glyphs by name, and five idea drawings with their words.
-// Every loop is CSS, declared only where motion is allowed and running only while its block is on screen ([data-run]).
+// The drawings a diagrams tile can hold: chart glyphs by name, drawn to fill their tile, and five ideas acted out with
+// their own words. Loops are CSS, declared only where motion is allowed and running only while the block is on screen
+// ([data-run]); an idea that goes through steps keeps its step in state and lets CSS move it there.
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { reducedMotion } from '../../motion';
+import { srcSet } from '../../paths';
 import type { Diagram } from '../../types';
 
-/** True while `ref` is on screen. */
-export function useOnScreen(ref: RefObject<HTMLElement | null>) {
+/** True while at least `share` of `ref` is on screen. */
+export function useOnScreen(ref: RefObject<HTMLElement | null>, share = 0.2) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(es => setOn(es[es.length - 1].isIntersecting), { threshold: 0.2 });
+    const io = new IntersectionObserver(es => setOn(es[es.length - 1].isIntersecting), { threshold: share });
     io.observe(el);
     return () => io.disconnect();
-  }, [ref]);
+  }, [ref, share]);
   return on;
 }
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 const two = (n: number) => String(n).padStart(2, '0');
-const Chev = () => <span className="bs-dg-chev" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={v({ '--i': i })}>›</i>)}</span>;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-const SQUARES = Array.from({ length: 18 }, (_, k) => k);
-const CANDLES = [[8, 30, 10, 44], [30, 22, 14, 40], [52, 26, 6, 34], [74, 12, 8, 36], [96, 18, 18, 42], [118, 8, 6, 30], [140, 14, 12, 34], [162, 4, 6, 24], [184, 10, 10, 28]];
+/** Steps through `n` states while `run`, holding each for `hold` ms; `rest` is the one to show where nothing moves. */
+function useSteps(n: number, hold: number, run: boolean, rest = 0) {
+  const [at, setAt] = useState(rest);
+  useEffect(() => {
+    if (!run || reducedMotion()) return;
+    const t = window.setInterval(() => setAt(i => (i + 1) % n), hold);
+    return () => clearInterval(t);
+  }, [n, hold, run]);
+  return at;
+}
+
+/* ---- charts ---- */
+
+/** A dial of twelve wedges: the needle swings over them and they light behind it. */
+const Gauge = () => {
+  const at = (r: number, deg: number) => { const a = ((180 + deg) * Math.PI) / 180; return `${(130 + Math.cos(a) * r).toFixed(1)} ${(150 + Math.sin(a) * r).toFixed(1)}`; };
+  return (
+    <svg viewBox="0 0 260 172">
+      {range(12).map(i => <path key={i} className="bs-dg-wedge" style={v({ '--i': i })} data-on={i < 9 || undefined} d={`M${at(118, i * 15 + 1)}A118 118 0 0 1 ${at(118, i * 15 + 14)}L${at(70, i * 15 + 13)}A70 70 0 0 0 ${at(70, i * 15 + 2)}Z`} />)}
+      <path className="bs-dg-needle" d="M126 150L130 46L134 150Z" />
+      <circle className="bs-dg-hub" cx="130" cy="150" r="9" />
+      <text className="bs-dg-end" fontSize="8" x="12" y="168">0</text><text className="bs-dg-end" fontSize="8" x="248" y="168" textAnchor="end">100</text>
+    </svg>
+  );
+};
+
+const RINGS = [[46, 0.78], [31, 0.56], [16, 0.86]];
+const Rings = () => (
+  <svg viewBox="0 0 120 90" preserveAspectRatio="xMaxYMax slice">
+    {RINGS.map(([r, to], i) => {
+      const c = 2 * Math.PI * r;
+      return (
+        <g key={r} transform="rotate(-90 82 62)">
+          <circle className="bs-dg-ring-bg" cx="82" cy="62" r={r} />
+          <circle className="bs-dg-ring" style={v({ '--c': c, '--v': to, '--i': i })} cx="82" cy="62" r={r} />
+        </g>
+      );
+    })}
+  </svg>
+);
+
+/** A waffle that fills its tile: fifty squares, thirty-four of them on. */
+const Waffle = () => <div className="bs-dg-waf" aria-hidden="true">{range(50).map(i => <i key={i} style={v({ '--i': i })} data-on={i < 34 || undefined} />)}</div>;
+
+const TASKS = [['Design', 0, 38], ['Build', 24, 46], ['Test', 56, 26], ['Ship', 80, 20]] as const;
+const Gantt = () => (
+  <div className="bs-dg-gantt" aria-hidden="true">
+    {TASKS.map(([name, x, w], i) => <span key={name} style={v({ '--x': `${x}%`, '--w': `${w}%`, '--i': i })}>{name}</span>)}
+    <i />
+  </div>
+);
+
+const CANDLES = [[58, 28, 14, 14], [50, 26, 10, 12], [58, 20, 16, 10], [40, 30, 8, 14], [28, 24, 12, 10], [38, 22, 10, 18], [24, 26, 14, 8], [12, 28, 8, 12], [22, 20, 12, 14], [8, 26, 6, 10], [18, 18, 10, 12], [4, 26, 4, 12]];
+const Candles = () => (
+  <svg viewBox="0 0 240 110" preserveAspectRatio="none">
+    {CANDLES.map(([y, h, up, down], i) => (
+      // oxlint-disable-next-line react/no-array-index-key -- a fixed drawing, by place
+      <g key={i} className="bs-dg-candle" data-down={i % 3 === 1 || undefined} style={v({ '--i': i })}>
+        <rect x={i * 20 + 9} y={y - up + 6} width="2" height={h + up + down} /><rect x={i * 20 + 3} y={y + 6} width="14" height={h} rx="2" />
+      </g>
+    ))}
+  </svg>
+);
+
+const BUMPS = ['M-10 84C50 84 60 20 120 20S190 52 260 52', 'M-10 20C40 20 70 84 130 84S200 20 260 20', 'M-10 52C60 52 60 52 120 52S200 84 260 84'];
+const Bump = () => <svg viewBox="0 0 250 104" preserveAspectRatio="none">{BUMPS.map((d, i) => <path key={d} className="bs-dg-bump" style={v({ '--i': i })} d={d} pathLength={1} />)}</svg>;
 
 /** A clock counting down, a second at a time, while it is on screen. */
 function Countdown({ run }: { run: boolean }) {
@@ -33,8 +99,14 @@ function Countdown({ run }: { run: boolean }) {
     const t = window.setInterval(() => setS(x => (x > 0 ? x - 1 : 8049)), 1000);
     return () => clearInterval(t);
   }, [run]);
-  return <b className="bs-dg-cd">{two(Math.floor(s / 3600))}:{two(Math.floor(s / 60) % 60)}:{two(s % 60)}</b>;
+  return (
+    <p className="bs-dg-cd pp-display">
+      {[['hours', Math.floor(s / 3600)], ['min', Math.floor(s / 60) % 60], ['sec', s % 60]].map(([unit, n]) => <span key={unit}><b>{two(Number(n))}</b><small>{unit}</small></span>)}
+    </p>
+  );
 }
+
+/* ---- ideas ---- */
 
 /** A small screen whose picks change its number and bars at once. It steps by itself until a pick is pressed. */
 function Filter({ d, run }: { d: Extract<Diagram, { kind: 'filter' }>; run: boolean }) {
@@ -57,54 +129,83 @@ function Filter({ d, run }: { d: Extract<Diagram, { kind: 'filter' }>; run: bool
   );
 }
 
+const FAN_BARS = [0.36, 0.52, 0.44, 0.66, 0.58, 0.8, 0.72, 1];
+// oxlint-disable-next-line react/no-array-index-key -- a fixed drawing, by place
+const bars = FAN_BARS.map((h, i) => <i key={i} style={v({ '--h': h, '--i': i })} />);
+/** The names roll, one at a time, and whichever is up draws the same thing again. */
+function Fan({ d, run }: { d: Extract<Diagram, { kind: 'fan' }>; run: boolean }) {
+  const at = useSteps(d.to.length, 2200, run);
+  return (
+    <div className="bs-dg-fan">
+      <ul className="bs-dg-fan-names pp-display">
+        {d.to.map((t, i) => {
+          // the ring of names, turned so the one on is in the middle: the one before it above, the one after below
+          const off = ((i - at + d.to.length + Math.floor(d.to.length / 2)) % d.to.length) - Math.floor(d.to.length / 2);
+          return <li key={t.name} data-on={i === at || undefined} style={v({ transform: `translateY(${off * 100}%)` })}>{t.name}</li>;
+        })}
+      </ul>
+      <div className="bs-dg-fan-made" aria-hidden="true">
+        <p><b>{d.from}</b><small>{d.to[at].note}</small></p>
+        <div key={at} className="bs-dg-fan-bars">{bars}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Lines meet a gate: one is wrong and turned back with the reason, then put right, and what they make appears past it. */
+function Gate({ d, run }: { d: Extract<Diagram, { kind: 'gate' }>; run: boolean }) {
+  // 0 written, 1 refused, 2 put right, 3 through; at rest it is through
+  const at = useSteps(4, 1700, run, 3);
+  return (
+    <div className="bs-dg-gate" data-at={at}>
+      <pre className="bs-dg-gate-code">{d.lines.map((l, i) => {
+        const wrong = i === d.wrong.line;
+        return <span key={l} data-wrong={(wrong && at < 2) || undefined} data-right={(wrong && at >= 2) || undefined}>{wrong && at < 2 ? d.wrong.text : l}</span>;
+      })}</pre>
+      <p className="bs-dg-gate-why" aria-hidden={at !== 1}>{d.wrong.why}</p>
+      <div className="bs-dg-gate-post"><b>{d.gate}</b></div>
+      <div className="bs-dg-gate-made" aria-hidden="true"><b>{d.after}</b><div>{bars}</div></div>
+    </div>
+  );
+}
+
+/** Lanes into the product: a count of 1 is open and things run along it; 0 has no lane at all. */
+const Tally = ({ d }: { d: Extract<Diagram, { kind: 'tally' }> }) => (
+  <ul className="bs-dg-tally">
+    {d.rows.map((r, i) => <li key={r.name} data-no={r.count === 0 || undefined} style={v({ '--i': i })}><span>{r.name}</span><b className="pp-display">{r.count}</b></li>)}
+  </ul>
+);
+
+/** A host's window with one panel in it: the panel's look changes, and nothing outside it does. */
+function Contain({ d, run }: { d: Extract<Diagram, { kind: 'contain' }>; run: boolean }) {
+  const looks = d.looks ?? [], at = useSteps(Math.max(1, looks.length), 2400, run);
+  const [was, setWas] = useState(at), [now, setNow] = useState(at);
+  if (now !== at) { setWas(now); setNow(at); }
+  return (
+    <div className="bs-dg-scope">
+      <div className="bs-dg-scope-host" aria-hidden="true"><b>{d.outer}</b>{range(6).map(i => <i key={i} />)}</div>
+      <div className="bs-dg-scope-in">
+        {looks.map((m, i) => <img key={m.src} src={m.src} srcSet={srcSet(m.src)} sizes="480px" alt="" loading="lazy" decoding="async" data-on={i === at || undefined} data-was={(i === was && was !== at) || undefined} />)}
+        <span>{d.inner}</span>
+      </div>
+    </div>
+  );
+}
+
 /** One drawing. `run` is true while its block is on screen. */
 export function Draw({ d, run }: { d: Diagram; run: boolean }) {
   switch (d.kind) {
-    case 'gauge': return <svg viewBox="0 0 120 64"><path className="bs-dg-gh" d="M12 58a48 48 0 0 1 96 0" /><path className="bs-dg-st" d="M12 58a48 48 0 0 1 72-41" /><line className="bs-dg-needle" x1="60" y1="58" x2="60" y2="20" /></svg>;
-    case 'rings': return (
-      <svg viewBox="0 0 100 100">
-        <circle className="bs-dg-gh" cx="50" cy="50" r="38" /><circle className="bs-dg-st bs-dg-ring" style={v({ '--c': 239, '--v': 0.78 })} cx="50" cy="50" r="38" transform="rotate(-90 50 50)" />
-        <circle className="bs-dg-gh" cx="50" cy="50" r="24" /><circle className="bs-dg-st bs-dg-ring bs-dg-ink" style={v({ '--c': 151, '--v': 0.52 })} cx="50" cy="50" r="24" transform="rotate(-90 50 50)" />
-      </svg>
-    );
-    case 'radar': return <svg viewBox="0 0 100 100"><polygon className="bs-dg-web" points="50,8 90,36 76,86 24,86 10,36" /><polygon className="bs-dg-web" points="50,28 70,42 64,68 36,68 30,42" /><polygon className="bs-dg-radar" points="50,14 82,40 66,78 30,70 22,38" /></svg>;
-    case 'waffle': return <svg className="bs-dg-waf" viewBox="0 0 100 100">{Array.from({ length: 25 }, (_, i) => <rect key={i} style={v({ '--i': i })} data-on={i < 17 || undefined} x={6 + (i % 5) * 18} y={6 + Math.floor(i / 5) * 18} width="14" height="14" rx="3" />)}</svg>;
+    case 'gauge': return <Gauge />;
+    case 'rings': return <Rings />;
+    case 'waffle': return <Waffle />;
     case 'countdown': return <Countdown run={run} />;
-    case 'podium': return <svg className="bs-dg-pod" viewBox="0 0 100 70"><rect style={v({ '--i': 1 })} x="6" y="30" width="26" height="40" rx="3" opacity=".6" /><rect style={v({ '--i': 0 })} x="37" y="8" width="26" height="62" rx="3" /><rect style={v({ '--i': 2 })} x="68" y="42" width="26" height="28" rx="3" opacity=".4" /></svg>;
-    case 'sunburst': return <svg viewBox="0 0 100 100"><g className="bs-dg-spin"><circle className="bs-dg-arc" cx="50" cy="50" r="38" strokeDasharray="70 8 40 8 60 8 37 8" /><circle className="bs-dg-arc bs-dg-ink" cx="50" cy="50" r="22" strokeDasharray="50 6 44 6 26 6" opacity=".55" /></g></svg>;
-    case 'gantt': return <svg className="bs-dg-gantt" viewBox="0 0 200 60" preserveAspectRatio="none"><rect style={v({ '--i': 0 })} x="4" y="4" width="90" height="12" rx="3" /><rect style={v({ '--i': 1 })} x="60" y="24" width="110" height="12" rx="3" opacity=".6" /><rect style={v({ '--i': 2 })} x="120" y="44" width="70" height="12" rx="3" opacity=".4" /></svg>;
-    case 'candles': return (
-      <svg className="bs-dg-candles" viewBox="0 0 200 60">
-        {CANDLES.map(([x, o, lo, hi], i) => <g key={x} style={v({ '--i': i })}><line x1={x + 5} x2={x + 5} y1={lo} y2={hi + 8} /><rect data-down={i % 3 === 1 || undefined} x={x} y={o} width="10" height={12 + (i % 3) * 4} rx="2" /></g>)}
-      </svg>
-    );
-    case 'bump': return <svg viewBox="0 0 200 60"><path className="bs-dg-st bs-dg-ring bs-dg-thin" style={v({ '--c': 260, '--v': 1 })} d="M4 12C60 12 70 46 110 46S160 20 196 20" /><path className="bs-dg-st bs-dg-ring bs-dg-thin bs-dg-ink" style={v({ '--c': 260, '--v': 1 })} d="M4 46C50 46 80 14 120 14S170 44 196 44" opacity=".5" /></svg>;
-    case 'fan': return (
-      <div className="bs-dg-fan">
-        <span className="bs-dg-chip" data-lit="">{d.from}</span><Chev />
-        <div className="bs-dg-roll"><ul>{[false, true].map(again => d.to.map(t => <li key={`${t.name}${again}`} aria-hidden={again || undefined}>{t.name}{t.note && <small>{t.note}</small>}</li>))}</ul></div>
-      </div>
-    );
+    case 'gantt': return <Gantt />;
+    case 'candles': return <Candles />;
+    case 'bump': return <Bump />;
+    case 'fan': return <Fan d={d} run={run} />;
     case 'filter': return <Filter d={d} run={run} />;
-    case 'gate': return (
-      <div className="bs-dg-gate">
-        <span className="bs-dg-tag bs-dg-tag--top">{d.gate}</span><span className="bs-dg-tag bs-dg-tag--left">{d.before}</span><span className="bs-dg-tag bs-dg-tag--right">{d.after}</span>
-        <i className="bs-dg-gate-post" aria-hidden="true" />
-        {/* one row of squares, drawn twice: bare up to the gate, checked after it */}
-        {[false, true].map(done => <div key={String(done)} className="bs-dg-gate-line" data-done={done || undefined} aria-hidden="true"><span>{SQUARES.map(k => <i key={k} />)}</span></div>)}
-      </div>
-    );
-    case 'tally': return (
-      <ul className="bs-dg-tally">
-        {d.rows.map(r => <li key={r.name} data-no={r.count === 0 || undefined}><span className="bs-dg-chip">{r.name}</span><Chev /><b>{r.count}</b></li>)}
-      </ul>
-    );
-    case 'contain': return (
-      <div className="bs-dg-scope">
-        <span className="bs-dg-tag bs-dg-tag--tl">{d.outer}</span>
-        <div className="bs-dg-scope-in" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} style={v({ '--i': i })} />)}</div>
-        <span className="bs-dg-tag bs-dg-tag--br">{d.inner}</span>
-      </div>
-    );
+    case 'gate': return <Gate d={d} run={run} />;
+    case 'tally': return <Tally d={d} />;
+    case 'contain': return <Contain d={d} run={run} />;
   }
 }
