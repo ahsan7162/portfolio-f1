@@ -15,13 +15,22 @@
 .dt-pos:has(+ .dt-jump:popover-open) > .pp-icon--caret { transform: rotate(180deg); }
 /* Jump to a product: a list of every product under the top bar. Fixed, like the bar (a popover sits in the top layer). */
 .dt-jump { position: fixed; inset: auto var(--pad) auto auto; top: calc(var(--dt-bar) - 6px); margin: 0; padding: var(--sp-8); width: min(380px, calc(100vw - 2 * var(--pad))); max-height: min(70svh, 560px); overflow-y: auto; overscroll-behavior: contain; background: var(--raise); color: var(--ink); border: var(--stroke) solid var(--line); border-radius: var(--r-14); box-shadow: 0 30px 60px var(--shadow-deep); }
+/* it comes out of the button that opens it, and goes back into it */
+.dt-jump { opacity: 0; transform-origin: calc(100% - 64px) 0; transition: opacity var(--t-150), scale var(--t-250) var(--ease), translate var(--t-250) var(--ease), display var(--t-250) allow-discrete, overlay var(--t-250) allow-discrete; }
+.dt-jump:popover-open { opacity: 1; }
+@starting-style { .dt-jump:popover-open { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dt-jump:not(:popover-open) { scale: 0.94; translate: 0 -8px; }
+  @starting-style { .dt-jump:popover-open { scale: 0.94; translate: 0 -8px; } }
+}
 /* Without the Popover API the list would sit open over the page; Prev and Next still work there. */
 @supports not selector(:popover-open) { .dt-jump { display: none; } }
 .dt-jump ol { list-style: none; margin: 0; padding: 0; }
-.dt-jump-item { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-12); padding: var(--sp-12); border-radius: var(--r-6); color: var(--dim); transition: background-color var(--t-150), color var(--t-150); }
+.dt-jump-item { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-12); padding: var(--sp-12); border-radius: var(--r-6); color: var(--dim); transition: background-color var(--t-150), color var(--t-150), scale var(--t-160) var(--ease); }
 .dt-jump-item b { color: var(--brand); }
 .dt-jump-name { font-family: var(--display); font-weight: var(--w-semibold); font-variation-settings: 'wdth' var(--wd-108); font-size: var(--fs-16); color: var(--ink); }
 .dt-jump-item:hover, .dt-jump-item:focus-visible { background: var(--raise-2); }
+.dt-jump-item:active { scale: 0.98; }
 .dt-jump-item[aria-current] { background: var(--brand); color: var(--on-brand); }
 .dt-jump-item[aria-current] b, .dt-jump-item[aria-current] .dt-jump-name { color: inherit; }
 /* Frosted where the browser can blur: the top bar and the jump list (on a phone it covers the hero name, which turns
