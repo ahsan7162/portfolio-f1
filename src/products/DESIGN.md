@@ -79,7 +79,13 @@ src/products/
   home/                          the main page
     Home.tsx                     hero, featured, catalogue, footer
     Header.tsx                   SiteHeader, the page's one top bar: sticky and frosted, overlaying the hero and featured tops; no count, since it sits over the hero
+    paint.tsx                    what the hero and the footer room draw with: a shape in layers (Part), a fall of light (stops)
     hero/                        the introduction (see section 7)
+      HeroCar.tsx                the page's words, picking a part, and all the motion
+      Car.tsx                    the car: its body, its wheels, what the picked parts reveal, where the pointer picks them
+      Garage.tsx                 where it stands: the wall, the five lights, the floor
+      shape.ts                   the outlines of the painted panels, shared with the script that works out their shine
+      materials/                 the baked paint and textures (scripts/hero-materials.ts)
     Featured.tsx                 featured products, one full screen each
     Catalogue.tsx                every product: filters, search, list and wall
     Preview.tsx                  a product's small picture in the catalogue
@@ -168,7 +174,7 @@ CSS class prefixes, one per area. Keep to them so nothing collides:
 | (none) | `tokens.css` | every token; no classes |
 | `pp-` | `base.css`, `shell.css` | type, buttons, curtain, cursor |
 | `hd-`, `ft-`, `cat-`, `ftr-` | `home.css` | top bar, featured, catalogue, footer |
-| `hc-`, `r-`, `c-` | `hero-car.css` | car hero, its reveals, its paint |
+| `hc-`, `r-`, `c-`, `k-` | `hero-car.css` | car hero, its reveals, its paint, the garage's |
 | `dt-` | `detail.css` | detail page furniture and the first ten blocks |
 | `bv-` | `blocks-visual.css` | split, showcase, compare, bento, marquee, MediaView, cases, tour, scenes and its Your turn, anatomy, route |
 | `bc-` | `blocks-content.css` | scores, timeline, faq, quote, palette |
@@ -345,11 +351,18 @@ Sections that take over the wheel do so through `setWheelGate()` in `scroll.ts` 
 
 `home/Home.tsx`, top to bottom:
 
-**Hero** (`home/hero/`). Introduces the builder. It reads from `ME` in `hero/shared.tsx` and nothing else: no product names, counts or colours. The chosen direction is the F1 car (`HeroCar.tsx` and `Car.tsx`): a side-on car drawn by hand in SVG, no 3D, facing right, with six parts that stand for the layers of the work. Pointing at a part shows something concrete (the blueprint, the engine, the airflow), and a click pins it.
+**Hero** (`home/hero/`). Introduces the builder. It reads from `ME` in `hero/shared.tsx` and nothing else: no product names, counts or colours. The chosen direction is the F1 car (`HeroCar.tsx` and `Car.tsx`): a side-on car, no 3D engine, facing right, with six parts that stand for the layers of the work. It stands in a pit garage at night, with "I build." painted on the wall behind it. Pointing at a part shows something concrete (the blueprint, the engine, the airflow), and a click pins it.
 
 - The order is fixed: 01 Design, 02 Architecture, 03 Back end, 04 AI, 05 Front end, 06 Launch. It lives in two places that must agree: `ME.layers` in `shared.tsx` and `PARTS` in `Car.tsx`.
 - Hover and pin are separate states. Hit zones are fixed shapes that never move, so hovering a part that lifts does not flicker. Keep both when you change the car.
 - A part's reveal must show a real thing, not only lift or glow.
+- It is built in front of you, in about two seconds: a sketch in the dark, then the parts land, and each landing brings on one of the five lights and what it lights (`data-lamp`: the wall, the floor, the tube; `.hc-dusk` holds the car back in fifths). The words and the buttons don't wait for it. The lights only ever come on, never flicker: five of them in two seconds would break the three-flashes limit.
+- Scrolling is the start of the race: lights out, and the car pulls away over its own rubber. Launch, when picked, plays the same five lights: on one by one, then out.
+- The paint is worked out, not drawn. `scripts/hero-materials.ts` gives each panel its bulge and looks up what it mirrors in a garage with the same five lights, so the highlights bend along the bodywork. If you change an outline in `shape.ts` or move a light in `Garage.tsx`, change the script to match and run it again (`npx tsx scripts/hero-materials.ts [name]`). Everything else on the car is drawn by hand in carbon, titanium and rubber. The flat version of this car read as a paper cut-out.
+- Depth comes from layers that only ever move (`.hc-wall`, `.hc-ground`, `.hc-rig`, `.hc-drive`): the wall keeps up with the pointer, the lights fall behind it, and the floor shears to join them. The wheels are layers too, so they turn without the car being drawn again, and the light on them stays still while they do. Measured at 2x density: 60 fps through the build, under a moving pointer and while leaving, the same as the flat car.
+- The pointer carries a light: it runs along the paint (`.hc-glint`, a baked picture of where a lamp held there would shine, seen through a moving mask) and over the wall.
+- The garage is drawn in the car's units and reaches 1200 past it on both sides, so it fills an ultra-wide screen; `.hc-fade` takes its edges to the page's black. When the car is under 880px wide the labels go in one even row and lose their lines.
+- Every texture has `onError={bare}`: one that can't load leaves the paint under it, never a broken picture.
 - Hero art is designed directly, not delegated.
 
 **Featured** (`Featured.tsx`). Every product with `featured: true` gets a full screen: its name, hook and hint beside its stage. On desktop the section pins and one wheel gesture moves exactly one product. Below 900px the slides stack. Keep the number of featured products small (four today); the catalogue carries the rest.
