@@ -1,4 +1,5 @@
-// A dot that follows the pointer and grows into a labelled disc over anything with data-cursor="…".
+// A dot that follows the pointer, grows into a labelled disc over anything with data-cursor="…", and shrinks away over a
+// control or a chart that says its values: there the thing itself answers, and the dot would sit on it.
 import { useEffect, useRef } from 'react';
 import { gsap } from './motion';
 
@@ -16,7 +17,8 @@ export function Cursor() {
     const move = (e: PointerEvent) => {
       x(e.clientX); y(e.clientY);
       el.dataset.on = '';
-      const text = (e.target as Element | null)?.closest?.('[data-cursor]')?.getAttribute('data-cursor') ?? '';
+      const over = e.target as Element | null, text = over?.closest?.('[data-cursor]')?.getAttribute('data-cursor') ?? '';
+      el.toggleAttribute('data-over', !text && !!over?.closest?.('a, button, summary, input, select, textarea, label, .dsd-plot'));
       if (text === shown) return;
       shown = text;
       if (text && label.current) label.current.textContent = text;

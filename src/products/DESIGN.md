@@ -75,7 +75,7 @@ src/products/
   iconOpen.ts                    a product page opening out of its plugin's icon, through a hole cut in the curtain
   pixelCurtain.ts                the curtain as a grid of cells: they fill in at random leaving a page, and clear onto the list
   scroll.ts                      scrollToY(), scrollToEl(), stepToY(), the wheel gate
-  Cursor.tsx                     the pointer label ("Open") on links with data-cursor
+  Cursor.tsx                     the pointer's dot, and its label ("Open") on links with data-cursor; over a control or a chart it shrinks away
   BackToTop.tsx                  the round frosted back-to-top button, on both pages
   home/                          the main page
     Home.tsx                     hero, featured, catalogue, footer
@@ -338,7 +338,7 @@ It takes the GSAP setup both pages share, from `src/motion/gsap.ts`: the plugins
 6. **Keep it brisk.** Entrances run 0.45 to 0.75 s with staggers of 0.04 to 0.08 s. The page change is 0.45 s down and 0.55 s up. A reader should see content within about 0.8 s of the reveal.
 7. **Nothing trails the hand.** Smooth scrolling is Lenis at `lerp: 0.13`. Scrubbed animations use `scrub: true`, not a number, so they do not add a second layer of lag.
 8. **Scroll through the scroller.** Any programmatic scroll calls `scrollToY()` from `scroll.ts`. `window.scrollTo` fights Lenis. `scrollToY()` rounds to whole pixels: Lenis never ends a smooth scroll whose target sits between two pixels, so its `done` would never run.
-9. **No blend modes or filters on full-screen layers.** They are recomposited on every scroll frame. The grain (on the car hero only, so the product screenshots sit on clean black) is plain opacity for this reason.
+9. **No blend modes or filters on full-screen layers, and no `:has()` on `body` or `html`.** The first are recomposited on every scroll frame; the second makes every style GSAP reads restyle the whole page (one such rule froze the load for 20 s, and `tokens.test.ts` now looks for it). The grain (on the car hero only, so the product screenshots sit on clean black) is plain opacity for this reason.
 10. **Decode images before they move.** A block with images that pin or slide calls `usePreload(root)`.
 11. **Layout changes use Flip.** Capture state, change the DOM with `flushSync`, then `Flip.from`. See `Catalogue.tsx` and `JiraDemo.tsx`.
 12. **Controls respond at once.** A press is immediate (about 0.07 s) and the release springs back (`.pp-btn`). Label swaps slide, they do not jump (`SwapLabel`).

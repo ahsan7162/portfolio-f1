@@ -1,7 +1,7 @@
 // Holds the page CSS to the tokens in tokens.css: a raw value that has a token fails, and the few values
 // that sit off the scales are listed here (OFF_SCALE) so the list can only shrink. Demo kits are exempt.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { OFF_SCALE } from './offScale';
 import { parseTokens } from './tokenList';
@@ -94,4 +94,10 @@ void test('no colour is written outside tokens.css in the page CSS, except drawi
   const hex = PAGE_CSS.flatMap(f => [...read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<=[{;\s])([a-z][a-z-]*)\s*:\s*[^;{}]*#[0-9a-fA-F]{3,8}\b/g)]
     .filter(m => !/^mask(-image)?$/.test(m[1])).map(m => `${f}: ${m[0].trim()}`));
   assert.deepEqual(hex, []);
+});
+
+void test('no rule asks :has() of the whole page', () => {
+  // GSAP reads a computed style per tween, and with one of these each read restyles every element: the page froze for 20 s
+  const found = readdirSync(dir).filter(f => f.endsWith('.css')).filter(f => /(^|[\s,{}])(html|body|:root|\*)[^\s,{]*:has\(/m.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '')));
+  assert.deepEqual(found, []);
 });
