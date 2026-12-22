@@ -9,7 +9,11 @@ import { HeroCar } from './hero/HeroCar';
 import '../styles/home.css';
 
 // The footer room is the heaviest drawing on the page: it loads on its own, only when the footer comes near.
-const Room = lazy(() => import('./room/Room'));
+// If it can't be fetched the footer stays empty: without the catch, a failed import takes the whole page down with it.
+const Room = lazy(() => import('./room/Room').catch(() => ({ default: EmptyRoom })));
+
+/** The room's exact space, so nothing below it moves. */
+const EmptyRoom = () => <div className="rm"><div className="rm-stage" /><div className="rm-bar" /></div>;
 
 export function Home() {
   return (
@@ -33,7 +37,7 @@ export function Home() {
   );
 }
 
-/** Holds the room's exact space until it loads, so nothing below it moves. */
+/** Holds the room's space until it loads. */
 function RoomSlot() {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -48,6 +52,5 @@ function RoomSlot() {
     io.observe(ref.current!);
     return () => { io.disconnect(); cancelIdleCallback(idle); };
   }, []);
-  const shell = <div className="rm"><div className="rm-stage" /><div className="rm-bar" /></div>;
-  return <div ref={ref}>{near ? <Suspense fallback={shell}><Room /></Suspense> : shell}</div>;
+  return <div ref={ref}>{near ? <Suspense fallback={<EmptyRoom />}><Room /></Suspense> : <EmptyRoom />}</div>;
 }
