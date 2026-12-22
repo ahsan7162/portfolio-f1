@@ -1,5 +1,6 @@
 // Sources and what they keep current, each pair one shape: a ribbon with the source written on its left end and its
-// live number on its right. A light runs along each ribbon in turn, and as it lands the number moves on.
+// live number on its right. A light runs along each ribbon in turn, and as it lands the number moves on. Point at a
+// ribbon and it is the one that refreshes, at once and for as long as the pointer stays.
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { reducedMotion } from '../../motion';
 import { bare } from '../../stop';
@@ -32,12 +33,13 @@ export function Feeds({ block }: BlockProps<'feeds'>) {
   const [vals, setVals] = useState(() => block.feeds.map(f => (f.trend ? PAST.map(p => Math.max(1, f.value + p)) : [f.value])));
   const [lit, setLit] = useState(-1);
   const { tall, at } = ends(block.feeds.length);
+  const held = useRef(-1), beat = useRef(() => {});
 
   useEffect(() => {
     if (!on || reducedMotion()) return;
-    let turn = 0, land = 0;
-    const tick = window.setInterval(() => {
-      const i = turn++ % block.feeds.length, f = block.feeds[i];
+    let turn = 0, land = 0, tick = 0;
+    const run = () => {
+      const i = held.current < 0 ? turn++ % block.feeds.length : held.current, f = block.feeds[i];
       setLit(i);
       land = window.setTimeout(() => {
         setLit(-1);
@@ -45,8 +47,11 @@ export function Feeds({ block }: BlockProps<'feeds'>) {
         setVals(v => v.map((vs, n) => { if (n !== i) return vs; // a page left open must not count for ever: past twice where it began, a value starts again
           const up = Math.max(1, vs[vs.length - 1] + add), next = up > Math.max(10, f.value * 2) ? f.value : up; return f.trend ? [...vs.slice(1 - PAST.length), next] : [next]; }));
       }, RUN);
-    }, EVERY);
-    return () => { clearInterval(tick); clearTimeout(land); setLit(-1); };
+    };
+    const start = () => { tick = window.setInterval(run, EVERY); };
+    beat.current = () => { clearInterval(tick); clearTimeout(land); run(); start(); };
+    start();
+    return () => { beat.current = () => {}; clearInterval(tick); clearTimeout(land); setLit(-1); };
   }, [on, block.feeds]);
 
   useBlockMotion(root, (m) => {
@@ -74,7 +79,7 @@ export function Feeds({ block }: BlockProps<'feeds'>) {
       <div className="bs-stage"><div className="bs-in">
         <ul className="bs-feeds-flow" style={{ '--tall': `${tall}em` } as CSSProperties}>
           {block.feeds.map((f, i) => (
-            <li key={f.source} data-on={lit === i || undefined} style={{ '--src': `${at[i].src}em`, '--tile': `${at[i].tile}em`, '--h': `${at[i].h}em` } as CSSProperties}>
+            <li key={f.source} data-on={lit === i || undefined} onPointerEnter={e => { if (e.pointerType === 'mouse') { held.current = i; beat.current(); } }} onPointerLeave={() => { held.current = -1; }} style={{ '--src': `${at[i].src}em`, '--tile': `${at[i].tile}em`, '--h': `${at[i].h}em` } as CSSProperties}>
               <svg className="bs-feeds-rib" viewBox={`0 0 ${W} ${tall}`} aria-hidden="true"><path d={ribbon(at[i])} /><path className="bs-feeds-run" d={ribbon(at[i])} /></svg>
               <p className="bs-feeds-src"><b>{f.source}</b><span>{f.note}</span></p>
               <p className="bs-feeds-tile" aria-live="off">
