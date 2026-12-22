@@ -63,7 +63,7 @@ export const CATALOG: Entry[] = [
   { type: 'changes', name: 'Changes', use: 'Two versions, and what changed between them', group: 'Prove it', glyph: [L(4, 7, 10, 2), L(4, 12, 10, 2), L(4, 17, 10, 2), R(17, 4, 14, 12), F(22, 10, 14, 14)] },
   { type: 'player', name: 'Player', use: 'How it makes its thing, as a film in steps', group: 'Tell it', glyph: [F(4, 3, 32, 17), R(12, 6, 16, 11), L(4, 23, 6, 2), L(12, 23, 6, 2), L(20, 23, 6, 2), L(28, 23, 8, 2)] },
   { type: 'build', name: 'Build', use: 'Code lighting line by line, then what it makes', group: 'Let them try', glyph: [R(4, 5, 14, 18), L(7, 9, 8, 2), L(7, 13, 6, 2), L(7, 17, 8, 2), F(21, 5, 15, 18)] },
-  { type: 'feeds', name: 'Feeds', use: 'Sources wired to the tiles they keep current', group: 'Let them try', glyph: [R(3, 4, 10, 5), R(3, 12, 10, 5), R(3, 20, 10, 5), L(13, 6, 12, 1), L(13, 14, 12, 1), L(13, 22, 12, 1), F(25, 4, 12, 21)] },
+  { type: 'feeds', name: 'Feeds', use: 'Each source runs into the number it keeps current', group: 'Let them try', glyph: [R(3, 4, 10, 5), R(3, 12, 10, 5), R(3, 20, 10, 5), L(13, 6, 12, 1), L(13, 14, 12, 1), L(13, 22, 12, 1), F(25, 4, 12, 21)] },
   { type: 'rules', name: 'Rules', use: 'A product’s own rules, as switches', group: 'Let them try', glyph: [R(4, 5, 10, 6), R(4, 15, 10, 6), F(20, 4, 16, 20)] },
   { type: 'compose', name: 'Compose', use: 'Pick parts, watch the text write itself', group: 'Let them try', glyph: [R(4, 5, 11, 5), R(4, 13, 11, 5), F(18, 4, 18, 20)] },
   { type: 'strike', name: 'Strike', use: 'The old way struck, the product’s way written in', group: 'Tell it', glyph: [L(4, 7, 22, 4), L(4, 16, 16, 4), L(3, 18, 18, 1), F(23, 15, 14, 6)] },

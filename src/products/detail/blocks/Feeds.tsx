@@ -1,5 +1,6 @@
-// Sources wired to the tiles they feed: a pulse runs each wire in turn and its tile moves on.
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+// Sources and what they keep current, each pair one shape: a ribbon with the source written on its left end and its
+// live number on its right. A light runs along each ribbon in turn, and as it lands the number moves on.
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { reducedMotion } from '../../motion';
 import { bare } from '../../stop';
 import { useOnScreen } from './diagramDraw';
@@ -7,109 +8,85 @@ import { Label, useBlockMotion, type BlockProps } from './shared';
 import { headIn, travel } from './storyMotion';
 import '../../styles/blocks-story.css';
 
-const EVERY = 1500, RUN = 900, GLOW = 700;
-/** A trend tile starts from a short past ending at its value. */
-const PAST = [-4, -2, -3, 1, 0, 3];
+const EVERY = 1700, RUN = 1000;
+/** A trend starts from a short past ending at its value. */
+const PAST = [-5, -3, -4, -1, -2, 1, 0, 2, 1, 3];
 const fmt = (v: number) => v.toLocaleString('en-US');
-const line = (vs: number[]) => {
-  const max = Math.max(...vs), min = Math.min(...vs);
-  return vs.map((v, i) => `${(i * 120) / (vs.length - 1)},${28 - ((v - min) / (max - min || 1)) * 24}`).join(' ');
-};
+
+/** Every size below is in em of the stage, 75 wide: the ends' heights, the room between the right ends, and where a ribbon bends. */
+const W = 75, SRC = 5.6, BIG = 10, TILE = 6.6, GAP = 0.8, BEND = [20, 46], R = 0.9;
+/** Where each ribbon's two ends sit. The first feed's right end is the big one. */
+function ends(n: number) {
+  const tall = BIG + (n - 1) * (TILE + GAP), step = n > 1 ? (tall - SRC) / (n - 1) : 0;
+  return { tall, at: Array.from({ length: n }, (_, i) => ({ src: i * step, tile: i ? BIG + GAP + (i - 1) * (TILE + GAP) : 0, h: i ? TILE : BIG })) };
+}
+function ribbon({ src, tile, h }: { src: number; tile: number; h: number }) {
+  const [a, b] = BEND, m = (a + b) / 2, foot = src + SRC, base = tile + h;
+  return `M${R} ${src}H${a}C${m} ${src} ${m} ${tile} ${b} ${tile}H${W - R}Q${W} ${tile} ${W} ${tile + R}V${base - R}Q${W} ${base} ${W - R} ${base}H${b}C${m} ${base} ${m} ${foot} ${a} ${foot}H${R}Q0 ${foot} 0 ${foot - R}V${src + R}Q0 ${src} ${R} ${src}Z`;
+}
 
 export function Feeds({ block }: BlockProps<'feeds'>) {
   const root = useRef<HTMLElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
   const id = useId();
   const on = useOnScreen(root);
-  const [wires, setWires] = useState<{ box: string; d: string[] }>({ box: '0 0 1 1', d: [] });
-  const [vals, setVals] = useState(() => block.feeds.map(f => (f.trend ? PAST.map(p => f.value + p) : [f.value])));
-  const [lit, setLit] = useState<{ i: number; at: 'source' | 'tile' } | null>(null);
-
-  // Each wire runs from the middle of its source to the middle of its tile, measured, so it holds at any size.
-  useLayoutEffect(() => {
-    const el = svg.current, box = root.current;
-    if (!el || !box) return;
-    const measure = () => {
-      const r = el.getBoundingClientRect();
-      if (!r.width) return;
-      const mid = (q: string, i: number) => { const b = box.querySelectorAll(q)[i].getBoundingClientRect(); return b.top + b.height / 2 - r.top; };
-      setWires({ box: `0 0 ${r.width} ${r.height}`, d: block.feeds.map((_, i) => { const a = mid('.bs-feeds-src', i), b = mid('.bs-feeds-tile', i), h = r.width / 2; return `M0 ${a}C${h} ${a} ${h} ${b} ${r.width} ${b}`; }) });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    void document.fonts.ready.then(measure);
-    return () => ro.disconnect();
-  }, [block.feeds]);
+  const [vals, setVals] = useState(() => block.feeds.map(f => (f.trend ? PAST.map(p => Math.max(1, f.value + p)) : [f.value])));
+  const [lit, setLit] = useState(-1);
+  const { tall, at } = ends(block.feeds.length);
 
   useEffect(() => {
     if (!on || reducedMotion()) return;
-    let turn = 0, raf = 0, glow = 0;
-    const el = svg.current;
+    let turn = 0, land = 0;
     const tick = window.setInterval(() => {
       const i = turn++ % block.feeds.length, f = block.feeds[i];
-      const path = el?.querySelectorAll('path')[i], dot = el?.querySelector('circle');
-      if (!path || !dot) return;
-      const land = () => {
-        dot.setAttribute('opacity', '0');
-        setLit({ i, at: 'tile' });
-        glow = window.setTimeout(() => setLit(null), GLOW);
-        const [lo, hi] = f.by ?? [1, 1];
-        const add = lo + Math.round(Math.random() * (hi - lo));
+      setLit(i);
+      land = window.setTimeout(() => {
+        setLit(-1);
+        const [lo, hi] = f.by ?? [1, 1], add = lo + Math.round(Math.random() * (hi - lo));
         setVals(v => v.map((vs, n) => { if (n !== i) return vs; // a page left open must not count for ever: past twice where it began, a value starts again
-          const up = Math.max(0, vs[vs.length - 1] + add), next = up > Math.max(10, f.value * 2) ? f.value : up; return f.trend ? [...vs.slice(-9), next] : [next]; }));
-      };
-      setLit({ i, at: 'source' });
-      // on a phone the wires are not drawn: the source lights, then its tile
-      const len = el?.clientWidth ? path.getTotalLength() : 0, t0 = performance.now();
-      if (!len) { glow = window.setTimeout(land, RUN); return; }
-      dot.setAttribute('opacity', '1');
-      raf = requestAnimationFrame(function step(now) {
-        const k = Math.min(1, (now - t0) / RUN), p = path.getPointAtLength(len * k);
-        dot.setAttribute('cx', String(p.x)); dot.setAttribute('cy', String(p.y));
-        if (k < 1) raf = requestAnimationFrame(step); else land();
-      });
+          const up = Math.max(1, vs[vs.length - 1] + add), next = up > Math.max(10, f.value * 2) ? f.value : up; return f.trend ? [...vs.slice(1 - PAST.length), next] : [next]; }));
+      }, RUN);
     }, EVERY);
-    return () => { clearInterval(tick); cancelAnimationFrame(raf); clearTimeout(glow); el?.querySelector('circle')?.setAttribute('opacity', '0'); setLit(null); };
+    return () => { clearInterval(tick); clearTimeout(land); setLit(-1); };
   }, [on, block.feeds]);
 
   useBlockMotion(root, (m) => {
     const { q, qa } = m, flow = q('.bs-feeds-flow');
     if (!flow) return;
     const undo = headIn(m);
-    // scrolling in: the sources come from the left, the screen from the right, and the wires run across between them
-    travel(flow, qa('.bs-feeds-src'), { x: -90, autoAlpha: 0 }, { each: 0.12 });
-    travel(flow, qa('.bs-feeds-card'), { x: 110, autoAlpha: 0 });
-    travel(flow, qa('.bs-feeds-wires'), { clipPath: 'inset(0% 100% 0% 0% round 0em)' });
+    // scrolling in: each ribbon runs out of its source and across to its number
+    const paths = qa('.bs-feeds-rib');
+    if (paths[0]?.getClientRects().length) travel(flow, paths, { clipPath: 'inset(0% 100% 0% 0% round 0em)' }, { each: 0.18 });
+    travel(flow, qa('.bs-feeds-src'), { x: -40, autoAlpha: 0 }, { each: 0.18 });
+    travel(flow, qa('.bs-feeds-tile'), { x: 60, autoAlpha: 0 }, { each: 0.18 });
     return undo;
   });
 
   return (
     <section className="dt-block dt-sec pp-wrap bs-feeds" ref={root} aria-labelledby={id}>
       <Label id={id}>{block.label}</Label>
-      <p className="bs-head pp-lede">{bare(block.head)}</p>
-      {block.body && <p className="bs-body">{block.body}</p>}
-      <div className="bs-stage"><div className="bs-in bs-feeds-flow">
-        <ul className="bs-feeds-srcs">
+      <div className="bs-top">
+        <div>
+          <p className="bs-head pp-lede">{bare(block.head)}</p>
+          {block.body && <p className="bs-body">{block.body}</p>}
+        </div>
+        <p className="bs-feeds-title"><b>{block.title}</b>{block.tag && <small>{block.tag}</small>}</p>
+      </div>
+      <div className="bs-stage"><div className="bs-in">
+        <ul className="bs-feeds-flow" style={{ '--tall': `${tall}em` } as CSSProperties}>
           {block.feeds.map((f, i) => (
-            <li key={f.source} className="bs-feeds-src" data-on={(lit?.i === i && lit.at === 'source') || undefined}><b>{f.source}</b><span>{f.note}</span></li>
+            <li key={f.source} data-on={lit === i || undefined} style={{ '--src': `${at[i].src}em`, '--tile': `${at[i].tile}em`, '--h': `${at[i].h}em` } as CSSProperties}>
+              <svg className="bs-feeds-rib" viewBox={`0 0 ${W} ${tall}`} aria-hidden="true"><path d={ribbon(at[i])} /><path className="bs-feeds-run" d={ribbon(at[i])} /></svg>
+              <p className="bs-feeds-src"><b>{f.source}</b><span>{f.note}</span></p>
+              <p className="bs-feeds-tile" aria-live="off">
+                <span>{f.tile}</span>
+                {f.trend
+                  // oxlint-disable-next-line react/no-array-index-key -- the bars, by their place
+                  ? <span className="bs-feeds-past" aria-hidden="true">{vals[i].map((n, k) => <i key={k} style={{ '--n': n / Math.max(...vals[i]) } as CSSProperties} />)}</span>
+                  : <b key={vals[i][0]} className="pp-display">{fmt(vals[i][0])}</b>}
+              </p>
+            </li>
           ))}
         </ul>
-        <svg className="bs-feeds-wires" ref={svg} viewBox={wires.box} aria-hidden="true">
-          {block.feeds.map((f, i) => <path key={f.source} d={wires.d[i]} />)}
-          <circle r="5" opacity="0" />
-        </svg>
-        <div className="bs-feeds-card" aria-live="off">
-          <p className="bs-feeds-title"><b>{block.title}</b>{block.tag && <small>{block.tag}</small>}</p>
-          {block.feeds.map((f, i) => (
-            <div key={f.tile} className="bs-feeds-tile" data-on={(lit?.i === i && lit.at === 'tile') || undefined}>
-              <span>{f.tile}</span>
-              {f.trend
-                ? <svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={line(vals[i])} /></svg>
-                : <b>{fmt(vals[i][0])}</b>}
-            </div>
-          ))}
-        </div>
       </div></div>
     </section>
   );
