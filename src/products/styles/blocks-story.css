@@ -16,9 +16,11 @@
 @container (min-width: 600px) and (max-width: 1000px) { .bs-turn .bs-turn-table { height: 31.5em; } }
 .bs-dg .bs-stage:has([data-bento]) { max-width: max(840px, calc((100svh - 340px) * 2.3)); }
 .bs-in { position: relative; font-size: calc(100cqw / 75); }
-/* the surface a drawing sits on: raised, hairline, with a dotted corner */
-.bs-surface { position: relative; overflow: hidden; border-radius: 1em; background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line); }
-.bs-surface::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(var(--line) 1px, transparent 1.5px) 0 0 / 12px 12px; -webkit-mask-image: linear-gradient(160deg, transparent 40%, #000); mask-image: linear-gradient(160deg, transparent 40%, #000); }
+/* the surface a drawing sits on: the page's own black with a hairline. Never a grey: a mark that is off is the
+   product's colour, deep (--rest), and the ones between are --deep */
+.bs-surface, .bs-dg-tile { background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line); }
+.bs-surface { position: relative; overflow: hidden; border-radius: 1em; }
+.bs-stage { --deep: color-mix(in oklab, var(--ground) 48%, var(--acc)); --rest: color-mix(in oklab, var(--ground) 68%, var(--acc)); }
 /* a key: anything pressable inside or beside a stage; the pressed one takes the product's colour */
 .bs-keys { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
 .bs-key {
@@ -230,7 +232,7 @@
 .bs-looks-rail { display: grid; gap: var(--sp-24); }
 .bs-looks-set { font-size: var(--fs-13); font-weight: var(--w-regular); color: var(--dim); }
 .bs-looks-items { list-style: none; display: grid; gap: var(--sp-6); margin-top: var(--sp-10); }
-.bs-looks-items li { padding: var(--sp-8) var(--sp-12); border-radius: var(--r-8); background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line); font-size: var(--fs-14); line-height: var(--lh-snug); }
+.bs-looks-items li { padding: var(--sp-8) var(--sp-12); border-radius: var(--r-8); background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line); font-size: var(--fs-14); line-height: var(--lh-snug); }
 
 /* ---- fit ---- */
 .bs-fit-shell { container-type: size; aspect-ratio: 2.4; }
@@ -238,7 +240,7 @@
 .bs-fit-host i { display: block; height: 0.7em; border-radius: 0.35em; background: var(--line); }
 .bs-fit-host i:nth-child(odd) { width: 62%; }
 .bs-fit-host i:nth-child(3n) { width: 38%; justify-self: end; background: color-mix(in srgb, var(--acc) 22%, transparent); }
-.bs-fit-lay { position: absolute; inset: 0; display: grid; overflow: hidden; background: var(--raise); border-left: var(--stroke) solid var(--line); clip-path: inset(0 0 0 100%); transition: clip-path var(--t-700) var(--ease); }
+.bs-fit-lay { position: absolute; inset: 0; display: grid; overflow: hidden; background: var(--ground); border-left: var(--stroke) solid var(--line); clip-path: inset(0 0 0 100%); transition: clip-path var(--t-700) var(--ease); }
 .bs-fit-lay[data-open] { clip-path: inset(0 0 0 0); }
 .bs-fit-pane { position: relative; overflow: hidden; }
 .bs-fit-pane + .bs-fit-pane { border-left: var(--sp-2) solid var(--acc); }
@@ -257,7 +259,7 @@
 .bs-chg-list { list-style: none; display: grid; gap: var(--sp-8); margin-top: var(--sp-28); }
 .bs-chg-row {
   position: relative; overflow: hidden; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); align-items: baseline; width: 100%; min-height: 48px; padding: var(--sp-12) var(--sp-16); text-align: left;
-  border-radius: var(--r-8); background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line); font-size: var(--fs-16); transition: box-shadow var(--t-300), background-color var(--t-300);
+  border-radius: var(--r-8); background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line); font-size: var(--fs-16); transition: box-shadow var(--t-300), background-color var(--t-300);
 }
 .bs-chg-row b { font-family: var(--mono); font-weight: var(--w-semibold); }
 .bs-chg-row[data-on] { background: color-mix(in srgb, var(--acc) 22%, transparent); box-shadow: inset 0 0 0 var(--stroke-2) var(--acc); }
@@ -268,7 +270,7 @@
 .bs-chg-file[data-on] { opacity: 1; transform: none; }
 .bs-chg-stage { margin-top: 0; }
 .bs-chg-vers { position: relative; display: grid; }
-.bs-chg-sheet { grid-area: 1 / 1; width: 74%; border-radius: var(--r-12); overflow: hidden; background: var(--raise-2); box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 24px 48px var(--shadow); transition: opacity var(--t-400), transform var(--t-500) var(--ease); }
+.bs-chg-sheet { grid-area: 1 / 1; width: 74%; border-radius: var(--r-12); overflow: hidden; background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 24px 48px var(--shadow); transition: opacity var(--t-400), transform var(--t-500) var(--ease); }
 .bs-chg-sheet--old { justify-self: start; align-self: start; opacity: 0.55; transform: scale(0.94); transform-origin: left top; }
 .bs-chg-sheet--new { position: relative; justify-self: end; margin-top: 14%; }
 .bs-chg-vers[data-front='old'] .bs-chg-sheet--old { position: relative; z-index: 1; opacity: 1; transform: none; }

@@ -289,7 +289,7 @@
 .dt-cmd {
   display: flex; justify-content: space-between; align-items: center; gap: clamp(18px, 3vw, 40px);
   padding: clamp(12px, 1.4vw, 16px) clamp(12px, 1.4vw, 16px) clamp(12px, 1.4vw, 16px) clamp(24px, 3vw, 40px);
-  border-radius: var(--r-pill); background: var(--raise); box-shadow: inset 0 0 0 var(--stroke) var(--line);
+  border-radius: var(--r-pill); background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line);
 }
 /* sized so the longest install URL (66 characters) fits one line in the ticket on a desktop */
 .dt-cmd-text { font-family: var(--mono); font-weight: var(--w-bold); font-size: clamp(0.9375rem, 1.5vw, 1.5rem); letter-spacing: var(--tr-tight); line-height: 1.3; min-width: 0; max-width: 100%; overflow-x: auto; }
