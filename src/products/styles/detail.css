@@ -409,6 +409,19 @@
   html.dt-bars::-webkit-scrollbar { display: none; }
 }
 
+/* a prompt bar (blocks/AskBar.tsx): the words type, then its send button presses itself and the arrow goes up and out */
+.dt-send { flex: none; display: grid; place-items: center; overflow: hidden; background: var(--acc); color: var(--on-acc); font-weight: var(--w-bold); }
+.dt-send i { font-style: normal; }
+b:has(+ .dt-send) > i { display: inline-block; width: 2px; height: 1.1em; margin: 0 -2px 0 0; vertical-align: -0.15em; background: var(--acc); }
+b:has(+ .dt-send) > s { text-decoration: none; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  b:has(+ .dt-send) > i { animation: bv-blink 1s steps(1) infinite; }
+  [data-sent] > .dt-send { animation: dt-send var(--t-500) var(--ease) var(--t-160); }
+  [data-sent] > .dt-send > i { animation: dt-send-up var(--t-500) var(--ease) var(--t-250); }
+}
+@keyframes dt-send { 35% { scale: 0.82; } }
+@keyframes dt-send-up { 45% { translate: 0 -160%; } 45.1% { translate: 0 160%; } }
+
 /* a label that slides to its other text (SwapLabel): one grid cell, so the button keeps its width */
 .dt-swap { display: inline-grid; overflow: hidden; vertical-align: top; }
 .dt-swap > span { grid-area: 1 / 1; text-align: center; transition: transform var(--t-200) var(--ease), opacity var(--t-150); }

@@ -77,7 +77,7 @@ export function PauseButton({ r }: { r: Rot }) {
  * When the active case changes: its words type in and, for a picture, the screen arrives in four bands
  * from the top. A live screen builds itself, so it is not wiped. The leaving case fades in CSS.
  */
-export function useCaseMotion(root: RefObject<HTMLElement | null>, r: Rot) {
+function useCaseMotion(root: RefObject<HTMLElement | null>, r: Rot) {
   const prev = useRef(r.index);
   useGSAP(() => {
     const was = prev.current;

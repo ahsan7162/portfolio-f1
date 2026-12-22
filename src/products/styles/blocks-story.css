@@ -34,15 +34,14 @@
 
 /* turntable: a wall of screens curved round the reader, off both sides of the window; the front one in colour with black around it,
    the names under it */
-.bs-turn-ask {
-  flex: 0 1 30em; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-12); padding: var(--sp-12) var(--sp-12) var(--sp-12) var(--sp-24);
+.bs-turn-ask { flex: 0 1 30em; }
+.bs-turn-bar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-12); padding: var(--sp-12) var(--sp-12) var(--sp-12) var(--sp-24);
   border-radius: var(--r-20); background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--line), 0 30px 70px -40px color-mix(in srgb, var(--acc) 50%, transparent);
 }
-.bs-turn-ask small { grid-column: 1 / -1; color: var(--dim); }
-.bs-turn-ask b { min-height: 1.5em; font-weight: var(--w-medium); font-size: clamp(1rem, 1.3vw, 1.1875rem); }
-.bs-turn-ask b i { display: inline-block; width: 2px; height: 1.1em; margin-left: var(--sp-2); vertical-align: -0.15em; background: var(--acc); }
-@media (prefers-reduced-motion: no-preference) { .bs-turn-ask b i { animation: bv-blink 1s steps(1) infinite; } }
-.bs-turn-send { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-round); background: var(--acc); color: var(--on-acc); font-weight: var(--w-bold); }
+.bs-turn-bar small { grid-column: 1 / -1; color: var(--dim); }
+.bs-turn-bar b { min-height: 1.5em; font-weight: var(--w-medium); font-size: clamp(1rem, 1.3vw, 1.1875rem); }
+.bs-turn-bar .dt-send { width: 40px; height: 40px; border-radius: var(--r-round); }
 @media (min-width: 900px) { .bs-turn .bs-top { align-items: center; } }
 .bs-turn :is(.bs-top, .bs-turn-foot) { position: relative; z-index: 1; }
 /* --h is a screen's height: never so tall that the words above and the names below leave the window. --away is how far
@@ -124,7 +123,7 @@
   .bs-turn-names { margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); overflow-x: auto; scrollbar-width: none; }
   .bs-turn-foot .bv-rot-btn { order: 1; align-self: center; margin-top: var(--sp-12); }
   /* room for the longest ask and note, so nothing under them moves as the wall turns */
-  .bs-turn-ask b { min-height: 3em; }
+  .bs-turn-bar b { min-height: 3em; }
   .bs-turn-note { min-height: 2lh; margin-top: var(--sp-12); text-align: left; }
 }
 

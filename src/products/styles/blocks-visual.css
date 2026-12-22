@@ -700,8 +700,8 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
   padding: 1.2cqi 1.2cqi 1.2cqi 2cqi; border-radius: 1.4cqi; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line), 0 1.4cqi 4cqi var(--shadow-deep);
   font-size: clamp(13px, 1.2cqi, 16px); color: var(--ink);
 }
-.bv-orb-ask p { flex: 1; margin: 0; min-width: 0; }
-.bv-orb-send { flex: none; width: 2.6cqi; height: 2.6cqi; min-width: 26px; min-height: 26px; border-radius: 0.7cqi; background: var(--acc); }
+.bv-orb-ask b { flex: 1; min-width: 0; font-weight: inherit; }
+.bv-orb-ask .dt-send { width: 2.6cqi; height: 2.6cqi; min-width: 26px; min-height: 26px; border-radius: 0.7cqi; }
 .bv-orb-bar { display: flex; align-items: center; gap: var(--sp-16); margin-top: clamp(28px, 3vw, 40px); }
 .bv-orb-cap { margin: 0; max-width: 62ch; min-height: calc(2 * var(--lh-body) * 1em); }
 /* on the way down to the wall (--down, 0 to 1): the window becomes a card, its ask and caption go */

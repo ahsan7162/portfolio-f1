@@ -8,7 +8,8 @@ import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { addWheelGate, isJumping, stepToY, wheelHand } from '../../scroll';
 import { Shot } from '../../stage/Frames';
-import { HOLD, PauseButton, RotRoot, useCaseMotion } from './Cases';
+import { AskBar } from './AskBar';
+import { HOLD, PauseButton, RotRoot } from './Cases';
 import { Coded, Label, useBlockMotion, useShowcaseFit, type BlockProps } from './shared';
 import { useRotate } from './rotate';
 import { cardKey, landed, startDrift, TURNS, useWallPlace, WallPause, WallRows, type WallEntry, type WallState } from './Wall';
@@ -45,7 +46,6 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
   const r = useRotate(root, { count: ex.length, hold: HOLD });
   const rot = useRef(r);
   useEffect(() => { rot.current = r; });
-  useCaseMotion(root, r);
   useShowcaseFit(root, { stage: '.bv-orb-stage', top: '.bv-orb-head', end: '.bv-orb-bar' });
   /** The example on the stage: it follows the tabs once the cards that were there have gone. */
   const [shown, setShown] = useState(r.index);
@@ -289,15 +289,7 @@ export function Orbit({ block, product }: BlockProps<'orbit'>) {
             </div>
           );
         })}
-        {at.ask && (
-          <div className="bv-orb-ask" key={r.index} data-case={r.index}>
-            <p>
-              <span className="pp-sr">{at.ask}</span>
-              <span className="bv-rot-ask-t" aria-hidden="true">{at.ask}</span>
-            </p>
-            <i className="bv-orb-send" aria-hidden="true" />
-          </div>
-        )}
+        {at.ask && <AskBar key={r.index} text={at.ask} className="bv-orb-ask" />}
       </div>
       <div className="bv-orb-bar">
         <PauseButton r={r} />

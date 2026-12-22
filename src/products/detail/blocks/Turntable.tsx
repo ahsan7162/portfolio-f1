@@ -7,6 +7,7 @@ import { TabsList, TabsTab } from '@ui-sdk/react/tabs';
 import { gsap, reducedMotion } from '../../motion';
 import { Shot } from '../../stage/Frames';
 import { bare } from '../../stop';
+import { AskBar } from './AskBar';
 import { PauseButton, RotRoot, useTabInView } from './Cases';
 import { useOnScreen } from './diagramDraw';
 import { shortTurn, stepIndex, useRotate, type Rot } from './rotate';
@@ -16,7 +17,6 @@ import { TurnParts } from './TurnParts';
 import '../../styles/blocks-story.css';
 
 const HOLD = 7;
-const TYPE_MS = 26;
 const TURN = 1.3;
 /** A pointer that moves less than this many px is a click, not a drag. */
 const SLOP = 6;
@@ -102,18 +102,6 @@ function useWall(ref: RefObject<HTMLDivElement | null>, r: Rot, n: number, onDra
   };
 }
 
-/** `text` typing itself each time it changes; whole with reduced motion. */
-function useTyped(text: string) {
-  const [t, setT] = useState({ text, n: reducedMotion() ? text.length : 0 });
-  useEffect(() => {
-    if (reducedMotion()) return;
-    let n = 0;
-    const timer = setInterval(() => { n++; setT({ text, n }); if (n >= text.length) clearInterval(timer); }, TYPE_MS);
-    return () => clearInterval(timer);
-  }, [text]);
-  return reducedMotion() ? text : text.slice(0, t.text === text ? t.n : 0);
-}
-
 /** The front screen leans after the pointer; `--k` keeps the parts' 900-wide board the size of the screen. */
 function useLean(ref: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -151,7 +139,6 @@ export function Turntable({ block, product }: BlockProps<'turntable'>) {
   usePreload(root);
   useTabInView(id, r.index);
   const it = items[r.index];
-  const typed = useTyped(it.ask ?? '');
 
   return (
     <RotRoot r={r} root={root} className="dt-block dt-sec pp-wrap bs-turn" aria-labelledby={id} data-rot-state={r.rotating ? 'run' : 'off'}>
@@ -161,14 +148,8 @@ export function Turntable({ block, product }: BlockProps<'turntable'>) {
           <p className="bs-head pp-lede">{bare(block.head)}</p>
           {block.body && <p className="bs-body">{block.body}</p>}
         </div>
-        {it.ask && (
-          <p className="bs-turn-ask">
-            {block.lead && <small className="pp-meta">{block.lead}</small>}
-            <span className="pp-sr">{it.ask}</span>
-            <b aria-hidden="true">{typed}<i /></b>
-            <span className="bs-turn-send" aria-hidden="true">↑</span>
-          </p>
-        )}
+        {/* the bar stays (the scroll carries it in); what is in it is new for each screen */}
+        {it.ask && <div className="bs-turn-ask"><AskBar key={it.ask} text={it.ask} lead={block.lead} className="bs-turn-bar" /></div>}
       </div>
       <div ref={wall} className="bs-turn-wall" id={`${id}-p`} role="tabpanel" aria-labelledby={`${id}-t${r.index}`} {...hand}>
         {items.map((x, i) => {
