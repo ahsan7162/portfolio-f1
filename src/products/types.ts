@@ -290,7 +290,8 @@ export type PlayerStep = { tab: string; line: string; tool?: string } & (
   | { kind: 'read'; items: { name: string; via: string; missing?: boolean }[]; source: { mark: string; name: string; note: string } }
   | { kind: 'work'; title: string; text: string; fills: string }
   | { kind: 'build'; lines: string[]; media: Media; parts: Box[] }
-  | { kind: 'pick'; title: string; tag?: string; picks: { name: string; media: Media; colour?: string }[] }
+  /** a pick's own `title` names the window while it shows: the pick is another dashboard, not this one restyled */
+  | { kind: 'pick'; title: string; tag?: string; picks: { name: string; media: Media; colour?: string; title?: string }[] }
   | { kind: 'change'; say: string; part: Box; from: Media; to: Media; tag?: string }
 );
 

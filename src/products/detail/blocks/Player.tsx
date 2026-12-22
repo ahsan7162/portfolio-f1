@@ -29,11 +29,15 @@ export function stepMs(s: PlayerStep) {
   }
 }
 
+/** The picture a step leaves in the window, for the next one to start from. */
+const left = (x: PlayerStep) => (x.kind === 'build' ? x.media : x.kind === 'change' ? x.to : x.kind === 'pick' ? x.picks.at(-1)?.media : undefined);
+/** When a build step's line `k` is written. */
+const lineAt = (k: number) => (k === 0 ? 400 : 800 + (k - 1) * PART);
+const keyOf = (m: Media) => ('src' in m ? m.src : JSON.stringify(m));
 const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 const at = (b: Box): CSSProperties => ({ left: pct(b.x), top: pct(b.y), width: pct(b.w), height: pct(b.h) });
 /** The whole picture, placed so that only `b` of it shows through a box the size of `b`. */
 const inside = (b: Box): CSSProperties => ({ left: pct(-b.x / b.w), top: pct(-b.y / b.h), width: pct(1 / b.w), height: pct(1 / b.h) });
-const Chev = () => <span className="bs-play-chev" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i } as CSSProperties}>›</i>)}</span>;
 
 export function Player({ block, product }: BlockProps<'player'>) {
   const root = useRef<HTMLElement>(null);
@@ -43,15 +47,15 @@ export function Player({ block, product }: BlockProps<'player'>) {
   const [clock, setClock] = useState({ at: 0, ms: still ? Infinity : 0 });
   const [paused, setPaused] = useState(false);
   const [seen, setSeen] = useState(false);
-  // a pick the visitor pressed, in the step it belongs to
-  const [hand, setHand] = useState<{ at: number; i: number } | null>(null);
+  // a pick the visitor pressed, in the step it belongs to, and the one it took over from
+  const [hand, setHand] = useState<{ at: number; i: number; from: number } | null>(null);
   usePreload(root);
   // scrolling in: the stage opens like a screen coming up, and the steps follow
   useBlockMotion(root, (m) => {
-    const undo = headIn(m), stage = m.q('.bs-play-stage'), row = m.q('.bs-play-steps');
+    const undo = headIn(m), stage = m.q('.bs-play-stage'), row = m.q('.bs-play-foot');
     if (stage) travel(stage, stage, { scale: 0.8, y: 70, clipPath: 'inset(10% 6% 10% 6% round 2em)' });
     // the steps come up with the stage, not at their own place: under a tall stage they would wait below the screen
-    if (row && stage) travel(stage, m.qa('.bs-play-step'), { y: 26, autoAlpha: 0 }, { each: 0.08 });
+    if (row && stage) travel(stage, m.qa('.bs-play-hold, .bs-play-step'), { y: 26, autoAlpha: 0 }, { each: 0.08 });
     return undo;
   });
 
@@ -70,12 +74,11 @@ export function Player({ block, product }: BlockProps<'player'>) {
 
   const go = (i: number) => { setClock({ at: i, ms: still ? Infinity : 0 }); setHand(null); };
   const s = steps[clock.at], ms = clock.ms;
-  const first = steps.find(x => x.kind === 'build');
-  const base: Media | undefined = s.kind === 'build' ? s.media : s.kind === 'change' ? s.from : first?.kind === 'build' ? first.media : undefined;
+  const base = s.kind === 'build' ? s.media : s.kind === 'change' ? s.from : left(steps.slice(0, clock.at).reverse().find(left) ?? steps.find(left) ?? s);
   const ratio = base && 'width' in base && base.width && base.height ? `${base.width} / ${base.height}` : '16 / 10';
   const inWindow = s.kind === 'build' || s.kind === 'pick' || s.kind === 'change';
 
-  // the read step's lists stay on stage, blurred, while the next step works out what was missing
+  // the read step's bars stay on stage while the next step works out what was missing
   const read = steps.slice(0, clock.at + 1).reverse().find(x => x.kind === 'read');
   const showFlow = !!read && (s.kind === 'read' || s.kind === 'work');
   const workEnd = s.kind === 'work' ? 900 + s.text.length * TYPE_CODE : 0;
@@ -87,12 +90,13 @@ export function Player({ block, product }: BlockProps<'player'>) {
     return ms < t0 ? '' : ms < t0 + 1000 ? 'run' : missing ? 'bad' : 'ok';
   };
 
-  // ask: the sentence types, the bar's chrome falls away, then the things asked for are marked one by one
+  // ask: the sentence types, then the things asked for are marked one by one
   const askLen = s.kind === 'ask' ? plain(s.ask).length : 0;
   const askEnd = 250 + askLen * TYPE;
   const askBare = s.kind === 'ask' && ms > askEnd + 350;
 
   const pressed = s.kind === 'pick' ? (hand?.at === clock.at ? hand.i : still ? 0 : Math.min(s.picks.length, Math.floor((ms - 700) / PICK) + 1) - 1) : -1;
+  const before = hand?.at === clock.at ? hand.from : pressed - 1;
   const edit = s.kind === 'change' && ms > 700;
   const swapped = s.kind === 'change' && ms > 2600;
   const tag = s.kind === 'pick' ? s.tag : s.kind === 'change' && swapped ? s.tag : undefined;
@@ -107,24 +111,20 @@ export function Player({ block, product }: BlockProps<'player'>) {
       <div className="bs-stage">
         <div className="bs-in bs-surface bs-play-stage" id={`${id}-p`} role="tabpanel" aria-labelledby={`${id}-t${clock.at}`} data-kind={s.kind} data-calc={calc || undefined} data-edit={edit || undefined}>
           {steps.map((x, i) => x.kind === 'ask' && (
-            <p key={x.tab} className="bs-play-ask" data-on={i === clock.at || undefined} data-bare={(i === clock.at && askBare) || undefined}>
+            <p key={x.tab} className="bs-play-ask" data-on={i === clock.at || undefined}>
               <span className="pp-sr">{plain(x.ask)}</span>
               <b aria-hidden="true">
                 {i === clock.at && askBare
                   ? x.ask.split('*').map((w, k) => (k % 2 ? <mark key={w} data-on={ms > askEnd + 800 + ((k - 1) / 2) * 450 || undefined}>{w}</mark> : w))
-                  : plain(x.ask).slice(0, i === clock.at ? Math.max(0, Math.floor((ms - 250) / TYPE)) : 0)}
+                  : <>{plain(x.ask).slice(0, i === clock.at ? Math.max(0, Math.floor((ms - 250) / TYPE)) : 0)}<i /></>}
               </b>
-              <i aria-hidden="true" />
             </p>
           ))}
 
           {read?.kind === 'read' && (
             <div className="bs-play-flow" data-on={showFlow || undefined} aria-hidden={!showFlow}>
-              <ul className="bs-play-list">
-                {read.items.map((x, k) => <li key={x.name} data-s={lane(k, x.missing)}><i aria-hidden="true" />{x.name}</li>)}
-              </ul>
               <ul className="bs-play-lanes">
-                {read.items.map((x, k) => <li key={x.name} data-s={lane(k, x.missing)}><Chev /><b>{x.missing && fixed && s.kind === 'work' ? s.fills : x.via}</b><Chev /></li>)}
+                {read.items.map((x, k) => <li key={x.name} data-s={lane(k, x.missing)}><b>{x.name}</b><span>{x.missing && fixed && s.kind === 'work' ? s.fills : x.via}</span></li>)}
               </ul>
               <div className="bs-play-src"><i aria-hidden="true">{read.source.mark}</i><b>{read.source.name}</b><small>{read.source.note}</small></div>
             </div>
@@ -138,34 +138,38 @@ export function Player({ block, product }: BlockProps<'player'>) {
 
           {s.kind === 'build' && (
             <ol className="bs-play-side bs-play-code">
-              {s.lines.map((l, k) => <li key={l} data-on={ms > (k === 0 ? 400 : 800 + (k - 1) * PART) || undefined}>{l}</li>)}
+              {s.lines.map((l, k) => <li key={l} data-on={ms > lineAt(k) || undefined} data-now={(ms > lineAt(k) && ms <= lineAt(k + 1)) || undefined}>{l}</li>)}
             </ol>
           )}
           {s.kind === 'pick' && (
             <div className="bs-play-side" role="group" aria-label={s.title}>
               <h3 className="pp-meta">{s.title}</h3>
-              <div className={s.picks.some(p => p.colour) ? 'bs-play-sw' : 'bs-play-keys'}>
+              <div className="bs-play-keys">
                 {s.picks.map((p, k) => (
                   <Toggle
-                    key={p.name} className={p.colour ? 'bs-play-dot' : 'bs-key'} pressed={k === pressed} aria-label={p.colour ? p.name : undefined}
-                    style={p.colour ? ({ '--c': p.colour } as CSSProperties) : undefined} onPressedChange={() => { setHand({ at: clock.at, i: k }); setPaused(true); }}
+                    key={p.name} className="bs-key" pressed={k === pressed} onPressedChange={() => { setHand({ at: clock.at, i: k, from: pressed }); setPaused(true); }}
                   >
-                    {!p.colour && p.name}
+                    {p.colour && <i className="bs-play-dot" style={{ background: p.colour }} aria-hidden="true" />}{p.name}
                   </Toggle>
                 ))}
               </div>
             </div>
           )}
 
+          {s.kind === 'change' && <div className="bs-play-side" aria-hidden="true"><h3 className="pp-meta">You say</h3><p className="bs-play-big" data-on={edit || undefined}>{s.say}</p></div>}
+
           <div className="bs-play-win" data-on={inWindow || undefined} aria-hidden={!inWindow}>
             <div className="bs-play-bar">
-              <b>{block.window.title}</b>
+              <b>{(s.kind === 'pick' && s.picks[pressed]?.title) || block.window.title}</b>
               {tag && <em>{tag}</em>}
               {block.window.tools?.map(t => <i key={t} data-lit={('tool' in s && s.tool === t) || undefined}>{t}</i>)}
             </div>
             <div className="bs-play-view" style={{ aspectRatio: ratio }}>
-              {base && <div className="bs-pic" key={'src' in base ? base.src : s.tab}><Shot media={base} kind={product.kind} /></div>}
-              {s.kind === 'pick' && pressed >= 0 && <div className="bs-pic bs-play-wipe" key={s.picks[pressed].name}><Shot media={s.picks[pressed].media} kind={product.kind} /></div>}
+              {base && <div className="bs-pic"><Shot media={base} kind={product.kind} /></div>}
+              {/* a pick wipes in over the one before it. All of them are here from the start, so each has loaded by its turn */}
+              {s.kind === 'pick' && s.picks.map((p, k) => (
+                <div key={keyOf(p.media)} className={k === pressed ? 'bs-pic bs-play-wipe' : 'bs-pic'} data-wait={(k !== pressed && k !== before) || undefined}><Shot media={p.media} kind={product.kind} /></div>
+              ))}
               {s.kind === 'build' && s.parts.map((b, k) => <span key={`${b.x} ${b.y}`} className="bs-play-sk" style={at(b)} data-off={ms > 800 + k * PART || undefined} aria-hidden="true" />)}
               {s.kind === 'change' && (
                 <>
@@ -178,20 +182,21 @@ export function Player({ block, product }: BlockProps<'player'>) {
               )}
             </div>
           </div>
-
-          <Toggle className="bv-rot-btn pp-ib bs-play-hold" pressed={paused} aria-label="Pause the film" data-tip={paused ? 'Play' : 'Pause'} onPressedChange={setPaused} disabled={still} data-off={still || undefined}>
-            <IconPlayPause paused={paused} />
-          </Toggle>
         </div>
       </div>
-      <TabsList className="bs-play-steps">
-        {steps.map((x, i) => (
-          <TabsTab key={x.tab} value={String(i)} id={`${id}-t${i}`} aria-controls={`${id}-p`} className="bs-play-step" data-on={i === clock.at || undefined} onClick={() => go(i)}>
-            <span className="bs-play-fill" aria-hidden="true" style={{ transform: `scaleX(${i === clock.at ? Math.min(1, ms / stepMs(x)) : 0})` }} />
-            {x.tab}
-          </TabsTab>
-        ))}
-      </TabsList>
+      <div className="bs-play-foot">
+        <Toggle className="bv-rot-btn pp-ib bs-play-hold" pressed={paused} aria-label="Pause the film" data-tip={paused ? 'Play' : 'Pause'} onPressedChange={setPaused} disabled={still} data-off={still || undefined}>
+          <IconPlayPause paused={paused} />
+        </Toggle>
+        <TabsList className="bs-play-steps">
+          {steps.map((x, i) => (
+            <TabsTab key={x.tab} value={String(i)} id={`${id}-t${i}`} aria-controls={`${id}-p`} className="bs-play-step" data-on={i === clock.at || undefined} onClick={() => go(i)}>
+              <span className="bs-play-fill" aria-hidden="true" style={{ transform: `scaleX(${i === clock.at ? Math.min(1, ms / stepMs(x)) : 0})` }} />
+              {x.tab}
+            </TabsTab>
+          ))}
+        </TabsList>
+      </div>
     </Tabs>
   );
 }

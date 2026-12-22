@@ -20,6 +20,8 @@ const v020 = `${dash}/v020`;
 const shot = (name: string, alt: string, height: number, width = 1600) => ({ src: `${v020}/${name}.jpg`, alt, width, height });
 /** The agent runs dashboard under one look, 1600 x 1010. */
 const runs = (look: string, alt: string) => shot(look ? `runs-${look}` : 'runs', alt, 1010);
+/** A dashboard in the player's Style step, 1600 x 1008. */
+const styled = (name: string, alt: string) => shot(`style-${name}`, alt, 1008);
 const mw = '/products-media/markwright';
 
 // PR Dashboard's replay: the morning in prSample.ts, and what the plugin's own code made of it for every setting
@@ -198,34 +200,36 @@ export const products: Product[] = [
           {
             kind: 'build', tab: 'Build', line: 'Each part appears as its line of the program arrives.',
             lines: ['root = Dashboard([…])', 'Kpi("Runs", …)', 'Kpi("Spend", …)', 'Kpi("Cost per run", …)', 'Kpi("Budget used", …)', 'Kpi("Runs that finished", …)', 'TimeSeries(days, …)', 'Sunburst(tokens, …)', 'Heatmap(day, hour, …)', 'Log(lines, …)'],
-            media: runs('', 'A jet black dashboard of agent runs and cost: five tiles with trend lines and a budget bar, spend by agent as stacked areas, a sunburst of where tokens go, a heatmap of when runs start, and a live log'),
+            media: runs('', 'A jet black dashboard of agent runs and cost in one purple: a solid tile for 1,284 runs, four more numbers and a budget bar, spend by agent as solid stacked areas, a sunburst of where tokens go, a heatmap of when runs start, and a live log'),
             parts: [
-              ...[0.0157, 0.2094, 0.4031, 0.5969, 0.7906].map(x => ({ x, y: 0.0188, w: 0.1937, h: 0.2157 })),
-              { x: 0.015, y: 0.2532, w: 0.4808, h: 0.6938 }, { x: 0.5042, y: 0.2532, w: 0.2363, h: 0.6938 }, { x: 0.7488, y: 0.2532, w: 0.2363, h: 0.3745 }, { x: 0.7488, y: 0.6409, w: 0.2363, h: 0.3061 },
-            ],
-          },
-          {
-            kind: 'pick', tab: 'Style', line: 'The agent dresses it to fit the subject, or you name a style.', title: 'Style, by the agent',
-            picks: [
-              { name: 'Its own look', media: runs('own', 'The same dashboard in a look the agent chose: a pale page, green accent, Space Grotesk') },
-              { name: 'Pastel', media: runs('pastel', 'The same dashboard in the pastel preset') },
-              { name: 'Editorial', media: runs('editorial', 'The same dashboard in the editorial preset') },
-              { name: 'Mono', media: runs('mono', 'The same dashboard in the mono preset') },
-            ],
-          },
-          {
-            kind: 'pick', tab: 'Colour', line: 'Pick your own accent and chart colours. No model call.', title: 'Colours, by you', tool: 'Colours', tag: '0 model calls',
-            picks: [
-              { name: 'Teal', colour: '#14b8a6', media: runs('teal', 'The same dashboard with a teal accent') },
-              { name: 'Amber', colour: '#f59e0b', media: runs('amber', 'The same dashboard with an amber accent') },
-              { name: 'Pink', colour: '#ec4899', media: runs('pink', 'The same dashboard with a pink accent') },
+              { x: 0.02, y: 0.0211, w: 0.282, h: 0.198 }, ...[0.3104, 0.4798, 0.6493, 0.8188].map(x => ({ x, y: 0.0211, w: 0.1612, h: 0.198 })),
+              { x: 0.02, y: 0.2535, w: 0.4758, h: 0.734 }, { x: 0.5042, y: 0.2535, w: 0.2338, h: 0.3604 }, { x: 0.7462, y: 0.2535, w: 0.2338, h: 0.3604 }, { x: 0.5042, y: 0.6271, w: 0.4758, h: 0.3604 },
             ],
           },
           {
             kind: 'change', tab: 'Change', line: 'Point at one part and say what to change. Only that part does.', tool: 'Edit', say: 'Show this as bars', tag: 'v2',
-            part: { x: 0.015, y: 0.2532, w: 0.4808, h: 0.6938 },
-            from: runs('own', 'The dashboard before the change: spend by agent as stacked areas'),
+            part: { x: 0.02, y: 0.2535, w: 0.4758, h: 0.734 },
+            from: runs('', 'The dashboard before the change: spend by agent as stacked areas'),
             to: shot('runs2', 'The dashboard after the change: spend by agent as stacked bars', 1010),
+          },
+          {
+            kind: 'pick', tab: 'Colour', line: 'Pick your own accent and chart colours. No model call.', title: 'Colours, by you', tool: 'Colours', tag: '0 model calls',
+            picks: [
+              { name: 'Teal', colour: '#14b8a6', media: runs('teal', 'The changed dashboard, bars and all, with a teal accent') },
+              { name: 'Amber', colour: '#f59e0b', media: runs('amber', 'The changed dashboard, bars and all, with an amber accent') },
+              { name: 'Pink', colour: '#ec4899', media: runs('pink', 'The changed dashboard, bars and all, with a pink accent') },
+            ],
+          },
+          {
+            kind: 'pick', tab: 'Style', line: 'The agent dresses each one to fit its subject, or you name a style.', title: 'Style, by the agent',
+            picks: [
+              { name: 'Match day', colour: '#2fe36c', title: 'Harbour FC, full time', media: styled('match', 'A match dashboard in black and green: a striped pitch with 3 and 1 set across it, over head to head bars, expected goals and the table') },
+              { name: 'Cat’s day', colour: '#ff9ec7', title: 'Mochi, Saturday', media: styled('cute', 'A cat’s day in black and pink: a black cat looking out of a pink tile, the day as a row of pills, 15 hours asleep, three of five treats and one broken vase') },
+              { name: 'Server rack', colour: '#35dcff', title: 'Row C, rack 12', media: styled('rack', 'A server rack in black and cyan: twelve units with their load in lamps, the busiest in white, beside power, heat and the log') },
+              { name: 'Solar roof', colour: '#ffb20f', title: 'The roof, today', media: styled('solar', 'A solar roof in black and amber: a sun whose rays are the hours, each as long as what the roof made, over where the power goes') },
+              { name: 'Boarding pass', colour: '#4c8dff', title: 'Lisbon to Tokyo', media: styled('trip', 'A trip in black and blue: a boarding pass over 70 days on a flap board, spending as tiles and a budget 68% used') },
+              { name: 'Record shop', colour: '#ff4b2e', title: 'Records, this week', media: styled('vinyl', 'A record shop in black and red: a record with a groove for each title, as long as it sold, beside six sleeves and the formats') },
+            ],
           },
         ],
       },

@@ -10,10 +10,8 @@
 .bs-stage { container-type: inline-size; position: relative; margin-top: var(--flow-head-b); margin-inline: auto; }
 /* The blocks meant to be seen whole (the film, the table, the bento) are never wider than lets them fit the screen's
    height, down to a width where they still read (on a very short screen the page scrolls a little instead): each stage is a fixed share as tall as it is wide, under its headline and the top bar. */
-.bs-play .bs-stage { max-width: max(840px, calc((100svh - 450px) * 2.5)); }
-.bs-turn .bs-stage { max-width: max(880px, calc((100svh - 490px) * 2.6)); }
-/* a small table: its names keep their size, so the note under them needs the room */
-@container (min-width: 600px) and (max-width: 1000px) { .bs-turn .bs-turn-table { height: 31.5em; } }
+.bs-play { --play-w: max(840px, calc((100svh - 450px) * 2.3)); }
+.bs-play .bs-stage { max-width: var(--play-w); }
 .bs-dg .bs-stage:has([data-bento]) { max-width: max(840px, calc((100svh - 340px) * 2.3)); }
 .bs-in { position: relative; font-size: calc(100cqw / 75); }
 /* the surface a drawing sits on: the page's own black with a hairline. Never a grey: a mark that is off is the
@@ -88,63 +86,47 @@
 .bs-play .bs-head { max-width: none; }
 .bs-play-line { max-width: 34ch; margin-top: var(--sp-18); text-align: right; }
 .bs-play .bs-stage { margin-top: var(--flow-label); }
-.bs-play-stage { --film: 0.5s; --film-ease: 0.7s; height: 29.8em; }
+/* as tall as the product's window is, so the whole picture shows */
+.bs-play-stage { --film: 0.5s; --film-ease: 0.7s; height: 32.5em; }
 .bs-play-stage > * { transition: opacity var(--film), transform var(--film-ease) var(--ease), filter var(--film); }
-/* the ask: a prompt bar whose chrome falls away once the sentence is typed */
-.bs-play-ask {
-  position: absolute; left: 50%; top: 50%; width: 38em; margin: -1.7em 0 0 -19em; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.7em 0.7em 0.7em 1.3em;
-  border-radius: 2em; background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--faint), 0 1em 2.5em -1em var(--black); opacity: 0; transform: translateY(-3em);
-}
+/* the ask: the sentence typed across the whole stage, then what it asks for marked */
+.bs-play-ask { position: absolute; inset: 0; display: flex; align-items: center; margin: 0; padding: 0 5em; opacity: 0; transform: translateY(-3em); }
 .bs-play-ask[data-on] { opacity: 1; transform: none; }
-.bs-play-ask[data-bare] { background: transparent; box-shadow: none; }
-.bs-play-ask b { font-weight: var(--w-medium); font-size: 1.05em; }
-.bs-play-ask mark { padding: 0 0.15em; border-radius: 0.3em; background: transparent; color: inherit; transition: background-color var(--t-300), color var(--t-300); }
-.bs-play-ask mark[data-on] { background: color-mix(in srgb, var(--acc) 22%, transparent); color: var(--acc); }
-.bs-play-ask > i { flex: none; width: 2.1em; height: 2.1em; border-radius: var(--r-round); background: var(--ink); transition: opacity var(--t-400); }
-.bs-play-ask[data-bare] > i { opacity: 0; }
-/* the read: what was asked for, each looked up in the source */
-.bs-play-flow { position: absolute; inset: 0; display: grid; grid-template-columns: 15em minmax(0, 1fr) 13em; align-items: center; padding: 0 12%; opacity: 0; transform: translateY(1.5em); }
+.bs-play-ask b { font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: 4.3em; letter-spacing: var(--tr-lede); line-height: var(--lh-snug); }
+/* the caret it types with, gone once it has typed */
+.bs-play-ask b > i { display: inline-block; width: 0.5em; height: 0.86em; margin-left: 0.08em; vertical-align: -0.1em; background: var(--acc); }
+.bs-play-ask mark { padding: 0 0.1em; margin: 0 -0.05em; color: inherit; background: linear-gradient(var(--acc) 0 0) 0 0 / 0 100% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size var(--t-450) var(--ease), color var(--t-250); }
+.bs-play-ask mark[data-on] { background-size: 100% 100%; color: var(--on-acc); }
+/* the read: each thing asked for is a bar that runs to the source. One the source lacks stops short of it, and the
+   formula closes the gap */
+.bs-play-flow { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 17em; opacity: 0; transform: translateY(1.5em); }
 .bs-play-flow[data-on] { opacity: 1; transform: none; }
-[data-calc] > .bs-play-flow { filter: blur(6px); opacity: 0.45; transform: translateY(-2.2em); }
-.bs-play-list, .bs-play-lanes { list-style: none; }
-.bs-play-list, .bs-play-src { border-radius: 1em; background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--faint); }
-.bs-play-list li { display: flex; align-items: center; gap: 0.7em; height: 3.4em; padding: 0 1.1em; font-size: 0.95em; font-weight: var(--w-medium); }
-.bs-play-list li + li { box-shadow: inset 0 var(--stroke) 0 var(--line); }
-.bs-play-list i { width: 1.5em; height: 1.5em; border-radius: 0.4em; background: var(--raise-2); box-shadow: inset 0 0 0 var(--stroke) var(--faint); transition: background-color var(--t-300); }
-.bs-play-list [data-s='ok'] i, .bs-play-list [data-s='fixed'] i { background: var(--ink); }
-.bs-play-list [data-s='bad'] i { background: var(--bad); }
-.bs-play-lanes li { height: 3.4em; display: flex; align-items: center; justify-content: space-between; gap: 0.6em; padding: 0 0.9em; font-family: var(--mono); font-size: 0.72em; opacity: 0; transition: opacity var(--t-300); }
-.bs-play-lanes li:not([data-s='']) { opacity: 1; }
-.bs-play-lanes b { flex: none; padding: 0.4em 0.8em; border-radius: var(--r-pill); font-weight: var(--w-medium); white-space: nowrap; background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--faint); transition: background-color var(--t-300), color var(--t-300); }
-.bs-play-lanes [data-s='bad'] b { color: var(--bad); box-shadow: inset 0 0 0 var(--stroke) var(--bad); }
-.bs-play-lanes [data-s='bad'] .bs-play-chev:last-child { visibility: hidden; }
-.bs-play-lanes [data-s='bad'] .bs-play-chev { color: var(--bad); }
-.bs-play-lanes [data-s='fixed'] b { background: var(--ink); color: var(--ground); }
-.bs-play-chev { flex: 1; display: inline-flex; justify-content: space-around; overflow: hidden; color: var(--faint); }
-.bs-play-chev i { font-style: normal; }
-@media (prefers-reduced-motion: no-preference) {
-  .bs-play-chev i { --chev: 1.4s; animation: bs-chev var(--chev) linear infinite; animation-delay: calc(var(--i) * 0.14s); }
-  [data-paused] .bs-play-chev i { animation-play-state: paused; }
-}
-@keyframes bs-chev { 0%, 100% { opacity: 0.25; } 30% { opacity: 1; color: var(--ink); } }
-.bs-play-src { display: grid; place-items: center; align-content: center; gap: 0.3em; height: 10.2em; text-align: center; }
-.bs-play-src i { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 0.7em; background: var(--acc); color: var(--on-acc); font-style: normal; font-weight: var(--w-heavy); }
-.bs-play-src b { font-family: var(--mono); font-weight: var(--w-medium); font-size: 0.9em; }
-.bs-play-src small { font-size: 0.72em; color: var(--dim); }
-/* the formula */
-.bs-play-calc {
-  position: absolute; left: 50%; top: 50%; width: 21em; margin: -5.6em 0 0 -10.5em; border-radius: 1em; background: var(--ground); box-shadow: inset 0 0 0 var(--stroke) var(--faint), 0 2em 4em -1em var(--black);
-  font-family: var(--mono); font-size: 0.82em; opacity: 0; transform: translateY(1.2em) scale(0.96);
-}
+.bs-play-lanes { list-style: none; margin: 0; padding: 2.4em 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 0.9em; }
+.bs-play-lanes li { position: relative; display: grid; grid-template-columns: 20em minmax(0, 1fr); align-items: center; padding-left: 2.4em; }
+.bs-play-lanes li::before { content: ''; position: absolute; inset: 0; background: var(--acc); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--t-700) var(--ease), background-color var(--t-300); }
+.bs-play-lanes [data-s='run']::before { transform: scaleX(0.52); }
+.bs-play-lanes :is([data-s='ok'], [data-s='fixed'])::before { transform: none; }
+.bs-play-lanes [data-s='bad']::before { background: var(--ground); box-shadow: inset 0 0 0 2px var(--bad); transform: none; right: 56%; transition-duration: 0s; }
+.bs-play-lanes [data-s='fixed']::before { background: var(--ink); }
+.bs-play-lanes b { position: relative; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: 2em; color: var(--rest); transition: color var(--t-300); }
+.bs-play-lanes li:not([data-s='']) b { color: var(--on-acc); }
+.bs-play-lanes li[data-s='bad'] b { color: var(--ink); }
+.bs-play-lanes span { position: relative; font-family: var(--mono); font-size: 1.05em; opacity: 0; transition: opacity var(--t-300), color var(--t-300); color: var(--on-acc); }
+.bs-play-lanes :is([data-s='ok'], [data-s='bad'], [data-s='fixed']) span { opacity: 1; transition-delay: var(--t-300); }
+.bs-play-lanes [data-s='bad'] span { padding-left: 4em; color: var(--bad); }
+.bs-play-src { display: grid; align-content: center; gap: 0.5em; padding: 0 1.8em; background: var(--deep); }
+.bs-play-src i { font-family: var(--mono); font-style: normal; font-size: 0.85em; }
+.bs-play-src b { font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: 1.9em; }
+.bs-play-src small { font-size: 0.95em; }
+/* the formula: a slip of paper laid over the gap */
+.bs-play-calc { position: absolute; right: 17em; bottom: 2.4em; width: 30em; background: var(--ink); color: var(--ground); font-family: var(--mono); opacity: 0; transform: translateY(2em) rotate(-2deg); }
 [data-calc] > .bs-play-calc { opacity: 1; transform: none; }
-.bs-play-calc header { display: flex; justify-content: space-between; padding: 0.8em 1em; box-shadow: inset 0 calc(var(--stroke) * -1) 0 var(--line); font-family: var(--text); font-weight: var(--w-semibold); }
-.bs-play-calc header span { font-weight: var(--w-regular); color: var(--dim); }
-.bs-play-calc[data-done] header span { color: var(--acc); }
-.bs-play-calc pre { margin: 0; padding: 1em; min-height: 6.6em; font: inherit; line-height: var(--lh-code); white-space: pre-wrap; }
+.bs-play-calc header { display: flex; justify-content: space-between; padding: 1.1em 1.4em 0; font-size: 0.85em; }
+.bs-play-calc pre { margin: 0; padding: 0.7em 0.86em 0.9em; min-height: 6.4em; font: inherit; font-size: 1.65em; font-weight: var(--w-medium); line-height: var(--lh-code); white-space: pre-wrap; }
 /* the product's own window, and beside it the program's lines or the picks */
-.bs-play-win { position: absolute; left: 50%; top: 0.7em; width: 58%; margin-left: -29%; overflow: hidden; border-radius: 0.8em 0.8em 0 0; background: var(--ground); box-shadow: 0 0 0 var(--stroke) var(--faint), 0 2em 4em -1.5em var(--black); opacity: 0; transform: translateY(1.5em); }
+.bs-play-win { position: absolute; right: 1.6em; top: 1.6em; width: 44em; overflow: hidden; border-radius: 0.8em; background: var(--ground); box-shadow: 0 0 0 var(--stroke) var(--faint), 0 2em 4em -1.5em var(--black); opacity: 0; transform: translateY(1.5em); }
 .bs-play-win[data-on] { opacity: 1; transform: none; }
-.bs-play-bar { display: flex; align-items: center; gap: 0.5em; height: 2.5em; padding: 0 0.8em; font-size: 0.62em; white-space: nowrap; background: var(--raise-2); box-shadow: inset 0 calc(var(--stroke) * -1) 0 var(--line); }
+.bs-play-bar { display: flex; align-items: center; gap: 0.5em; height: 2.5em; padding: 0 0.8em; font-size: 0.62em; white-space: nowrap; background: var(--ground); box-shadow: inset 0 calc(var(--stroke) * -1) 0 var(--line); }
 .bs-play-bar b { margin-right: auto; font-weight: var(--w-semibold); }
 .bs-play-bar i { padding: 0.2em 0.65em; border-radius: 0.45em; font-style: normal; color: var(--dim); box-shadow: inset 0 0 0 var(--stroke) var(--faint); transition: background-color var(--t-250), color var(--t-250); }
 .bs-play-bar i[data-lit] { background: var(--acc); color: var(--on-acc); box-shadow: none; }
@@ -152,13 +134,15 @@
 .bs-play-view { position: relative; overflow: hidden; }
 .bs-play-view .bs-pic > img { object-fit: fill; }
 .bs-play-view > .bs-pic { transition: filter var(--film), opacity var(--film); }
+.bs-play-view > [data-wait] { visibility: hidden; }
+.bs-play-wipe { z-index: 1; }
 [data-edit] .bs-play-view > .bs-pic { filter: blur(4px) brightness(0.55); }
 @media (prefers-reduced-motion: no-preference) { .bs-play-wipe { animation: bs-wipe var(--t-700) var(--ease) both; } }
 @keyframes bs-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.bs-play-sk { position: absolute; overflow: hidden; border-radius: 0.5em; background: var(--raise); transition: opacity var(--t-450); }
+.bs-play-sk { position: absolute; overflow: hidden; border-radius: 0.5em; background: var(--ground); transition: opacity var(--t-450); }
 .bs-play-sk[data-off] { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .bs-play-sk::after { --sheen: 1.4s; content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ink) 8%, transparent) 50%, transparent 70%); transform: translateX(-100%); animation: bs-sheen var(--sheen) linear infinite; }
+  .bs-play-sk::after { --sheen: 1.4s; content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--rest) 50%, transparent 70%); transform: translateX(-100%); animation: bs-sheen var(--sheen) linear infinite; }
 }
 @keyframes bs-sheen { to { transform: translateX(100%); } }
 .bs-play-spot { position: absolute; overflow: hidden; border-radius: 0.6em; box-shadow: 0 0 0 2px var(--acc), 0 1.5em 3em -1em var(--black); opacity: 0; transform: scale(0.98); transition: opacity var(--t-350), transform var(--t-500) var(--ease); }
@@ -169,19 +153,26 @@
 .bs-play-crop[data-on] { opacity: 1; }
 .bs-play-say { position: absolute; z-index: 3; padding: 0.4em 0.9em; border-radius: var(--r-pill); background: var(--ink); color: var(--ground); font-size: 0.8em; font-weight: var(--w-semibold); opacity: 0; transform: translateY(0.5em); transition: opacity var(--t-300), transform var(--t-400) var(--ease); }
 [data-edit] .bs-play-say { opacity: 1; transform: none; }
-.bs-play-side { position: absolute; left: 1em; top: 1em; width: 12.4em; }
-.bs-play-side h3 { margin-bottom: 0.6em; font-size: max(0.68em, var(--fs-11)); color: var(--dim); }
-.bs-play-code { list-style: none; font-family: var(--mono); line-height: var(--lh-code); }
-.bs-play-code li { font-size: 0.62em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0.25; transition: opacity var(--t-300); }
-.bs-play-code li[data-on] { opacity: 1; }
-.bs-play-keys { display: grid; gap: 0.4em; justify-items: start; }
-.bs-play-keys .bs-key { min-height: 0; padding: 0.5em 0.8em; font-size: max(0.72em, var(--fs-11)); }
-.bs-play-sw { display: flex; gap: 0.6em; }
-.bs-play-dot { width: 1.6em; height: 1.6em; min-width: 20px; min-height: 20px; border-radius: var(--r-round); background: var(--c); box-shadow: 0 0 0 2px var(--raise); transition: box-shadow var(--t-250); }
-.bs-play-dot[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--raise), 0 0 0 4px var(--ink); }
-.bs-play-stage > .bs-play-hold { position: absolute; right: 0.9em; bottom: 0.9em; z-index: 4; background: var(--ground); }
-/* the steps: a line each that fills as the step plays */
-.bs-play-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-12); margin: var(--sp-16) auto 0; max-width: max(840px, calc((100svh - 450px) * 2.5)); }
+@media (min-width: 640px) { .bs-play-say { display: none; } }
+.bs-play-side { position: absolute; left: 1.8em; top: 1.8em; bottom: 1.8em; width: 24.8em; }
+.bs-play-side h3 { margin-bottom: 1em; font-size: max(0.95em, var(--fs-11)); }
+.bs-play-code { list-style: none; margin: 0; font-family: var(--mono); display: grid; align-content: space-between; }
+.bs-play-code li { padding: 0.35em 0.6em; margin-left: -0.6em; font-size: 0.98em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--rest); background: linear-gradient(var(--acc) 0 0) 0 0 / 0 100% no-repeat; transition: color var(--t-300), background-size var(--t-350) var(--ease); }
+.bs-play-code li[data-on] { color: var(--ink); }
+.bs-play-code li[data-now] { color: var(--on-acc); background-size: 100% 100%; }
+.bs-play-keys { display: grid; }
+/* the picks as a list set large, the pressed one a bar */
+.bs-play-keys .bs-key { justify-content: flex-start; min-height: 0; padding: 0.3em 0.5em; margin-left: -0.5em; border-radius: 0; box-shadow: none; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: 2em; color: var(--ink); background: linear-gradient(var(--acc) 0 0) 0 0 / 0 100% no-repeat; transition: color var(--t-250), background-size var(--t-400) var(--ease); }
+.bs-play-keys .bs-key[aria-pressed='true'] { background-color: transparent; background-size: 100% 100%; color: var(--on-acc); }
+@media (hover: hover) { .bs-play-keys .bs-key:not([aria-pressed='true']):hover { color: var(--acc); box-shadow: none; } }
+.bs-play-keys .bs-play-dot { flex: none; width: 0.9em; height: 0.9em; box-shadow: 0 0 0 0.12em var(--ground); }
+.bs-play-big { margin: 0; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: 3em; letter-spacing: var(--tr-lede); line-height: var(--lh-lede); color: var(--rest); transition: color var(--t-400); }
+.bs-play-big[data-on] { color: var(--ink); }
+/* under the stage: pause, then the steps, a line each that fills as the step plays */
+.bs-play-foot { display: flex; align-items: center; gap: var(--sp-16); max-width: var(--play-w); margin: var(--sp-16) auto 0; }
+.bs-play-hold { flex: none; }
+.bs-play-hold[data-off] { display: none; }
+.bs-play-steps { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-12); }
 .bs-play-step { position: relative; min-height: 40px; padding-top: var(--sp-10); text-align: left; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: var(--fs-15); color: var(--dim); box-shadow: inset 0 var(--stroke) 0 var(--faint); transition: color var(--t-300); }
 .bs-play-step[data-on] { color: var(--ink); }
 @media (hover: hover) { .bs-play-step:hover { color: var(--ink); } }
@@ -189,24 +180,23 @@
 @media (max-width: 899px) {
   .bs-play-line { text-align: left; margin-top: 0; }
   /* the words on the stage keep a readable size as the stage narrows */
-  .bs-play-ask { width: 50em; margin-left: -25em; }
-  .bs-play-ask b { font-size: 1.4em; }
-  .bs-play-flow, .bs-play-calc { font-size: 1.2em; }
-  .bs-play-flow { padding: 0 6%; }
 }
 @media (max-width: 639px) {
   .bs-play .bs-in { font-size: calc(100cqw / 44); }
-  .bs-play-stage { height: 28.6em; }
-  .bs-play-win { width: 94%; margin-left: -47%; }
+  .bs-play-stage { height: 31.4em; }
+  .bs-play-win { left: 3%; right: 3%; width: auto; }
   .bs-play-side { display: none; }
   /* the tool names would be too small to read: the title and the tag stay */
   .bs-play-bar { font-size: 1.1em; height: 2.2em; }
   .bs-play-bar i { display: none; }
-  .bs-play-flow { grid-template-columns: 11em minmax(0, 1fr) 9.5em; padding: 0 3%; }
-  .bs-play-ask { width: 40em; margin-left: -20em; margin-top: -3em; }
-  .bs-play-ask b { font-size: 1.7em; line-height: var(--lh-snug); }
-  .bs-play-flow, .bs-play-calc { font-size: 1.25em; }
-  .bs-play-flow { padding: 0 3%; }
+  .bs-play-ask { padding: 0 2.4em; }
+  .bs-play-ask b { font-size: 3.7em; }
+  .bs-play-flow { grid-template-columns: minmax(0, 1fr) 12em; }
+  .bs-play-lanes li { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.3em; padding-left: 1.4em; }
+  .bs-play-lanes span { font-size: 1.35em; }
+  .bs-play-lanes [data-s='bad'] span { padding-left: 0; }
+  .bs-play-src { padding: 0 1em; }
+  .bs-play-calc { right: 2em; width: 30em; }
   .bs-play-steps { grid-auto-columns: max-content; gap: var(--sp-16); overflow-x: auto; scrollbar-width: none; }
 }
 
