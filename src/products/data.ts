@@ -166,13 +166,13 @@ export const products: Product[] = [
         title: 'openui-lang',
         code: [
           'Box("grid", @Each(courts, "c",',
-          '  Box("court", [Text("name", c.name),',
-          '    Text("pct", c.booked, "percent"),',
-          '    Box("track", [Box("fill", [], null, null,',
-          '      {w: c.booked + "%"})])],',
+          '  Box("court", [Box("fill", [], null, null,',
+          '      {h: c.booked + "%"}),',
+          '    Text("name", c.name),',
+          '    Text("pct", c.booked, "percent")],',
           '  $picked, c.name)))',
         ].join('\n'),
-        media: { live: 'dash-box:courts', alt: 'Four court tiles built from Box and Text, each with its share booked today as a bar; picking one writes $picked and the hours chart under them follows' },
+        media: { live: 'dash-box:courts', alt: 'Four courts seen from above, built from Box and Text, each filled as far as it is booked today; picking one writes $picked and the hours chart under them follows' },
         caption: 'Pick a court: the pick writes `$picked`, and the hours follow.',
       },
       {
