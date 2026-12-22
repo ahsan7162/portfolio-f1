@@ -569,7 +569,7 @@ The shapes are in `types.ts` (the `Block` union) with a comment on each. TypeScr
 | `faq` | optional | Questions that open and close. With no `label` it sits right under the block before it as that block's questions (put it after `specs`: together they are "Before you install"). `show` lists that many, the rest open from "More questions"; all stay on the page, so the FAQ data matches | The questions a README answers: the four most useful first |
 | `quote` | none | One large pull quote with a name and role | Something a real user said. Never invent one for a real product. |
 | `palette` | required | The product's own colours and typefaces | A site or app whose identity is part of the work |
-| `code` | required | A panel of code with Copy; optionally the screen it produces beside it | A config snippet, or what the user writes and what they get. Plain text, not highlighted. |
+| `code` | required | A panel of code with Copy; optionally the screen it produces beside it (`result`), or with `parts` the program's own parts as frames inside frames that open as the scroll lights their names (openui-lang) | A config snippet, or what the user writes and what they get. Plain text, not highlighted. |
 | `specs` | required | Rows of a name and a value, with an optional line of detail | Requirements, costs, where the data comes from |
 | `notes` | required | Rows of small print, like `specs`; only a warning is marked (Heads up, in the product's colour) | Limits and things to know before installing. Keep them honest. |
 | `cases` | required | One stage that rotates through cases: what was asked, and the screen that came of it, a tab per case | Use cases, or a tabbed gallery |

@@ -112,8 +112,9 @@ export type Block =
   | { type: 'quote'; text: string; by?: string; role?: string }
   /** The product's own colours and typefaces. */
   | { type: 'palette'; label: string; colours: { name: string; hex: string }[]; faces?: { name: string; sample: string }[] }
-  /** A piece of code with Copy. `title` is its file name or language. With `result`, the screen it produces sits beside it. */
-  | { type: 'code'; label: string; note?: string; title: string; code: string; result?: Media; caption?: string }
+  /** A piece of code with Copy. `title` is its file name or language. With `result`, the screen it produces sits beside it;
+   *  with `parts` (a program in openui-lang), its own parts do, drawn as frames inside frames that open as the scroll lights their names. */
+  | { type: 'code'; label: string; note?: string; title: string; code: string; result?: Media; caption?: string; parts?: boolean }
   /** Plain facts as rows: what it needs, what it costs, where its data comes from. */
   | { type: 'specs'; label: string; rows: { name: string; value: string; note?: string }[] }
   /** Limits and things to know before installing. `warn` marks the ones that can bite. */
