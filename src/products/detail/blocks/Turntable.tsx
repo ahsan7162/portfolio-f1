@@ -70,11 +70,23 @@ function useWall(ref: RefObject<HTMLDivElement | null>, r: Rot, n: number, onDra
     if (i === r.index) settle(go);
     r.go(i);
   };
+  /** Which side of the front screen the pointer is on: 1 the next, -1 the one before, 0 the front one itself. */
+  const sideOf = (e: PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect(), side = e.clientX - box.left - box.width / 2;
+    return Math.abs(side) > (e.currentTarget.firstElementChild as HTMLElement).offsetWidth / 2 ? Math.sign(side) : 0;
+  };
+  /** The screen a click would bring forward says so: it lights and comes a little closer (none for 0). */
+  const point = (el: HTMLElement, side: number) => {
+    el.toggleAttribute('data-near', side !== 0);
+    const near = side ? stepIndex(r.index, n, side > 0 ? 'next' : 'prev') : -1;
+    el.querySelectorAll('.bs-turn-card').forEach((c, i) => c.toggleAttribute('data-near', i === near));
+  };
   return {
     onPointerDown: (e: PointerEvent) => { if (e.button === 0) wall.current.drag = { id: e.pointerId, x: e.clientX, from: 0, at: e.timeStamp, v: 0, moved: false }; },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       const w = wall.current, d = w.drag;
-      if (!d || d.id !== e.pointerId) return;
+      if (!d) { if (e.pointerType === 'mouse') point(e.currentTarget, sideOf(e)); return; }
+      if (d.id !== e.pointerId) return;
       if (!e.buttons) { w.drag = null; return; } // let go outside the wall
       if (!d.moved) {
         if (Math.abs(e.clientX - d.x) < SLOP) return;
@@ -82,6 +94,7 @@ function useWall(ref: RefObject<HTMLDivElement | null>, r: Rot, n: number, onDra
         gsap.killTweensOf(w);
         r.hold(true);
         onDrag(true);
+        point(e.currentTarget, 0);
         e.currentTarget.setPointerCapture(e.pointerId);
       }
       const pos = d.from - (e.clientX - d.x) / (e.currentTarget.firstElementChild as HTMLElement).offsetWidth;
@@ -95,9 +108,11 @@ function useWall(ref: RefObject<HTMLDivElement | null>, r: Rot, n: number, onDra
       if (!d || d.id !== e.pointerId) return;
       if (d.moved) { drop(Math.round(w.pos + Math.max(-0.6, Math.min(0.6, d.v * 200)))); return; }
       w.drag = null;
-      const box = e.currentTarget.getBoundingClientRect(), side = e.clientX - box.left - box.width / 2;
-      if (Math.abs(side) > (e.currentTarget.firstElementChild as HTMLElement).offsetWidth / 2) r.go(side > 0 ? 'next' : 'prev');
+      const side = sideOf(e);
+      point(e.currentTarget, 0);
+      if (side) r.go(side > 0 ? 'next' : 'prev');
     },
+    onPointerLeave: (e: PointerEvent<HTMLElement>) => point(e.currentTarget, 0),
     onPointerCancel: () => { const w = wall.current; if (w.drag?.moved) drop(Math.round(w.pos)); w.drag = null; },
   };
 }

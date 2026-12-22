@@ -53,6 +53,7 @@
   position: relative; width: 100vw; height: var(--h); margin: clamp(28px, 3vw, 52px) 0 calc(var(--h) * 0.08) calc(50% - 50vw); /* room for what climbs out of the frame */ perspective: calc(var(--w) * 2.3); perspective-origin: 50% 25%;
   touch-action: pan-y; user-select: none; cursor: grab;
 }
+.bs-turn-wall[data-near] { cursor: pointer; }
 .bs-turn-wall:active { cursor: grabbing; }
 /* the wall falls away into the page's black at both edges of the window */
 .bs-turn-wall::after { content: ''; position: absolute; inset: -20% 0; z-index: 5; background: linear-gradient(90deg, var(--ground), transparent var(--fade, 14%), transparent calc(100% - var(--fade, 14%)), var(--ground)); pointer-events: none; }
@@ -66,6 +67,10 @@
   position: absolute; inset: 0; transform-style: preserve-3d;
   transform: rotateY(calc(var(--px, 0) * (1 - var(--a)) * 6deg)) rotateX(calc(var(--py, 0) * (1 - var(--a)) * -4deg));
 }
+/* the one beside it that a click would bring forward, pointed at */
+.bs-turn-tilt, .bs-turn-face { transition: translate var(--t-450) var(--ease), filter var(--t-250); }
+.bs-turn-card[data-near] .bs-turn-tilt { translate: 0 0 calc(var(--w) * 0.09); }
+.bs-turn-card[data-near] .bs-turn-face { filter: brightness(1.7); }
 .bs-turn-face { position: absolute; inset: 0; overflow: hidden; border-radius: calc(var(--h) * 0.03); background: var(--ground); box-shadow: 0 0 0 var(--stroke) var(--line); }
 .bs-turn-face > * { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 /* a screen beside the front one is in the product's light, never dimmed to a grey, and a gleam crosses it as it turns */
