@@ -61,6 +61,12 @@ export type Block =
    */
   | { type: 'layers'; label: string; head?: string; layers: { name: string; body: string }[] }
   /**
+   * Why it is worth keeping: the same question (`ask`) answered in a chat each day of `days`, its chart scrolling away
+   * each time, until one chart stays and the dashboard builds round it, then answers its filters. `head` is one sentence
+   * in four clauses and `counts` a number for each, one a stop. The drawing is bb Dashboards' own (stage/DashLift.tsx).
+   */
+  | { type: 'lift'; label: string; head: [string, string, string, string]; counts: { value: string; label: string }[]; ask: string; days: string[]; body?: string; points?: string[] }
+  /**
    * A sentence that strikes the old way and writes the product's way in: `lead`, then `was` struck and replaced by
    * `now`. Both readings must be true sentences. `as` draws the old way as it really looks; tabs take a list and a
    * count of the rest.

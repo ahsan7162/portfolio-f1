@@ -327,6 +327,67 @@
 @media (max-width: 899px) { .bs-build-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-32); } }
 @media (max-width: 639px) { .bs-build-screen { aspect-ratio: 10 / 11; } }
 
+/* ---- lift: a chat thread, the chart that leaves it, and the dashboard round it ---- */
+.bs-lift .bs-stage { margin-top: var(--flow-label); max-width: max(840px, calc((100svh - 190px) * 2.15)); }
+.bs-lift .bs-in { display: grid; grid-template-columns: 26.5em minmax(0, 1fr); gap: 2.5em; }
+.bs-lift-say { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-28); }
+.bs-lift-head { font-size: 2.8em; }
+/* a clause not reached yet is off, as every mark here is: deep in the product's colour */
+.bs-lift-head span { display: block; color: var(--rest); transition: color var(--t-500); }
+.bs-lift-head span[data-on] { color: var(--ink); }
+.bs-lift-head span[data-on][data-last] { color: var(--acc); }
+.bs-lift-count { position: relative; overflow: hidden; margin: 0; }
+.bs-lift-count span { display: grid; gap: 0.6em; transition: transform var(--t-700) var(--ease), opacity var(--t-300); transform: translateY(105%); opacity: 0; }
+.bs-lift-count span + span { position: absolute; inset: 0; }
+.bs-lift-count [data-on] { transform: none; opacity: 1; }
+.bs-lift-count [data-past] { transform: translateY(-105%); }
+.bs-lift-count b { font-size: 13em; line-height: var(--lh-crush); color: var(--acc); }
+.bs-lift-count small { font-family: var(--mono); font-size: max(0.95em, var(--fs-13)); }
+.bs-lift-pic { position: relative; display: grid; gap: 2em; min-width: 0; }
+/* one size for the kit in both, so the chart that leaves the thread is the size of the one it joins */
+.bs-lift-thread, .bs-lift-board { font-size: 0.8em; }
+.bs-lift-thread { position: relative; overflow: hidden; height: 30em; }
+.bs-lift-log { position: absolute; left: 0; right: 0; bottom: 0; list-style: none; margin: 0; padding: 0 1.4em; display: grid; gap: 2.6em; }
+.bs-lift-log, .bs-lift-log > li { grid-template-columns: minmax(0, 1fr); }
+.bs-lift-log > li { display: grid; gap: 1.4em; }
+.bs-lift-ask { justify-self: end; display: flex; align-items: baseline; gap: 1em; margin: 0; padding: 0.7em 1.1em; border-radius: 1.1em 1.1em 0.25em 1.1em; background: var(--deep); font-size: 1.35em; }
+.bs-lift-ask small { font-family: var(--mono); font-size: 0.72em; }
+.bs-lift-slot { height: 20em; width: 40em; max-width: 100%; display: flex; }
+.bs-lift-board { position: relative; height: 40em; display: flex; flex-direction: column; padding: 0 1.4em 1.4em; }
+.bs-lift-frame { position: absolute; inset: 0; border-radius: 1.2em; box-shadow: inset 0 0 0 var(--stroke) var(--line); }
+.bs-lift-bar { position: relative; z-index: 1; }
+.bs-lift-points { --cols: 3; }
+.bs-lift > .dt-why-body { max-width: 60ch; margin: var(--flow-head-b) 0 0; }
+/* the film: the thread and the board share one frame, and the last answer's chart is the board's */
+.bs-lift[data-film] .bs-lift-pic { overflow: clip; }
+.bs-lift[data-film] .bs-lift-thread { position: absolute; inset: 0; height: auto; overflow: visible; }
+.bs-lift[data-film] .bs-lift-log { bottom: auto; top: 0; }
+.bs-lift[data-film] .bs-lift-log li:last-child .bs-lift-slot > * { visibility: hidden; }
+.bs-lift[data-film] .bs-lift-board .dsd-card[data-flip-id='t'] { z-index: 1; }
+@media (max-width: 899px) {
+  .bs-lift .bs-in { grid-template-columns: minmax(0, 1fr); font-size: calc(100cqw / 52); }
+  .bs-lift-head { font-size: var(--pp-head); }
+  .bs-lift-say { flex-direction: row; align-items: flex-end; }
+  .bs-lift-count b { font-size: 9em; }
+}
+@media (max-width: 639px) {
+  .bs-lift .bs-in { font-size: calc(100cqw / 30); }
+  .bs-lift-say { flex-direction: column; align-items: flex-start; }
+  .bs-lift-count { width: 100%; overflow: visible; }
+  .bs-lift-board { height: auto; padding: 0 1em 1em; }
+  .bs-lift-board .dsd-grid { grid-template-areas: var(--dsd-narrow); grid-template-columns: repeat(var(--dsd-ncols), minmax(0, 1fr)); grid-template-rows: auto 18em 18em; }
+  .bs-lift-board .dsd-card--kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-lift-bar .dsd-head { flex-direction: column; align-items: flex-start; gap: 0.8em; padding: 1em 0; }
+  .bs-lift-points { --cols: 2; }
+}
+/* nothing scrolls by, so only the last answer stands over the dashboard */
+@media (prefers-reduced-motion: reduce) {
+  .bs-lift-say { justify-content: flex-start; }
+  .bs-lift-thread { height: auto; }
+  .bs-lift-log { position: static; }
+  .bs-lift-log > li:not(:last-child) { display: none; }
+}
+
 /* ---- feeds: sources, wires, the tiles they feed ---- */
 .bs-feeds-flow { display: grid; grid-template-columns: 21em minmax(0, 1fr) 27em; align-items: center; }
 .bs-feeds-srcs { display: grid; gap: 0.8em; list-style: none; margin: 0; padding: 0; }

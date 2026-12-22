@@ -24,7 +24,7 @@ const NOT_COPY = new Set(['type', 'label', 'side', 'src', 'poster', 'hex', 'samp
     is what it does; the ids of Your turn's goals and of anatomy's parts tie them to code, a replay setting's is its name; a statement's `chips` names its live chips' drawing, a chapters block's `scene` its product's drawing, a strike's `as` how its old way is drawn. */
 const NOT_COPY_IN: Partial<Record<string, string[]>> = { scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], compose: ['parts'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as'],
   // places, shares and numbers that set a drawing up are not words
-  fit: ['span', 'share', 'scrolls'], changes: ['was', 'now'], feeds: ['value', 'by', 'trend'], player: ['parts', 'part', 'colour'], diagrams: ['bars', 'wide'] };
+  fit: ['span', 'share', 'scrolls'], changes: ['was', 'now'], feeds: ['value', 'by', 'trend'], player: ['parts', 'part', 'colour'], lift: ['counts', 'days'], diagrams: ['bars', 'wide', 'big', 'tone', 'shape', 'line', 'looks'] };
 /** The words in a value, in order: a block's copy without knowing the block. `*accents*` and `` `code` `` lose their marks. */
 function words(value: unknown, skip = NOT_COPY): string {
   if (Array.isArray(value)) return value.map(v => words(v, skip)).filter(Boolean).join(' · ');
@@ -40,8 +40,8 @@ function blockHtml(block: object) {
   if ('label' in block && block.label) out.push(`<h2>${esc(block.label)}</h2>`);
   for (const [key, value] of Object.entries(block)) {
     if (skip.has(key)) continue;
-    if (Array.isArray(value)) out.push(`<ul>${value.map(v => `<li>${esc(words(v, skip))}</li>`).join('')}</ul>`);
-    else if (key === 'head') out.push(`<h3>${esc(words(value, skip))}</h3>`);
+    if (key === 'head') out.push(`<h3>${esc(words(Array.isArray(value) ? value.join(' ') : value, skip))}</h3>`);
+    else if (Array.isArray(value)) out.push(`<ul>${value.map(v => `<li>${esc(words(v, skip))}</li>`).join('')}</ul>`);
     else if (words(value, skip)) out.push(`<p>${esc(words(value, skip))}</p>`);
   }
   return out.length ? `<section>${out.join('')}</section>` : '';

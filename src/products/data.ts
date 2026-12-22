@@ -144,10 +144,17 @@ export const products: Product[] = [
         },
       },
       {
-        type: 'statement',
+        type: 'lift',
         label: 'Why',
-        head: 'A chart in a reply {0} scrolls away. A dashboard stays, and answers *without the model* {1}.',
-        chips: 'dash:head',
+        head: ['A chart in a reply', 'scrolls away.', 'A dashboard stays,', 'and answers without the model.'],
+        counts: [
+          { value: '1', label: 'model turn' },
+          { value: '3', label: 'model turns, one question' },
+          { value: '1', label: 'dashboard, saved' },
+          { value: '0', label: 'model calls to filter it' },
+        ],
+        ask: 'How are sales this week?',
+        days: ['Monday', 'Tuesday', 'Wednesday'],
         body: 'Asking the agent the same question each day costs a model turn and the time to rebuild the answer. bb Dashboards is a bb plugin that saves what the agent builds, opens it in the side panel, and answers filters and drill-down at once.',
         points: [
           'Turns a prompt into a saved dashboard in its own side-panel tab',
