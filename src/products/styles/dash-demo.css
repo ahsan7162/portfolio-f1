@@ -470,7 +470,14 @@
 .dsd-courts-head { display: flex; justify-content: space-between; font-size: 0.9em; font-weight: 600; }
 .dsd-courts-head small { font-size: inherit; font-weight: 400; color: var(--dsd-acc); }
 .dsd-courts-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7em; padding-top: 2.4em; }
-.dsd-court { --mark: var(--dsd-deep); position: relative; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dsd-court { --mark: var(--dsd-deep); position: relative; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; transition: scale 0.16s var(--ease); }
+/* pointed at, its lines and its fill light up; pressed, it gives */
+@media (hover: hover) {
+  .dsd-court:hover { --mark: var(--dsd-acc); }
+  .dsd-court:hover .dsd-court-name { color: var(--dsd-acc); }
+  .dsd-court:not([aria-pressed='true']):hover .dsd-court-fill { background: color-mix(in oklab, var(--dsd-acc) 66%, var(--dsd-ink)); transition-duration: 0.9s, 0.15s; }
+}
+.dsd-court:active { scale: 0.97; transition-duration: 0.07s; }
 /* the court itself: its fill from below, then its lines over it */
 .dsd-court-fill { position: absolute; inset: 0; background: var(--dsd-acc); transform-origin: 50% 100%; transform: scaleY(var(--h)); transition: transform 0.9s var(--ease), background-color 0.4s; }
 .dsd-court::after {
