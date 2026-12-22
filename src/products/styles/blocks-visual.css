@@ -654,8 +654,9 @@ button.bv-rules-in:hover { box-shadow: inset 0 0 0 var(--stroke-2) var(--ink); }
 .bv-orb-word::after { content: ', ' / ''; color: var(--ink); white-space: pre; }
 .bv-orb-word:nth-last-child(2)::after { content: ' or ' / ''; }
 .bv-orb-word:last-child::after { content: '.' / ''; }
-.bv-orb-word-t { position: relative; white-space: nowrap; background: linear-gradient(var(--orb-line) 0 0) 0 100% / 100% 0.06em no-repeat; }
-.bv-orb-word:hover, .bv-orb-word[data-on] { color: var(--acc); }
+.bv-orb-word-t { display: inline-block; position: relative; white-space: nowrap; transition: scale var(--t-160) var(--ease); background: linear-gradient(var(--orb-line) 0 0) 0 100% / 100% 0.06em no-repeat; }
+.bv-orb-word:is(:hover, :active), .bv-orb-word[data-on] { color: var(--acc); }
+.bv-orb-word:active > .bv-orb-word-t { scale: 0.97; transition-duration: var(--t-70); }
 .bv-orb-word .bv-rot-fill { inset: auto 0 0 0; height: 0.06em; background: var(--acc); }
 [data-rot-state='off'] .bv-orb-word[data-on] .bv-rot-fill { transform: scaleX(1); }
 

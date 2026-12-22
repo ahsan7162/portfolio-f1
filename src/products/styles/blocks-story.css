@@ -115,6 +115,7 @@
   font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: clamp(1.125rem, 1.6vw, 2rem); letter-spacing: var(--tr-display); line-height: var(--lh-snug);
 }
 @media (hover: hover) { .bs-turn-name:hover { color: var(--ink); } }
+.bs-turn-name:active { color: var(--acc); transition-duration: 0s; }
 .bs-turn-name[data-on] { color: var(--ink); }
 /* the name in front keeps its line while paused; the clock fills it */
 .bs-turn-name[data-on]::before { content: ''; position: absolute; inset: auto 0 0 0; height: max(2px, 0.07em); border-radius: var(--r-2); background: color-mix(in oklab, var(--ground) 48%, var(--acc)); }
@@ -227,6 +228,7 @@
 .bs-play-step { position: relative; min-height: 40px; padding-top: var(--sp-10); text-align: left; font-family: var(--display); font-variation-settings: 'wdth' var(--wd-108); font-weight: var(--w-semibold); font-size: var(--fs-15); color: var(--dim); box-shadow: inset 0 var(--stroke) 0 var(--faint); transition: color var(--t-300); }
 .bs-play-step[data-on] { color: var(--ink); }
 @media (hover: hover) { .bs-play-step:hover { color: var(--ink); } }
+.bs-play-step:active { color: var(--acc); transition-duration: 0s; }
 .bs-play-fill { position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: var(--acc); transform-origin: left; }
 @media (max-width: 899px) {
   .bs-play-line { text-align: left; margin-top: 0; }
