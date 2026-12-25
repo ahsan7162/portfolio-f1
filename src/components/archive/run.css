@@ -138,6 +138,7 @@
   .run-label > i, .run-label :is(.run-name, .run-mark, .run-cap) { transition: none; }
   .run-row .run-case :is(.td-product, .td-ground) > .td-face { box-shadow: none; }
   .run-row[data-on] .run-case :is(.td-product, .td-ground) > .td-face { box-shadow: 0 0 0 1px rgb(244 244 237 / 0.2); }
+  .run[data-covered] > :not([data-lenis-prevent]) { visibility: hidden; }
   .run-bloom { left: calc(50% - 250 * var(--u)); top: calc(190px - 40 * var(--u)); width: calc(500 * var(--u)); height: calc(500 * var(--u)); }
 
   /* The strip: a tick a project, the years under the first of each, the needle and the red run behind it. */

@@ -15,6 +15,9 @@ export const centre = (): Origin => ({ x: innerWidth / 2, y: innerHeight / 2 });
 /** The running open animation per dialog, so a close that starts mid-open can cancel it. */
 export const opening = new WeakMap<HTMLElement, { tl?: gsap.core.Timeline; cancelled?: boolean }>();
 
+/** Whether a dialog covers the whole page: phones then stop holding what's under it (gl.css). */
+export const cover = (on: boolean) => { document.documentElement.classList.toggle('covered', on); };
+
 /** Dialogs already closing: a second Close or Escape mid-wipe is ignored. */
 const closing = new WeakSet<HTMLElement>();
 
@@ -23,6 +26,7 @@ export function closeWithWipe(el: HTMLElement | null, origin: Origin | undefined
   if (!el || !motionEnabled()) { done(); return; }
   if (closing.has(el)) return;
   closing.add(el);
+  cover(false);
   const o = origin ?? centre();
   // Closing mid-open: stop the open wipe and shrink from wherever it got to.
   const open = opening.get(el);

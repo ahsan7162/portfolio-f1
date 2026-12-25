@@ -84,6 +84,9 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
   /** What lies over the page (its rail, the thumb row, the leaders): it fades with the page's ground. */
   const overlays = () => pane.current?.querySelectorAll('[data-overlay]') ?? [];
 
+  /** Whether the page covers the run or the sheet: phones then stop holding it (run.css). */
+  const cover = (on: boolean) => { dref.current?.toggleAttribute('data-covered', on); };
+
   const open = (i: number) => {
     if (busy.current || view) return;
     busy.current = true;
@@ -91,10 +94,10 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     const state = motionEnabled() ? Flip.getState(boxes.current[i]) : null;
     flushSync(() => setView({ origin: i, sel: i }));
     back.current?.focus({ preventScroll: true });
-    if (!state) { busy.current = false; return; }
+    if (!state) { busy.current = false; cover(true); return; }
     // Measured before the page's text starts its rise (below), so the name lands where the title rests.
     const name = flyName(tiles.current[i]?.parentElement?.querySelector<HTMLElement>('.run-name'), pane.current?.querySelector<HTMLElement>('#projTitle'), dref.current);
-    const tl = gsap.timeline({ paused: true, onComplete: () => { name?.land(); busy.current = false; } });
+    const tl = gsap.timeline({ paused: true, onComplete: () => { name?.land(); busy.current = false; cover(true); } });
     const swing = ctl.current?.handOver?.();
     if (swing) tl.add(swing, 0);
     if (name) tl.add(name.tween, 0);
@@ -107,6 +110,7 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
   const close = () => {
     const v = view;
     if (!v || busy.current) return;
+    cover(false);
     const done = () => {
       flushSync(() => setView(null));
       busy.current = false;

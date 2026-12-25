@@ -7,6 +7,9 @@ html.gl-on .gl-canvas { opacity: 1; }
   opacity: 0.5;
 }
 html.gl-on .contour-fallback { opacity: 0; transition: opacity 1s; }
+/* Under a dialog that covers it all, a phone doesn't keep the page's layers: past its graphics memory it drops
+   pieces of what's on screen (text goes, the breakdown breaks up and flickers). */
+@media (max-width: 1023px) { html.covered :is([data-page], .contour-fallback, .gl-canvas, .gl-helmet) { visibility: hidden; } }
 
 /* The helmet's canvas, above the page and click-through. Layers: content < helmet 30 <
    track map 40 < nav 50 < scroll rail 60 < dialogs 70/75 < loader 80 < cursor 85. */

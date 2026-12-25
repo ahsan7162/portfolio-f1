@@ -101,7 +101,7 @@ function Page() {
     <DialogCtx.Provider value={api}>
       <div aria-hidden="true" className="contour-fallback pointer-events-none fixed inset-0 -z-20" />
       {gl}
-      <div inert={anyOpen || undefined}>{page}</div>
+      <div data-page inert={anyOpen || undefined}>{page}</div>
       {intro}
       {open.arch && <ArchiveGate dref={archRef} origin={open.arch.o} onClose={closeArch} />}
       {open.sel && (isFlagship(open.sel.b)

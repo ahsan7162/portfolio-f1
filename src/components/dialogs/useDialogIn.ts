@@ -5,7 +5,7 @@ import { revealWithin } from '@/motion/reveals';
 import { motionEnabled } from '@/motion/prefs';
 import { DUR, EASE } from '@/motion/tokens';
 import type { Origin } from './context';
-import { centre, clip, opening, reach } from './wipe';
+import { centre, clip, cover, opening, reach } from './wipe';
 
 // A row lands: its stat rolls (numbers) or rises (words), and its before/after bars race at
 // the same speed (ease none), so the faster result stops almost at once. Returns digitRoll's
@@ -32,7 +32,7 @@ export function useDialogIn(ref: RefObject<HTMLDivElement | null>, origin: Origi
   useLayoutEffect(() => {
     const el = ref.current!;
     el.querySelector<HTMLElement>('[data-dclose]')?.focus({ preventScroll: true });
-    if (!motionEnabled()) return;
+    if (!motionEnabled()) { cover(true); return () => cover(false); }
     const o = origin ?? centre();
     // Shared title: the card's title flies into the dialog heading (FLIP with one
     // uniform scale, so the text never stretches), alongside the circle wipe.
@@ -61,7 +61,7 @@ export function useDialogIn(ref: RefObject<HTMLDivElement | null>, origin: Origi
       // ctx.add: this runs after the context function returned, and must still be reverted with it.
       raf = requestAnimationFrame(() => ctx.add(() => {
         if (state.cancelled) return;
-        state.tl = gsap.timeline({ onComplete: () => { gsap.set(el, { clearProps: 'clipPath' }); } });
+        state.tl = gsap.timeline({ onComplete: () => { gsap.set(el, { clearProps: 'clipPath' }); cover(true); } });
         // Fast-start ease: the circle's area grows with its radius squared, so an ease-in would look stuck.
         if (wipe) state.tl.to(el, { clipPath: clip(o, reach(o)), duration: DUR.open, ease: EASE.out });
         if (head) state.tl.to(head, { x: 0, y: 0, scale: 1, duration: DUR.open, ease: EASE.out }, 0);
@@ -69,6 +69,6 @@ export function useDialogIn(ref: RefObject<HTMLDivElement | null>, origin: Origi
         stop = revealWithin(el, below, batch => ctx.add(() => batch.forEach((it, i) => gsap.delayedCall(i * 0.06, () => rows.get(it)!.play()))));
       }));
     }, el);
-    return () => { cancelAnimationFrame(raf); stop?.(); ctx.revert(); restores.forEach(r => r()); };
+    return () => { cover(false); cancelAnimationFrame(raf); stop?.(); ctx.revert(); restores.forEach(r => r()); };
   }, [ref, origin, wipe]);
 }
