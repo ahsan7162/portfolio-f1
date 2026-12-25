@@ -112,4 +112,5 @@
   animation: td-grain 1.2s steps(4) infinite;
 }
 @keyframes td-grain { 25% { transform: translate(-18px, 12px); } 50% { transform: translate(14px, -20px); } 75% { transform: translate(-8px, -10px); } }
-@media (prefers-reduced-motion: reduce) { .td-grain::after { animation: none; } }
+/* Still on phones: its steps run on the main thread and redraw the whole screen, for good, under a grain too fine to see move. */
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) { .td-grain::after { animation: none; } }
