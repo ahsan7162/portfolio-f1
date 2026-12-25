@@ -8,6 +8,10 @@
 @media (min-width: 1280px) { .td-fly { --w: min(60cqw, 105cqh, calc(100cqw - 23rem)); right: max(30cqw, 21rem); } }
 .td-rig, .td-plate { position: absolute; inset: 0; transform-style: preserve-3d; }
 .td-rig { transform-origin: 50% 50%; }
+/* On phones the plates are drawn once and moved as they are: redrawn at each step of a move (what a changing scale
+   asks for), at a phone's 3 to 4 pixels a point, they fall behind and drop out. On desktop the camera comes in too
+   close for that: they'd blur. */
+@media (max-width: 1023px) { :is(.td-stage, .run-case) .td-rig { will-change: transform; } }
 /* Not on the plate: containment there could flatten its posts and edges. */
 .td-face { container-type: inline-size; }
 /* --in fades a plate in as it parts (useTeardown), on its children so the plate stays 3D. */
@@ -94,6 +98,8 @@
 /* A chapter's number (d3, d4): Hubot at its heaviest, red, tight. */
 .td-stat { font: 900 var(--sp)/0.84 var(--font-display); font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase; color: var(--ac2); margin-left: -0.04em; }
 @media (min-width: 1024px) { .td-stat { font-size: var(--sd); } }
+/* On phones a rolling digit's strip (digitRoll) is drawn once too: it's twenty digits tall. */
+@media (max-width: 1023px) { [data-w] > [aria-hidden] > span + span { will-change: transform; } }
 /* The before, struck in red (d3). */
 .td-was { position: relative; display: inline-block; font: 800 clamp(1.75rem, 5.8svh, 3.25rem)/0.9 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; word-spacing: 0.12em; text-transform: uppercase; color: #5d5d58; }
 @media (max-width: 1023px) { .td-was { font-size: clamp(1.375rem, 4.4svh, 2rem); white-space: nowrap; } }

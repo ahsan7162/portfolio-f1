@@ -51,8 +51,9 @@
 .run-row[data-on] .run-case { opacity: 1; }
 .run-case .td-fly { --w: calc(560 * var(--u)); right: 0; bottom: 0; }
 :is(.run-case, .sheet-case) :is(.td-rig, .td-plate) { transform-style: flat; }
-/* A flagship's layers lie under its product, unseen. */
-:is(.run-case, .sheet-case) .td-layer { display: none; }
+/* A flagship's layers lie under its product, unseen; a plate's edges and posts stand edge-on, but in 3D each would
+   still put its row (and every row after it) in a compositing layer of its own. */
+:is(.run-case, .sheet-case) :is(.td-layer, .td-eb, .td-el, .td-po) { display: none; }
 
 /* The sheet (the grid view, Sheet.tsx): no snap; each card's scene flat, filling its frame. */
 .run[data-view='sheet'] { scroll-snap-type: none; }
@@ -132,6 +133,11 @@
 
   .run-case { position: relative; right: auto; top: auto; flex: none; width: calc(335 * var(--u)); height: calc(209.375 * var(--u)); margin-top: calc(16 * var(--u)); }
   .run-case .td-fly { --w: calc(335 * var(--u)); }
+  /* The needle passes mid-flick: the label lights at once (a colour that fades redraws the list each frame), and the
+     scene goes without its shadow, unseen on carbon but drawn three times its size. */
+  .run-label > i, .run-label :is(.run-name, .run-mark, .run-cap) { transition: none; }
+  .run-row .run-case :is(.td-product, .td-ground) > .td-face { box-shadow: none; }
+  .run-row[data-on] .run-case :is(.td-product, .td-ground) > .td-face { box-shadow: 0 0 0 1px rgb(244 244 237 / 0.2); }
   .run-bloom { left: calc(50% - 250 * var(--u)); top: calc(190px - 40 * var(--u)); width: calc(500 * var(--u)); height: calc(500 * var(--u)); }
 
   /* The strip: a tick a project, the years under the first of each, the needle and the red run behind it. */
