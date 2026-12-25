@@ -10,6 +10,9 @@ const clamp = gsap.utils.clamp(0, 1);
 const glide = gsap.parseEase('power2.inOut');
 const RAD = Math.PI / 180;
 
+/** Sets an attribute only when it changes: the overlay covers the screen, and even the same value set again redraws it. */
+const put = (el: Element, name: string, v: string) => { if (el.getAttribute(name) !== v) el.setAttribute(name, v); };
+
 /**
  * How the camera sees the stack in a frame (storyboard d2-d4): its tilt (rx, rz), how far apart
  * its plates stand (g, in the glass case's gaps), how far right it sits (x, of the stage, 1280 up)
@@ -374,8 +377,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         const a = at[j], lx = lb.getBoundingClientRect().left - 12, y = ys[j] + 10;
         lb.style.transform = `translateY(${ys[j].toFixed(1)}px)`;
         lb.style.opacity = String(k);
-        g.lines[j].setAttribute('d', `M${(a.left + 9).toFixed(1)} ${a.top.toFixed(1)}L${Math.max(a.left + 9, lx - 36).toFixed(1)} ${y.toFixed(1)}H${lx.toFixed(1)}`);
-        for (const c of [g.rings[j], g.dots[j]]) { c.setAttribute('cx', a.left.toFixed(1)); c.setAttribute('cy', a.top.toFixed(1)); }
+        put(g.lines[j], 'd', `M${(a.left + 9).toFixed(1)} ${a.top.toFixed(1)}L${Math.max(a.left + 9, lx - 36).toFixed(1)} ${y.toFixed(1)}H${lx.toFixed(1)}`);
+        for (const c of [g.rings[j], g.dots[j]]) { put(c, 'cx', a.left.toFixed(1)); put(c, 'cy', a.top.toFixed(1)); }
         g.lines[j].style.opacity = g.rings[j].style.opacity = g.dots[j].style.opacity = String(k);
       });
     };
@@ -394,7 +397,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       if (nx.v > 0 && wide()) {
         const rs = pplates.map(p => p.firstElementChild!.getBoundingClientRect()), p = 18, m = 18;
         const x0 = Math.min(...rs.map(r => r.left)) - p, y0 = Math.min(...rs.map(r => r.top)) - p, x1 = Math.max(...rs.map(r => r.right)) + p, y1 = Math.max(...rs.map(r => r.bottom)) + p;
-        pcrop.setAttribute('d', `M${x0} ${y0 + m}V${y0}H${x0 + m}M${x1 - m} ${y0}H${x1}V${y0 + m}M${x1} ${y1 - m}V${y1}H${x1 - m}M${x0 + m} ${y1}H${x0}V${y1 - m}`);
+        put(pcrop, 'd', `M${x0} ${y0 + m}V${y0}H${x0 + m}M${x1 - m} ${y0}H${x1}V${y0 + m}M${x1} ${y1 - m}V${y1}H${x1 - m}M${x0 + m} ${y1}H${x0}V${y1 - m}`);
         pcrop.style.opacity = String(nx.v);
         // Its line sits under the crop's corner.
         if (peeknote) { peeknote.style.left = `${x0.toFixed(1)}px`; peeknote.style.top = `${Math.min(y1 + 14, innerHeight - 140).toFixed(1)}px`; }
@@ -407,13 +410,13 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
         const p = pin.point ? 8 : 10, m0 = 14;
         const x0 = Math.min(...rs.map(r => r.left)) - p, y0 = Math.min(...rs.map(r => r.top)) - p, x1 = Math.max(...rs.map(r => r.right)) + p, y1 = Math.max(...rs.map(r => r.bottom)) + p;
         const m = Math.min(m0, (x1 - x0) / 4, (y1 - y0) / 4);
-        crop.setAttribute('d', `M${x0} ${y0 + m}V${y0}H${x0 + m}M${x1 - m} ${y0}H${x1}V${y0 + m}M${x1} ${y1 - m}V${y1}H${x1 - m}M${x0 + m} ${y1}H${x0}V${y1 - m}`);
+        put(crop, 'd', `M${x0} ${y0 + m}V${y0}H${x0 + m}M${x1 - m} ${y0}H${x1}V${y0 + m}M${x1} ${y1 - m}V${y1}H${x1 - m}M${x0 + m} ${y1}H${x0}V${y1 - m}`);
         crop.style.opacity = String(clamp(ld.p * 1.6));
       }
       if (beamOn) {
         const a = cap.getBoundingClientRect(), b = foot.getBoundingClientRect();
-        beam.setAttribute('x1', a.left.toFixed(1)); beam.setAttribute('y1', a.top.toFixed(1));
-        beam.setAttribute('x2', b.left.toFixed(1)); beam.setAttribute('y2', b.top.toFixed(1));
+        put(beam, 'x1', a.left.toFixed(1)); put(beam, 'y1', a.top.toFixed(1));
+        put(beam, 'x2', b.left.toFixed(1)); put(beam, 'y2', b.top.toFixed(1));
         beam.style.strokeDashoffset = String(1 - ld.p);
         // A light where the beam passes each plate, lit as the beam reaches it (it drops from the top).
         const hz = (z: number) => zs.indexOf(z), h = zs.map((z, i) => z * shot.g + lift.v[i]), tall = Math.max(...h) || 1;
@@ -421,7 +424,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
           const z = heights[j];
           if (z === undefined) { d.style.opacity = '0'; return; }
           const f = h[hz(z)] / tall;
-          d.setAttribute('cx', (b.left + (a.left - b.left) * f).toFixed(1)); d.setAttribute('cy', (b.top + (a.top - b.top) * f).toFixed(1));
+          put(d, 'cx', (b.left + (a.left - b.left) * f).toFixed(1)); put(d, 'cy', (b.top + (a.top - b.top) * f).toFixed(1));
           d.style.opacity = ld.p >= 1 - f - 0.02 ? '1' : '0';
         });
       } else beamDots.forEach(d => { d.style.opacity = '0'; });
@@ -434,11 +437,11 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       // Phones (d7): out of the number's top and straight up to it, or up from over the note when it's above the number.
       const ax = w.right + 16, ay = wide() ? w.top + w.height / 2 : w.top + w.height * 0.2;
       const nt = secs[active].querySelector('[class*="@container"]')!.getBoundingClientRect().top - 10;
-      lead.setAttribute('d', wide() ? `M${ax.toFixed(1)} ${ay.toFixed(1)}H${(ax + 36).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`
+      put(lead, 'd', wide() ? `M${ax.toFixed(1)} ${ay.toFixed(1)}H${(ax + 36).toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}`
         : bx > ax + 12 && nt > w.top - 20 ? `M${ax.toFixed(1)} ${ay.toFixed(1)}H${bx.toFixed(1)}V${by.toFixed(1)}` : `M${bx.toFixed(1)} ${nt.toFixed(1)}V${by.toFixed(1)}`);
       lead.style.strokeDashoffset = String(1 - ld.p);
       lead.style.opacity = '1';
-      for (const c of [ring, dot]) { c.setAttribute('cx', bx.toFixed(1)); c.setAttribute('cy', by.toFixed(1)); c.style.opacity = String(clamp(ld.p * 3 - 2)); }
+      for (const c of [ring, dot]) { put(c, 'cx', bx.toFixed(1)); put(c, 'cy', by.toFixed(1)); c.style.opacity = String(clamp(ld.p * 3 - 2)); }
     };
     gsap.ticker.add(draw);
 
