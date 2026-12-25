@@ -97,11 +97,14 @@ export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(
       for (const p of places) p.toggleAttribute('data-on', p.dataset.stint === place);
       for (const b of years) b.toggleAttribute('data-on', b.dataset.yr === year);
     };
+    // Off the needle, or under an open page, a scene still playing would redraw every frame unseen.
+    const finish = () => { if (live >= 0) scenes[live].forEach(s => s.finish()); };
     const activate = (i: number) => {
       cur = i;
       readout(i);
       if (held || live === i) return;
       unlead();
+      finish();
       live = i;
       played = -1;
       // The first waits for the screen to be in.
@@ -161,7 +164,7 @@ export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(
 
     ctl.current = {
       activate,
-      hold: () => { held = true; unlead(); },
+      hold: () => { held = true; unlead(); finish(); },
       land: i => {
         held = true;
         unlead();

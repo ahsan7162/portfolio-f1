@@ -10,8 +10,8 @@ import { EASE } from '@/motion/tokens';
 // once the curtain lifts; the project view plays its own (autoplay). Nothing loops. Hovering a
 // finished scene replays it.
 
-/** loop: while on, a finished play starts again after a pause (the project page's product beat). */
-export type SceneApi = { prime: () => void; play: () => void; loop: (on: boolean) => void };
+/** finish: a play under way goes to its last frame. loop: while on, a finished play starts again after a pause (the project page's product beat). */
+export type SceneApi = { prime: () => void; play: () => void; finish: () => void; loop: (on: boolean) => void };
 export type SceneProps = { autoplay?: number; handle?: (api: SceneApi | null) => void };
 
 export function Scene({ build, autoplay, handle, children }: {
@@ -41,6 +41,7 @@ export function Scene({ build, autoplay, handle, children }: {
       });
     };
     const play = () => { prime(); again?.kill(); started = true; text.toStart(); tl!.restart(); };
+    const finish = () => { again?.kill(); if (started) tl?.progress(1); };
     const loop = (on: boolean) => {
       looping = on;
       if (!on) again?.kill();
@@ -57,7 +58,7 @@ export function Scene({ build, autoplay, handle, children }: {
       started = false;
       ctx = gsap.context(() => {}, svg);
     }, true);
-    handle?.({ prime, play, loop });
+    handle?.({ prime, play, finish, loop });
     // A page that plays its own (autoplay) shows it at its first frame from the start, so the first play doesn't jump back to it.
     if (autoplay !== undefined) prime();
     const timer = autoplay === undefined ? 0 : window.setTimeout(play, autoplay * 1000);
