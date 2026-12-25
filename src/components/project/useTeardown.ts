@@ -47,6 +47,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const rig = inCam('[data-rig]'), cap = inCam('[data-cap]'), foot = inCam('[data-foot]');
     const plates = [...cam.querySelectorAll<HTMLElement>('[data-plate]')], zs = plates.map(p => Number(p.dataset.z)), top = Math.max(...zs);
     // The plate each one's posts run down to (the one under it; an archive window's, the ground), and the posts' length in gaps (Stack's Case).
+    const posts = plates.map(p => [...p.querySelectorAll<HTMLElement>(':scope > .td-po')]);
     const under = plates.map((p, i) => (p.classList.contains('td-ground') ? -1 : t.featured ? zs.indexOf(zs[i] - 1) : zs.indexOf(0)));
     const dz = t.featured ? 1 : 1.6;
     const secs = all('[data-chapter]'), cells = all('[data-cell]'), frames = all('[data-frame]');
@@ -73,7 +74,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     // The camera shot needs the full-width title card: desktop only. There the title dissolves
     // (p), the camera pulls back to the product whole and centred (p), holds while it plays
     // (s < 0.35), then goes on to the stage (s) as the product comes apart (e). Phones explode on p.
-    const wide = () => innerWidth >= 1024;
+    // (Asked of a media query: innerWidth lays the page out first, and this is asked between writes.)
+    const desk = matchMedia('(min-width: 1024px)'), wide = () => desk.matches;
     const pose = () => (wide() ? clamp((st.s - 0.4) / 0.6) : st.p) * (1 - clamp(fold.f / 0.6));
     let W = rig.offsetWidth, slid = false, moved = false, looping = false;
     // The camera's transform that puts the stack's box at scale k, centred across the screen at height cy.
@@ -90,12 +92,14 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       return { x: mix('x', 0), y: mix('y', 0), scale: mix('scale', 1), b };
     };
     const apply = () => {
+      // Read before anything is written, or it lays the page out again.
+      const H = stage.offsetHeight;
       if (wide()) {
         const { b, ...at } = camera();
         // On the stage, a chapter's shot sits the stack right, where the plate labels were (1280 up).
         const dx = innerWidth >= 1280 ? shot.x * stage.offsetWidth * b : 0;
         moved = true;
-        gsap.set(cam, { transformOrigin: '0 0', x: at.x + dx, y: at.y + shot.y * stage.offsetHeight * b, scale: at.scale });
+        gsap.set(cam, { transformOrigin: '0 0', x: at.x + dx, y: at.y + shot.y * H * b, scale: at.scale });
       } else if (moved) { moved = false; gsap.set(cam, { x: 0, y: 0, scale: 1 }); }
       // The title card, its light and the cue dissolve as the camera starts back.
       const card = wide() ? 1 - clamp(st.p / 0.45) : 1;
@@ -109,17 +113,21 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const beat = motion && wide() && st.p > 0.6 && st.s < 0.45;
       if (beat !== looping) { looping = beat; scenes.forEach(s => s.loop(beat)); }
       // A glass case: wide gaps, closer with more layers and on short screens, so it fits the stage.
-      const e = pose(), s = (1 - 0.2 * e) * shot.k, gap = Math.min(W * (t.featured ? 0.34 : 0.3), (0.4 * stage.offsetHeight) / (top * 0.82 * 0.8)), u = gap * e;
+      const e = pose(), s = (1 - 0.2 * e) * shot.k, gap = Math.min(W * (t.featured ? 0.34 : 0.3), (0.4 * H) / (top * 0.82 * 0.8)), u = gap * e;
       const h = zs.map((z, i) => z * shot.g + lift.v[i]), tall = Math.max(...h);
       const dy = (tall * u * Math.sin(shot.rx * RAD) * s) / 2;
       rig.style.transform = `translateY(${dy.toFixed(1)}px) scale(${s.toFixed(4)}) rotateX(${(shot.rx * e).toFixed(2)}deg) rotateZ(${(shot.rz * e).toFixed(2)}deg)`;
       plates.forEach((p, i) => {
         p.style.transform = `translateZ(${(h[i] * u).toFixed(1)}px)`;
         // Its posts reach the plate under it, however far that is.
-        if (under[i] >= 0) p.style.setProperty('--gap', `${(((h[i] - h[under[i]]) * u) / dz).toFixed(1)}px`);
+        // (Set on the posts: on the plate, everything drawn on it would be styled again.)
+        if (under[i] >= 0) posts[i].forEach(po => po.style.setProperty('--gap', (((h[i] - h[under[i]]) * u) / dz).toFixed(1)));
         // Layers and lifted windows appear as they part; the ground dims under its windows.
         if (p.classList.contains('td-ground')) {
-          (p.firstElementChild as HTMLElement).style.opacity = String(1 - e);
+          const face = (p.firstElementChild as HTMLElement).style;
+          face.opacity = String(1 - e);
+          // Unseen, its scene isn't drawn while it plays.
+          face.visibility = e < 1 ? '' : 'hidden';
           p.querySelector<HTMLElement>('.td-sockets')!.style.opacity = String(e);
         }
         else if (zs[i] < top || p.classList.contains('td-clip')) p.style.setProperty('--in', String(clamp(e * 5)));
@@ -129,14 +137,15 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       // Only once it slides: the archive's Flip moves this box as the page opens.
       const off = clamp((fold.f - 0.6) / 0.4);
       if (off || slid) { slid = off > 0; gsap.set(fly, { xPercent: -off * 18, opacity: 1 - off }); }
-      // The next project's stack, posed as the case at the same size, comes in from the right.
-      const pg = Math.min(prig.offsetWidth * (pground ? 0.3 : 0.34), (0.4 * stage.offsetHeight) / (ptop * 0.82 * 0.8));
-      prig.style.setProperty('--gap', `${pg.toFixed(1)}px`);
+      // The next project's stack, posed as the case at the same size, comes in from the right; until then it's left alone.
+      peek.style.visibility = nx.v > 0 ? '' : 'hidden';
+      if (nx.v <= 0) return;
+      const pg = Math.min(W * (pground ? 0.3 : 0.34), (0.4 * H) / (ptop * 0.82 * 0.8));
+      prig.style.setProperty('--gap', pg.toFixed(1));
       prig.style.transform = `translateY(${((ptop * pg * Math.sin(CASE.rx * RAD) * 0.7) / 2).toFixed(1)}px) scale(0.7) rotateX(${CASE.rx}deg) rotateZ(${CASE.rz}deg)`;
       pplates.forEach((p, i) => { p.style.transform = `translateZ(${(pzs[i] * pg).toFixed(1)}px)`; });
       if (pground) { (pground.firstElementChild as HTMLElement).style.opacity = '0'; pground.querySelector<HTMLElement>('.td-sockets')!.style.opacity = '1'; }
       gsap.set(pfly, { xPercent: (1 - nx.v) * 16, opacity: nx.v });
-      peek.style.visibility = nx.v > 0 ? '' : 'hidden';
     };
     // The pose is written once a frame, after every tween has moved (draw): tweens only mark it stale.
     let stale = true;

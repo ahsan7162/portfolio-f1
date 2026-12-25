@@ -33,7 +33,8 @@
 .td-eb, .td-el, .td-po { position: absolute; pointer-events: none; }
 .td-eb { left: 0; right: 0; top: 100%; height: 7px; transform-origin: top; transform: rotateX(-90deg); border-top: 1px solid rgb(244 244 237 / 0.55); border-radius: 0 0 4px 4px; background: linear-gradient(#26262b, #0e0e10); }
 .td-el { top: 0; bottom: 0; right: 100%; width: 7px; transform-origin: right; transform: rotateY(-90deg); border-right: 1px solid rgb(244 244 237 / 0.3); background: linear-gradient(to left, #26262b, #0e0e10); }
-.td-po { width: 1px; height: calc(var(--gap, 0px) * var(--dz, 1)); transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(rgb(244 244 237 / 0.45), rgb(244 244 237 / 0.1)); }
+/* (A post is longer than any gap and shrunk to it: stretched, it'd be drawn too wide and come out faint.) */
+.td-po { width: 1px; height: 800px; transform-origin: top; transform: rotateX(-90deg) scaleY(calc(var(--gap, 0) * var(--dz, 1) / 800)); background: linear-gradient(rgb(244 244 237 / 0.45), rgb(244 244 237 / 0.1)); }
 .td-plate.is-pin > .td-face { border-color: var(--ac2); }
 
 /* A layer the data names, drawn as a working piece of the product (Stack's LayerFace), over its nameplate. */
