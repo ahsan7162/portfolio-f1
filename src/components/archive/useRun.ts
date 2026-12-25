@@ -5,6 +5,7 @@ import type { Teardown } from '@/content/teardown';
 import { twoDigits as nn } from '@/lib/format';
 import { ensureGsap, gsap } from '@/motion/gsap';
 import { motionEnabled } from '@/motion/prefs';
+import { swipeSteps } from '@/motion/swipeSteps';
 import type { SceneApi } from './scene';
 
 const N = RUN.length;
@@ -128,11 +129,20 @@ export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(
       clearTimeout(timer);
       timer = window.setTimeout(() => { settled = true; goal = -1; if (!held && live >= 0) draw(live); }, 140);
     };
-    const go = (i: number) => el.scrollTo({ top: i * R, behavior: motion ? 'smooth' : 'auto' });
+    // A swipe (swipeSteps) eases to its row by script, with the snap off until it's there.
+    let glide: gsap.core.Tween | undefined;
+    const drop = () => { glide?.kill(); el.style.scrollSnapType = ''; };
+    const go = (i: number) => { drop(); el.scrollTo({ top: i * R, behavior: motion ? 'smooth' : 'auto' }); };
+    const ease = (i: number) => {
+      goal = Math.max(0, Math.min(N - 1, i));
+      const y = { v: el.scrollTop };
+      ctx.add(() => { glide = gsap.to(y, { v: rows[goal].offsetTop - rows[0].offsetTop, duration: motion ? 0.8 : 0, ease: 'power2.out',
+        onUpdate: () => { el.scrollTop = y.v; }, onComplete: () => { el.scrollTop = y.v; drop(); } }); });
+    };
     // A trackpad's swipe runs on (inertia) long after it starts, and the snap alone would let it run several rows:
     // the wheel steps a row a gesture, a new gesture after a pause in its events (160 ms, as the project page), at
     // once even mid-step (on from the row that step is headed for). A stalled frame held the events back, so its
-    // time isn't the hand's pause (rAF watches for stalls while the wheel turns). Keys and swipes step on the snap.
+    // time isn't the hand's pause (rAF watches for stalls while the wheel turns). Keys step on the snap.
     let goal = -1, last = -1e9, armed = false, tickAt = 0, stall = [0, 0], beat = 0, turned = 0;
     const tick = () => {
       const now = performance.now();
@@ -156,6 +166,12 @@ export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('wheel', onWheel, { passive: false });
+    const offSwipe = swipeSteps(el, {
+      off: () => held,
+      at: () => (goal >= 0 ? goal : cur),
+      hold: from => { glide?.kill(); goal = from; el.style.scrollSnapType = 'none'; },
+      go: ease,
+    });
     const ro = new ResizeObserver(() => {
       R = rows[0].offsetHeight;
       if (!held && settled && live >= 0) { unlead(); draw(live); }
@@ -164,7 +180,7 @@ export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(
 
     ctl.current = {
       activate,
-      hold: () => { held = true; unlead(); finish(); },
+      hold: () => { held = true; drop(); unlead(); finish(); },
       land: i => {
         held = true;
         unlead();
@@ -190,6 +206,8 @@ export function useRun(within: RefObject<HTMLElement | null>, boxes: RefObject<(
       ctl.current = null;
       el.removeEventListener('scroll', onScroll);
       el.removeEventListener('wheel', onWheel);
+      offSwipe();
+      drop();
       cancelAnimationFrame(beat);
       ro.disconnect();
       clearTimeout(timer);

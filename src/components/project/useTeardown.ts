@@ -4,6 +4,7 @@ import type { Teardown } from '@/content/teardown';
 import { digitRoll } from '@/motion/digitRoll';
 import { ensureGsap, gsap, ScrollTrigger } from '@/motion/gsap';
 import { motionEnabled } from '@/motion/prefs';
+import { swipeSteps } from '@/motion/swipeSteps';
 import { EASE } from '@/motion/tokens';
 
 const clamp = gsap.utils.clamp(0, 1);
@@ -261,7 +262,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     // runs across the chapters' stretch of it.
     let forced: number | null = null;
     // The stepper's state (below): the run's trigger, a step under way and the stop it's headed for, the wheel's last event.
-    let runST: ScrollTrigger | undefined, busy = false, goal = 0, last = -1e9, armed = false, ty = 0, settle = 0;
+    let runST: ScrollTrigger | undefined, busy = false, goal = 0, last = -1e9, armed = false, settle = 0, glideTw: gsap.core.Tween | undefined;
     // The last frame drawn, and the last stall (over 100 ms between frames: draw runs every frame).
     let tickAt = performance.now(), stall = [0, 0];
     const step = (self: ScrollTrigger) => {
@@ -326,13 +327,14 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const to = (i: number, ss = stops()) => {
       i = Math.max(0, Math.min(ss.length - 1, i));
       const from = busy ? goal : nearest(ss);
-      if (i === from && Math.abs(ss[i].y - scroller.scrollTop) < 2) return;
+      if (i === from && Math.abs(ss[i].y - scroller.scrollTop) < 2) { busy = false; return; }
+      glideTw?.kill();
       const inRun = ss[i].f >= 0 && ss[from].f >= 0, y = { v: scroller.scrollTop };
       goal = i; busy = true;
       forced = inRun ? ss[i].f : null;
       if (runST && forced !== null) step(runST);
-      ctx.add(() => gsap.to(y, { v: ss[i].y, duration: motion ? (inRun ? 0.6 : 1.4) : 0, ease: inRun ? 'power3.out' : 'power2.out', overwrite: true,
-        onUpdate: () => { scroller.scrollTop = y.v; }, onComplete: () => { scroller.scrollTop = y.v; busy = false; forced = null; } }));
+      ctx.add(() => { glideTw = gsap.to(y, { v: ss[i].y, duration: motion ? (wide() ? (inRun ? 0.6 : 1.4) : inRun ? 0.9 : 1.8) : 0, ease: inRun ? 'power3.out' : 'power2.out',
+        onUpdate: () => { scroller.scrollTop = y.v; }, onComplete: () => { scroller.scrollTop = y.v; busy = false; forced = null; } }); });
     };
     const stepBy = (d: number) => { const ss = stops(); to((busy ? goal : nearest(ss)) + d, ss); };
     // A trackpad's swipe runs on (inertia) long after it starts: one step a gesture, a new one after a pause, at
@@ -347,9 +349,6 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       last = e.timeStamp;
       if (armed && Math.abs(e.deltaY) >= 4) { armed = false; stepBy(Math.sign(e.deltaY)); }
     };
-    const onStart = (e: TouchEvent) => { ty = e.touches[0].clientY; };
-    const onMove = (e: TouchEvent) => { if (e.touches.length === 1) e.preventDefault(); };
-    const onEnd = (e: TouchEvent) => { const dy = ty - e.changedTouches[0].clientY; if (Math.abs(dy) > 40) stepBy(Math.sign(dy)); };
     const onKey = (e: KeyboardEvent) => {
       const on = e.target as HTMLElement;
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || on.closest?.('input, textarea, select, [contenteditable="true"]')) return;
@@ -366,9 +365,11 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       settle = window.setTimeout(() => { if (!busy) { const ss = stops(); to(nearest(ss), ss); } }, 200);
     };
     scroller.addEventListener('wheel', onWheel, { passive: false });
-    scroller.addEventListener('touchstart', onStart, { passive: true });
-    scroller.addEventListener('touchmove', onMove, { passive: false });
-    scroller.addEventListener('touchend', onEnd);
+    const offSwipe = swipeSteps(scroller, {
+      at: () => (busy ? goal : nearest(stops())),
+      hold: from => { glideTw?.kill(); goal = from; busy = true; forced = null; },
+      go: i => to(i),
+    });
     scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('keydown', onKey);
 
@@ -456,9 +457,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
 
     return () => {
       scroller.removeEventListener('wheel', onWheel);
-      scroller.removeEventListener('touchstart', onStart);
-      scroller.removeEventListener('touchmove', onMove);
-      scroller.removeEventListener('touchend', onEnd);
+      offSwipe();
       scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onKey);
       clearTimeout(settle);
