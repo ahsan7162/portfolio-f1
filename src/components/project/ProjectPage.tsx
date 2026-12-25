@@ -205,7 +205,7 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
         {/* What's next (d6): the next project's stack, apart, waiting to slide in as this one slides off. */}
         <div data-peek className="absolute inset-0 top-11 lg:top-0"><Stack t={next} scenes={peekScenes} /></div>
         {/* The run on phones (d7): the rail as a progress bar, a tick where each chapter starts, the chapter and how far under it. */}
-        <div className="absolute inset-x-0 top-0 h-11 px-5 md:px-10 lg:hidden">
+        <div data-overlay className="absolute inset-x-0 top-0 h-11 px-5 md:px-10 lg:hidden">
           <div className="relative h-3.5">
             <span className="absolute inset-x-0 top-1.5 h-0.5 bg-fg/20" />
             <span data-head className="absolute inset-x-0 top-1.5 h-0.5 origin-left bg-ac2 shadow-[0_0_10px_rgb(255_36_56/0.6)]" style={{ transform: 'scaleX(0)' }} />
@@ -346,7 +346,7 @@ function Body({ t, next, prev, pos, total, onStep, autoplay, els, flipId, sub, b
         </div>
       </nav>
       {/* The thumb row (phones, d7): Prev and Next in reach, what the frame shows between them. */}
-      <nav aria-label="Projects" className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-carbon from-60% to-carbon/0 px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:hidden">
+      <nav data-overlay aria-label="Projects" className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-carbon from-60% to-carbon/0 px-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:hidden">
         <div className="flex h-11 items-center justify-between gap-2 border-t border-line">
           <button type="button" onClick={() => onStep(-1)} className={cn(btn, '-ml-2')} aria-label={`Previous project: ${prev.name}`}>
             <span aria-hidden="true" className="inline-block rotate-180"><Arrow /></span>Prev

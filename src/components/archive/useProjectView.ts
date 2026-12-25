@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { RUN } from '@/content/run';
 import { Flip, gsap } from '@/motion/gsap';
+import { playOnceDrawn } from '@/motion/playOnceDrawn';
 import { motionEnabled } from '@/motion/prefs';
 import { DUR, EASE } from '@/motion/tokens';
 
@@ -80,6 +81,8 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
   const pane = useRef<HTMLDivElement>(null), bg = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
   const big = useRef<HTMLDivElement>(null), info = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const busy = useRef(false);
+  /** What lies over the page (its rail, the thumb row, the leaders): it fades with the page's ground. */
+  const overlays = () => pane.current?.querySelectorAll('[data-overlay]') ?? [];
 
   const open = (i: number) => {
     if (busy.current || view) return;
@@ -91,13 +94,14 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     if (!state) { busy.current = false; return; }
     // Measured before the page's text starts its rise (below), so the name lands where the title rests.
     const name = flyName(tiles.current[i]?.parentElement?.querySelector<HTMLElement>('.run-name'), pane.current?.querySelector<HTMLElement>('#projTitle'), dref.current);
-    const tl = gsap.timeline({ onComplete: () => { name?.land(); busy.current = false; } });
+    const tl = gsap.timeline({ paused: true, onComplete: () => { name?.land(); busy.current = false; } });
     const swing = ctl.current?.handOver?.();
     if (swing) tl.add(swing, 0);
     if (name) tl.add(name.tween, 0);
     tl.add(Flip.from(state, { targets: big.current, scale: true, ...MORPH }), 0)
-      .fromTo(bg.current, { opacity: 0 }, { opacity: 1, duration: DUR.split, ease: EASE.out }, 0)
+      .fromTo([bg.current, ...overlays()], { opacity: 0 }, { opacity: 1, duration: DUR.split, ease: EASE.out }, 0)
       .fromTo([bar.current, info.current], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: DUR.wipe, ease: EASE.out, stagger: 0.06, clearProps: 'transform' }, 0.15);
+    playOnceDrawn(tl);
   };
 
   const close = () => {
@@ -127,7 +131,7 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
       if (name) gsap.set(name, { clearProps: 'visibility' });
       done();
     } })
-      .to([bar.current, info.current, bg.current, ...(pane.current?.querySelectorAll('[data-overlay]') ?? [])], { opacity: 0, duration: 0.25, ease: EASE.in }, 0)
+      .to([bar.current, info.current, bg.current, ...overlays()], { opacity: 0, duration: 0.25, ease: EASE.in }, 0)
       .add(Flip.from(state, { targets: tile, scale: true, ...MORPH }), 0);
     if (fly) tl.add(fly.tween, 0);
   };
@@ -142,10 +146,10 @@ export function useProjectView(dref: RefObject<HTMLDivElement | null>, { tiles, 
     gsap.to([big.current, info.current], { x: -40 * d, opacity: 0, duration: 0.2, ease: EASE.in, onComplete: () => {
       flushSync(() => setView(next));
       if (pane.current) pane.current.scrollTop = 0;
-      gsap.fromTo([big.current, info.current], { x: 60 * d, opacity: 0 }, {
-        x: 0, opacity: 1, duration: DUR.split, ease: EASE.out, stagger: 0.05, clearProps: 'transform',
+      playOnceDrawn(gsap.fromTo([big.current, info.current], { x: 60 * d, opacity: 0 }, {
+        x: 0, opacity: 1, duration: DUR.split, ease: EASE.out, stagger: 0.05, clearProps: 'transform', paused: true,
         onComplete: () => { busy.current = false; },
-      });
+      }));
     } });
   };
 

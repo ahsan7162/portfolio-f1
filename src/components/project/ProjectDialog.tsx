@@ -6,6 +6,7 @@ import { projects, type Breakdown } from '@/content/data';
 import { teardownOf } from '@/content/teardown';
 import { trapTab } from '@/lib/focus';
 import { gsap } from '@/motion/gsap';
+import { playOnceDrawn } from '@/motion/playOnceDrawn';
 import { motionEnabled } from '@/motion/prefs';
 import { DUR, EASE } from '@/motion/tokens';
 import { ProjectPage, type PageEls } from './ProjectPage';
@@ -36,10 +37,10 @@ export default function ProjectDialog({ sel, ...frame }: DialogProps & { sel: Br
     gsap.to([big.current, info.current], { x: -40 * d, opacity: 0, duration: 0.2, ease: EASE.in, onComplete: () => {
       flushSync(() => setI(v => (v + d + N) % N));
       top();
-      gsap.fromTo([big.current, info.current], { x: 60 * d, opacity: 0 }, {
-        x: 0, opacity: 1, duration: DUR.split, ease: EASE.out, stagger: 0.05, clearProps: 'transform,opacity',
+      playOnceDrawn(gsap.fromTo([big.current, info.current], { x: 60 * d, opacity: 0 }, {
+        x: 0, opacity: 1, duration: DUR.split, ease: EASE.out, stagger: 0.05, clearProps: 'transform,opacity', paused: true,
         onComplete: () => { busy.current = false; },
-      });
+      }));
     } });
   };
   const stepRef = useRef(step);
