@@ -167,7 +167,7 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const at = host.querySelector<HTMLElement>(pin.el)!;
       return { on: [host], at: [at], dot: at, point: true };
     };
-    const restores: (() => void)[] = [], plays = new Map<HTMLElement, gsap.core.Timeline>();
+    const restores: (() => void)[] = [], plays = new Map<HTMLElement, gsap.core.Animation>();
     let active = -1, beamOn = false;
     const ctx = gsap.context(() => {}, el);
 
@@ -224,10 +224,11 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
       const tl = gsap.timeline();
       plays.set(f, tl);
       tl.set(f, { opacity: 1 }, 0)
-        .fromTo(f.querySelectorAll('[data-in]'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: EASE.out, stagger: 0.07 }, 0.1);
+        .fromTo(f.querySelectorAll('[data-in]'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: EASE.out, stagger: 0.07 }, wide() ? 0.1 : 0);
       f.querySelectorAll<HTMLElement>('[data-w]').forEach((w, k) => {
-        const at = 0.3 + k * 0.1;
-        if (/^[~\d]/.test(w.dataset.rollText ?? w.textContent ?? '')) { const r = digitRoll(w, { timeline: tl, at }); if (r) restores.push(r); }
+        // On phones a number rises as the words do, and at once: its rolling digits are tall layers, and flash by.
+        const at = (wide() ? 0.3 : 0) + k * 0.1;
+        if (wide() && /^[~\d]/.test(w.dataset.rollText ?? w.textContent ?? '')) { const r = digitRoll(w, { timeline: tl, at }); if (r) restores.push(r); }
         else tl.fromTo(w, { yPercent: 105 }, { yPercent: 0, duration: 1.1, ease: EASE.out }, at);
       });
       const q = (s: string) => f.querySelectorAll(s);
@@ -239,17 +240,19 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const hide = (f: HTMLElement) => {
       plays.get(f)?.kill();
       // Out at once (an out ease): the new frame's number lands where the old one stood.
-      if (motion) ctx.add(() => gsap.to(f, { opacity: 0, duration: 0.2, ease: EASE.out }));
+      if (motion) ctx.add(() => { plays.set(f, gsap.to(f, { opacity: 0, duration: 0.2, ease: EASE.out })); });
       else f.style.opacity = '0';
     };
 
     // The frames shown (the overview is desktop's), and the one on the screen.
-    let shown: HTMLElement[] = [], cur = -1;
+    let shown: HTMLElement[] = [], cur = -1, left: HTMLElement | undefined;
     const show = (k: number) => {
       if (k === cur) return;
-      const was = shown[cur], f = shown[k];
+      const was = shown[cur] ?? left, f = shown[k];
       cur = k;
-      if (was) hide(was);
+      // Out of the run on a phone, its text scrolls off with it.
+      left = f || wide() ? undefined : was;
+      if (was && was !== f && !left) hide(was);
       if (f) { if (motion) reveal(f); else f.style.opacity = '1'; }
       // What's next can be tabbed to only while it's on the screen.
       next.inert = f !== next;
@@ -327,11 +330,12 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     const to = (i: number, ss = stops()) => {
       i = Math.max(0, Math.min(ss.length - 1, i));
       const from = busy ? goal : nearest(ss);
-      if (i === from && Math.abs(ss[i].y - scroller.scrollTop) < 2) { busy = false; return; }
+      if (i === from && Math.abs(ss[i].y - scroller.scrollTop) < 2) { busy = false; forced = null; return; }
       glideTw?.kill();
       const inRun = ss[i].f >= 0 && ss[from].f >= 0, y = { v: scroller.scrollTop };
       goal = i; busy = true;
-      forced = inRun ? ss[i].f : null;
+      // On phones the run's first text is up as the run scrolls in, not once it's there.
+      forced = inRun || (!wide() && ss[i].f >= 0) ? ss[i].f : null;
       if (runST && forced !== null) step(runST);
       ctx.add(() => { glideTw = gsap.to(y, { v: ss[i].y, duration: motion ? (wide() ? (inRun ? 0.6 : 1.4) : inRun ? 0.9 : 1.8) : 0, ease: inRun ? 'power3.out' : 'power2.out',
         onUpdate: () => { scroller.scrollTop = y.v; }, onComplete: () => { scroller.scrollTop = y.v; busy = false; forced = null; } }); });
@@ -367,7 +371,8 @@ export function useTeardown(t: Teardown, root: RefObject<HTMLDivElement | null>,
     scroller.addEventListener('wheel', onWheel, { passive: false });
     const offSwipe = swipeSteps(scroller, {
       at: () => (busy ? goal : nearest(stops())),
-      hold: from => { glideTw?.kill(); goal = from; busy = true; forced = null; },
+      // A chapter's text stays for as long as the finger does.
+      hold: from => { glideTw?.kill(); goal = from; busy = true; const { f } = stops()[from]; forced = f < 0 ? null : f; },
       go: i => to(i),
     });
     scroller.addEventListener('scroll', onScroll, { passive: true });
