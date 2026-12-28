@@ -1,13 +1,13 @@
 // What a playing Jira Board scene adds over the product: Jira tabs crushed into bb's rail, the giant keycap that
 // presses each key, and a note the camera points at. rest() puts every film layer back to its CSS state when the
 // visitor takes over. Elements in, tweens out: the demo keeps every tween, so a take-over lands it on its end.
-import { gsap } from '../motion';
+import { clearAll } from '../motion';
 
 const FILM = '.jbd-cam, .jbd-hand, [data-glow], [data-click], .jbf-tabs, .jbf-tab, .jbf-count, .jbf-railglow, .jbf-note, .jbf-key, .jbf-keylog, .jbd-list-in, .jbd-list .jbd-sec';
 
 /** Every film layer at its CSS rest, the camera flat: the demo is whole the moment the visitor takes over. */
 export function rest(root: Element) {
-  gsap.set(root.querySelectorAll(FILM), { clearProps: 'all' });
+  clearAll(root.querySelectorAll(FILM));
   root.querySelector('.jbf-keylog')?.replaceChildren();
   for (const el of root.querySelectorAll('.jbf-key b, .jbf-key small')) el.textContent = '';
   const n = root.querySelector('.jbf-count b');

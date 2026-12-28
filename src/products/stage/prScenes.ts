@@ -2,7 +2,7 @@
 // state, an end state (what reduced motion shows), and a beat sheet in seconds that moves the camera and the
 // pointer and makes the same changes the controls make. They follow on from each other, and every one ends
 // inside the block's hold (HOLD_SCENE, 8.5 s). rest() puts the film layer back when the visitor takes over.
-import { gsap } from '../motion';
+import { clearAll, gsap } from '../motion';
 import { camera, pointer, type FilmApi } from './film';
 import { CHECKS, KEYS, land, merge, pick, promptKey, push, refocus, send, START, THREADS, type World } from './pr';
 import { PR_PROMPTS } from './prData.gen';
@@ -189,5 +189,5 @@ export const PR_SCENES: PrScene[] = [
 
 /** Every film layer at its CSS rest, the camera flat: the demo is whole the moment the visitor takes over. */
 export function rest(root: Element) {
-  gsap.set(root.querySelectorAll('.prd-cam, .prd-hand, [data-glow], [data-click], .prd-row, .prd-orb, .prd-tile, .prd-new, .prd-pr > *, .prd-tabs, .prd-route li, .prd-move, .prd-thread, .prd-msg-sec, .prd-toast, .prd-banner'), { clearProps: 'all' });
+  clearAll(root.querySelectorAll('.prd-cam, .prd-hand, [data-glow], [data-click], .prd-row, .prd-orb, .prd-tile, .prd-new, .prd-pr > *, .prd-tabs, .prd-route li, .prd-move, .prd-thread, .prd-msg-sec, .prd-toast, .prd-banner'));
 }

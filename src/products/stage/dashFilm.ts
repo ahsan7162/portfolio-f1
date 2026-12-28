@@ -2,7 +2,7 @@
 // as a short film. A camera, the program streaming in, the light line that checks it, parts that grow out
 // of their lines, colour that ripples out from the click, a pulse from Send to the chart, the versions deck.
 // Elements in, tweens out: the demo tracks every tween that touches the dashboard, so a take-over lands it.
-import { gsap } from '../motion';
+import { clearAll, gsap } from '../motion';
 import { build } from './DashView';
 import { box, mid } from './film';
 
@@ -251,7 +251,7 @@ export function sweep(tl: gsap.core.Timeline, win: HTMLElement, t: number) {
 export function rest(root: HTMLElement) {
   const layers = all(root, '.dsd-cam, .dsd-film, .dsd-film *, .dsd-glow, .dsd-hand, .dsd-ring, .dsd-click, .dsd-empty span, .dsd-trace, .dsd-trace-dot, .dsd-ride');
   gsap.killTweensOf(layers);
-  gsap.set(layers, { clearProps: 'all' });
+  clearAll(layers);
   for (const e of all<HTMLElement | SVGElement>(root, '[style*="--rip"]')) e.style.removeProperty('--rip');
   // one frame with no CSS transitions, so nothing eases back from the scene before
   root.classList.add('dsd-cut');

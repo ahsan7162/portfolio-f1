@@ -1,7 +1,7 @@
 // What a playing Markwright scene adds over the product: the Mermaid source typing in while its diagram grows
 // a piece per line, and rest(), which puts every film layer back to its CSS state when the visitor takes over.
 // Elements in, tweens out: the demo keeps every tween, so a take-over lands it on its end.
-import { gsap } from '../motion';
+import { clearAll, gsap } from '../motion';
 
 /**
  * The open Mermaid source types in line by line, and with each line the diagram gains what that line brings in
@@ -35,5 +35,5 @@ export function grow(root: Element, per = 0.45) {
 /** Every film layer at its CSS rest, the camera flat: the demo is whole the moment the visitor takes over. */
 export function rest(root: Element) {
   const film = root.querySelectorAll('.mwd-cam, .mwd-hand, [data-glow], [data-click], .mwd-dg [data-step], .mwd-mm-line, .mwd-dg path');
-  gsap.set(film, { clearProps: 'all' });
+  clearAll(film);
 }

@@ -10,6 +10,16 @@ export { reducedMotion } from '@/motion/reduced';
 export { Flip, gsap, ScrollTrigger, SplitText, useGSAP };
 
 /**
+ * Puts elements back to their stylesheet, all inline styles gone. GSAP does it by writing to and reading back each one
+ * in turn, a layout every time; one it never moved (all of them, as a demo mounts) has only its style to drop.
+ */
+export function clearAll(els: Iterable<Element>) {
+  const moved: Element[] = [];
+  for (const el of els) if (Object.hasOwn(el, '_gsap')) moved.push(el); else el.removeAttribute('style');
+  if (moved.length) gsap.set(moved, { clearProps: 'all' });
+}
+
+/**
  * The motion language in numbers, for GSAP (CSS has the same steps as --t-* in tokens.css). An entrance runs
  * `enter` with `stagger` between items and lands with `ease`; a quick state change runs `quick`. DESIGN.md, Motion.
  */
