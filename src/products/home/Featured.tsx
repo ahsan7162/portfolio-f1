@@ -75,7 +75,8 @@ function Slide({ product, index, active, tally, start, report }: {
   );
 }
 
-export function Featured({ items, total }: { items: Product[]; total: number }) {
+/** `moving`: its scroll motion is set up. It is a step after the section itself, as the page mounts (Home.tsx). */
+export function Featured({ items, total, moving }: { items: Product[]; total: number; moving: boolean }) {
   const root = useRef<HTMLElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
   /** Glides to a product by its place in the list (set while the section is pinned). */
@@ -95,7 +96,7 @@ export function Featured({ items, total }: { items: Product[]; total: number }) 
 
   useGSAP(() => {
     const slides = gsap.utils.toArray<HTMLElement>('.ft-slide');
-    if (!slides.length) return;
+    if (!moving || !slides.length) return;
     const q = (slide: HTMLElement, sel: string) => slide.querySelectorAll(sel);
     const mm = gsap.matchMedia();
 
@@ -187,7 +188,7 @@ export function Featured({ items, total }: { items: Product[]; total: number }) 
         gsap.from(q(slide, '.ft-copy > *, .ft-stage-wrap'), { autoAlpha: 0, y: 34, stagger: 0.07, scrollTrigger: { trigger: slide, start: 'top 78%' } });
       });
     });
-  }, { scope: root, dependencies: [items.length] });
+  }, { scope: root, dependencies: [items.length, moving] });
 
   const goTo = (i: number) => stepTo.current?.(i);
 

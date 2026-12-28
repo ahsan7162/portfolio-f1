@@ -139,7 +139,13 @@ export function App() {
     const leaving = leaves.current;
     // Wait for the display font (the first thing seen is a name set huge), and for the new page: all of it
     // mounted, then its first two frames, so its layout work is done before the curtain starts to move.
-    const settled = pageMounted().then(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    let measured = false;
+    const settled = pageMounted().then(() => {
+      // measured at once: left to the next frame, each new pin and timeline measures for itself, and then the whole page
+      ScrollTrigger.refresh();
+      measured = document.fonts.status === 'loaded';
+      return new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    });
     void Promise.all([Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]), settled]).then(async () => {
       // gone again before this page was shown: the curtain belongs to the next page change now
       if (cancelled || leaves.current !== leaving) return;
@@ -156,9 +162,12 @@ export function App() {
         markSeen(product.slug);
         found = true;
       }
-      covered.current = false;
-      ScrollTrigger.refresh();
+      if (!measured) ScrollTrigger.refresh();
       measureScroll();
+      // that measured the whole page: the lift starts in a task of its own
+      await new Promise(r => setTimeout(r));
+      if (cancelled || leaves.current !== leaving) return;
+      covered.current = false;
       // The page's own entrance starts with the lift, so the two read as one movement. A found name is docked onto the
       // title, so the title skips its own entrance (worked out here, before the page hears it is revealed).
       const dockTo = document.querySelector<HTMLElement>('h1.dt-name');

@@ -16,7 +16,12 @@ import '../../styles/hero-car.css';
 const RUN = 2400;
 const isPart = (v: string | undefined): v is PartId => PARTS.some(p => p.id === v);
 
-export function HeroCar() {
+/**
+ * `parts`: how much of it is there while the page mounts behind the curtain (Home.tsx): the words, then the garage, the
+ * car, and its motion. All of it at once is one long layout.
+ */
+export function HeroCar({ parts }: { parts: number }) {
+  const garage = parts > 1, car = parts > 2, moving = parts > 3;
   const root = useRef<HTMLElement>(null);
   // Two ways to pick a part: pointing at it shows it while the pointer is there; a click (or tap, or
   // the keyboard) keeps it shown. Pointing wins while it lasts.
@@ -36,7 +41,7 @@ export function HeroCar() {
 
   useGSAP(() => {
     const el = root.current;
-    if (!el) return;
+    if (!el || !moving) return;
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const part = (id: PartId) => el.querySelector(`[data-part="${id}"] .hc-in`);
@@ -113,7 +118,7 @@ export function HeroCar() {
 
       return () => { off(); watch.disconnect(); resume.kill(); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave); };
     });
-  }, { scope: root });
+  }, { scope: root, dependencies: [moving] });
 
   /** Which part's fixed hit zone the pointer is over, if any. */
   const zone = (e: { target: EventTarget }) => {
@@ -129,23 +134,23 @@ export function HeroCar() {
       <div className="hc-stage">
         {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer shortcut only: every part has a real button in the label row below */}
         <div className="hc-fit" onPointerOver={overCar} onPointerLeave={() => point(null)} onClick={e => pin(zone(e))}>
-          <Wall><p className="hc-words pp-display" aria-hidden="true">I build.</p></Wall>
-          <Ground />
-          <Rig />
+          {garage && <Wall><p className="hc-words pp-display" aria-hidden="true">I build.</p></Wall>}
+          {garage && <Ground />}
+          {garage && <Rig />}
           <div className="hc-out" aria-hidden="true" />
           <svg className="hc-svg hc-away" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} aria-hidden="true" focusable="false">
             <rect className="hc-rubber" x={AXLE.rear} y="417.4" width={RUN} height="5" />
             <g className="hc-smoke">{[[250, 392, 150, 58], [330, 400, 190, 52], [190, 404, 170, 44], [420, 408, 210, 40], [120, 410, 180, 34]].map(([cx, cy, rx, ry]) => <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#h-air)" />)}</g>
           </svg>
-          <Sheet />
-          <Sketch />
+          {car && <Sheet />}
+          {car && <Sketch />}
           <div className="hc-drive">
-            <Under />
-            <div className="hc-shake"><Body /><Glint /><Wheels /></div>
-            <Over />
+            {car && <Under />}
+            {car && <div className="hc-shake"><Body /><Glint /><Wheels /></div>}
+            {car && <Over />}
           </div>
-          <Leads />
-          <div className="hc-tags">
+          {car && <Leads />}
+          {car && <div className="hc-tags">
             {PARTS.map(p => (
               <Toggle className="hc-tag pp-mono" key={p.id} style={{ '--at': `${(p.at[0] / VIEW.w) * 100}%` } as CSSProperties}
                 pressed={pinned === p.id} data-on={picked === p.id ? '' : undefined}
@@ -155,7 +160,7 @@ export function HeroCar() {
                 <b>{pad(p.layer + 1)}</b>{ME.layers[p.layer].name}
               </Toggle>
             ))}
-          </div>
+          </div>}
         </div>
       </div>
       {/* the garage falls away to the page's black at the edges of the screen */}

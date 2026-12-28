@@ -104,7 +104,11 @@ export function useParts(total: number) {
           // light parts share a task, a heavy one ends it
           const until = performance.now() + 45;
           let i = from;
-          do { const part = i++; flushSync(() => setN(part < total ? part : Infinity)); } while (i <= total && performance.now() < until);
+          do {
+            const part = i++;
+            flushSync(() => setN(part < total ? part : Infinity));
+            void document.documentElement.offsetHeight; // laid out now, so its layout counts as its own time
+          } while (i <= total && performance.now() < until);
           step(i);
         });
       };

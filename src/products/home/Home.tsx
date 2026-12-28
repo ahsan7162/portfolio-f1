@@ -21,18 +21,20 @@ const Room = lazy(() => import('./room/Room').catch(() => ({ default: EmptyRoom 
 const EmptyRoom = () => <div className="rm"><div className="rm-stage" /><div className="rm-bar" /></div>;
 
 export function Home() {
-  const parts = useParts(3);
+  // the hero's words, its garage, its car, its motion; the featured products; the rest; and last the featured products'
+  // motion: its pin moves everything under it, so it is made once that is there
+  const parts = useParts(7);
   // most visits go on to a product: its page's code is here before the tap. If it fails, the link tries again.
   useEffect(() => onTurn(() => { whenIdle(() => { loadPage(productPath(products[0].slug)).catch(() => {}); }, 4000, 1500); }), []);
   return (
     <>
       <SiteHeader />
       <main className="home">
-        <HeroCar />
-        {parts > 1 && <Featured items={products.filter(p => p.featured)} total={products.length} />}
-        {parts > 2 && <Catalogue items={products} />}
+        <HeroCar parts={parts} />
+        {parts > 4 && <Featured items={products.filter(p => p.featured)} total={products.length} moving={parts > 6} />}
+        {parts > 5 && <Catalogue items={products} />}
       </main>
-      {parts > 2 && <>
+      {parts > 5 && <>
         <footer className="ftr">
           <RoomSlot />
           <div className="ftr-base pp-mono">
