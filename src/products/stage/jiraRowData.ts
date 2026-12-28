@@ -35,6 +35,7 @@ export const ROW_STATES = {
   parent: ['Its epic', 'Via a parent, on a board'],
   status: [...ROW_STATUS],
   priority: [...ROW_PRIORITY],
-  age: ROW_AGES.map(ageOf),
+  // written out, not worked out: every products page loads this, and the first date a page formats is slow (jira.test.ts checks them)
+  age: ['5m', '3h', '36d', 'Apr 18', 'Apr 2025'],
 } satisfies Record<string, string[]>;
 export type RowPart = keyof typeof ROW_STATES;
