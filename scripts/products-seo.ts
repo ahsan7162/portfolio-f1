@@ -1,7 +1,7 @@
 // Gives every products URL its own HTML file after the build: its own title, description, canonical,
 // link-preview tags and structured data, and its words as plain HTML inside #root. A crawler that
 // runs no JavaScript reads the page from that; in a browser the app replaces it as soon as it starts.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { products } from '../src/products/data';
 import { HOME, productPath } from '../src/products/paths';
@@ -121,7 +121,27 @@ function productData(p: Product, m: PageMeta, site: string, url: string, builtAt
   ];
 }
 
-function page(shell: string, m: PageMeta, site: string, graph: object[], root: string) {
+type Manifest = Record<string, { file: string; imports?: string[]; css?: string[] }>;
+/** The tags that fetch a page's own chunk (src/products/load.ts) with the shell's, not after it: its styles, and it and what it imports. What the shell already asks for is left out. */
+function preloads(manifest: Manifest, entry: string, shell: string) {
+  const files = new Set<string>(), css = new Set<string>();
+  const add = (key: string) => {
+    const chunk = manifest[key];
+    if (!chunk) throw new Error(`products-seo: ${key} is not in the build's manifest`);
+    if (files.has(chunk.file)) return;
+    files.add(chunk.file);
+    chunk.imports?.forEach(add);
+    chunk.css?.forEach(f => css.add(f));
+  };
+  add(entry);
+  const fresh = (f: string) => !shell.includes(f);
+  return [
+    ...[...files].filter(fresh).map(f => `<link rel="modulepreload" crossorigin href="/${f}">`),
+    ...[...css].filter(fresh).map(f => `<link rel="stylesheet" crossorigin href="/${f}">`),
+  ].join('\n    ');
+}
+
+function page(shell: string, m: PageMeta, site: string, graph: object[], root: string, links = '') {
   const url = site + m.path;
   const tags = [
     `<meta name="robots" content="${m.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}" />`,
@@ -143,7 +163,7 @@ function page(shell: string, m: PageMeta, site: string, graph: object[], root: s
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(m.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${esc(m.description)}" />`)
-    .replace('</head>', () => `  ${tags}\n  </head>`)
+    .replace('</head>', () => `  ${links}\n    ${tags}\n  </head>`)
     // Without JavaScript nothing lifts the curtain, so it is not shown.
     .replace('<div id="root"></div>', () => `<div id="root">${root}</div>\n    <noscript><style>.pp-curtain{display:none}</style></noscript>`)
     // A product's file sits one folder deeper than the shell, so its assets are addressed from the root.
@@ -154,11 +174,14 @@ function page(shell: string, m: PageMeta, site: string, graph: object[], root: s
 export function writeProductPages(dist: string, site: string, builtAt: string) {
   const shell = readFileSync(resolve(dist, 'products/index.html'), 'utf8');
   for (const slot of ['</head>', '<div id="root"></div>']) if (!shell.includes(slot)) throw new Error(`products-seo: ${slot} missing from products/index.html`);
-  writeFileSync(resolve(dist, 'products/index.html'), page(shell, homeMeta, site, homeData(site, site + HOME, builtAt), homeBody()));
+  const manifest = JSON.parse(readFileSync(resolve(dist, '.vite/manifest.json'), 'utf8')) as Manifest;
+  rmSync(resolve(dist, '.vite'), { recursive: true });
+  const [home, detail] = ['home/Home', 'detail/Detail'].map(f => preloads(manifest, `src/products/${f}.tsx`, shell));
+  writeFileSync(resolve(dist, 'products/index.html'), page(shell, homeMeta, site, homeData(site, site + HOME, builtAt), homeBody(), home));
   for (const p of products) {
     const m = productMeta(p);
     mkdirSync(resolve(dist, 'products', p.slug), { recursive: true });
-    writeFileSync(resolve(dist, 'products', p.slug, 'index.html'), page(shell, m, site, productData(p, m, site, site + m.path, builtAt), productBody(p)));
+    writeFileSync(resolve(dist, 'products', p.slug, 'index.html'), page(shell, m, site, productData(p, m, site, site + m.path, builtAt), productBody(p), detail));
   }
   // the design system's page, and the playground (its own entry, a folder deeper: its assets from the root too)
   mkdirSync(resolve(dist, 'products/system'), { recursive: true });

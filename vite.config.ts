@@ -61,6 +61,8 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { port: 5174, strictPort: true },
   build: {
+    // which files each products page needs, for its HTML to preload (scripts/products-seo.ts, which deletes it after)
+    manifest: true,
     rollupOptions: {
       // Two pages: the portfolio, and the products section with its own look and bundle.
       input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), products: fileURLToPath(new URL('./products/index.html', import.meta.url)), playground: fileURLToPath(new URL('./products/playground/index.html', import.meta.url)) },

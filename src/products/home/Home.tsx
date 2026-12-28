@@ -1,9 +1,11 @@
 // The main page: the introduction, the featured products, then the whole catalogue.
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import { whenIdle } from '../../lib/idle';
-import { useParts } from '../arrive';
+import { onTurn, useParts } from '../arrive';
 import { BackToTop } from '../BackToTop';
 import { products } from '../data';
+import { loadPage } from '../load';
+import { productPath } from '../router';
 import { Catalogue } from './Catalogue';
 import { Featured } from './Featured';
 import { SiteHeader } from './Header';
@@ -19,6 +21,8 @@ const EmptyRoom = () => <div className="rm"><div className="rm-stage" /><div cla
 
 export function Home() {
   const parts = useParts(3);
+  // most visits go on to a product: its page's code is here before the tap. If it fails, the link tries again.
+  useEffect(() => onTurn(() => { whenIdle(() => { loadPage(productPath(products[0].slug)).catch(() => {}); }, 4000, 1500); }), []);
   return (
     <>
       <SiteHeader />

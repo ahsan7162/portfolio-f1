@@ -65,6 +65,7 @@ src/products/
   main.tsx                       mounts <App />, loads styles/base.css (which loads styles/tokens.css first)
   App.tsx                        the shell: route, smooth scroll, the page-change curtain
   router.tsx                     /products and /products/<slug>; Link, navigate
+  load.ts                        the list and a product page, each its own chunk, fetched before it is shown
   data.ts                        EVERY PRODUCT. The only file you touch to add one.
   types.ts                       Product, Kind, StageKind, Media, and the Block union
   lifts.ts                       the bb Dashboards turntable's six screens taken apart: what climbs out of each frame and how it moves
@@ -839,6 +840,7 @@ Things an agent will hit. Fix the one you need, as part of the work that needs i
 - **Store buttons are disabled.** `StoreButtons` in `blocks/shared.tsx` has no URLs to link; for now they say Coming soon (a tip, and hidden words for a screen reader). When a real app ships, add the store links to the `get` block's `stores` variant and link them.
 - **Films have no captions.** The `film` block has no captions track. Add an optional captions path when a film has speech.
 - **Only PR Dashboard has a finish on the featured stage** (the flood and the All clear stamp). It is tied to `stage === 'pr-demo'` in `Featured.tsx`. A second demo with an ending should turn that into something the demo reports, not a second special case.
+- **A page's code and styles are its own.** The list (`home/`) and a product page (`detail/`) are separate chunks (`load.ts`), and each page's HTML preloads the one it needs (`products-seo.ts`, from Vite's manifest). So a stylesheet a component uses has to be imported by that component or its page: `/products/system` imports `blocks-content.css` for the chips it borrows.
 - **Nothing sets up the whole page in one task.** Read and write in turn is how GSAP starts a tween, and each turn is a layout, so a long page set up at once held the browser for a second on a phone. Pages mount in parts (`useParts`), blocks set up in turns (`onReveal` with an element), a live dashboard builds in its turn among them (`DashView.tsx`), so none builds mid-scroll, and `clearAll()` (`motion.ts`) resets a demo's film without GSAP touching what it never moved.
 - **One demo is still in the products bundle.** The Jira Board, OpenUI, Markwright and PR Dashboard demos are their own chunks, each behind a placeholder of its exact size (`Stage.tsx`). Any products page fetches the Jira chunk once it is idle. The OpenUI kit is fetched by its own page and by the main page, at load, because the featured section mounts every featured stage, OpenUI's among them; other product pages never load it. Mounting a featured stage only as it nears the screen would keep the kit off the main page too. The bb Dashboards demo sizes itself by its content, so an empty box would jump when it arrives; and the Dashboards and Markwright kits are also used by live screens (`dash:*`, `md:tpl-*`) that `live.tsx` imports directly, so they stay in the bundle either way.
 - **The Jira Board demo's panes do not scroll by wheel**, for the same reason as Markwright's: it keeps the ring and an open menu in view itself.
@@ -872,7 +874,7 @@ Then **every block, live**, in one frame (`system/BlockFrame.tsx`): a list of ev
 
 Nothing on it is typed in by hand. It reads `tokens.css` itself (`styles/tokenList.ts`, the same reader the tests use), `OFF_SCALE` (`styles/offScale.ts`), `MOTION` and `CATALOG`, so a token added or removed shows on the page at once. A token's note is the comment on its line in `tokens.css`, or the comment line above it; its family is the `/* ---- Name ---- */` heading it sits under. Keep both when you add a token.
 
-It is lazy-loaded (its own chunk), prerendered by `scripts/products-seo.ts` and in the sitemap. `system` and `playground` are reserved paths (`RESERVED` in `router.tsx`); a product can never have either as its slug.
+It is lazy-loaded (its own chunk), prerendered by `scripts/products-seo.ts` and in the sitemap. `system` and `playground` are reserved paths (`RESERVED` in `paths.ts`); a product can never have either as its slug.
 
 ---
 

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { brandVars } from './brand';
 import { products } from './data';
 import { LIFTS } from './lifts';
-import { parseRoute, RESERVED } from './router';
+import { parseRoute, RESERVED } from './paths';
 
 void test('routes: /products is the main page, /products/<slug> a product', () => {
   assert.deepEqual(parseRoute('/products'), { page: 'home' });

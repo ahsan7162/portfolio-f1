@@ -8,6 +8,7 @@ import { gsap, MOTION, reducedMotion } from '../motion';
 import { One } from '../detail/blocks';
 import { ACME, CATALOG, sampleSource, type BlockType } from '../playground/catalog';
 import type { Product } from '../types';
+import '../styles/detail.css';
 import '../styles/system.css';
 
 export type FrameMsg =

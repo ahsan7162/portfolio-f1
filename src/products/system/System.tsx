@@ -14,6 +14,7 @@ import { ACME, CATALOG } from '../playground/catalog';
 import { OFF_SCALE } from '../styles/offScale';
 import tokensCss from '../styles/tokens.css?raw';
 import { parseTokens, type Token } from '../styles/tokenList';
+import '../styles/blocks-content.css';
 import '../styles/detail.css';
 import '../styles/frames.css';
 import '../styles/system.css';
