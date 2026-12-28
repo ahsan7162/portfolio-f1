@@ -1,6 +1,6 @@
 // A product's own page: the furniture (top bar, hero, next product) around the blocks the product lists.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { onReveal, takeDocked } from '../arrive';
+import { onReveal, takeDocked, useParts } from '../arrive';
 import { BackToTop } from '../BackToTop';
 import { brandVars } from '../brand';
 import { products } from '../data';
@@ -30,6 +30,8 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   const nextRef = useRef<HTMLSpanElement>(null);
   const jump = useRef<HTMLDivElement>(null);
   const [copied, copy] = useCopy();
+  // the hero first, then a block at a time
+  const parts = useParts(1 + product.blocks.length), whole = parts > product.blocks.length;
 
   useFit(nameRef, 36);
   useDock(root, nameRef, product.slug);
@@ -74,10 +76,11 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   // Blocks set up their triggers top to bottom as the page is revealed, so they are already in page
   // order. Once the curtain is up, measure everything once more (fonts, fitted names, images).
   useEffect(() => {
+    if (!whole) return;
     let t = 0;
-    const cancel = onReveal(() => { t = window.setTimeout(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); }, 650); });
+    const cancel = onReveal(() => { t = window.setTimeout(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); }, 650); }, nextRef.current ?? undefined);
     return () => { cancel(); clearTimeout(t); };
-  }, []);
+  }, [whole]);
 
   const kind = KINDS[product.kind];
   const total = products.length;
@@ -120,11 +123,12 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
     return () => document.documentElement.classList.remove('dt-bars');
   }, []);
   useGSAP(() => {
+    if (!whole) return;
     const labelled = new Set(outline.map(o => o.place));
     const tops = [...(root.current?.querySelectorAll('.dt-blocks > .dt-block') ?? [])].map(el => ScrollTrigger.create({ trigger: el, start: 'top 50%' }));
     const mark = (y: number) => setHere(tops.reduce((h, st, place) => (labelled.has(place) && st.start <= y ? place : h), -1));
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => mark(self.scroll()), onRefresh: self => mark(self.scroll()) });
-  }, { scope: root, dependencies: [product.slug] });
+  }, { scope: root, dependencies: [product.slug, whole] });
 
   return (
     <div className="dt pp-branded" ref={root} style={brandVars(product.brand)}>
@@ -204,7 +208,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         </div>
       </header>
 
-      {blocks ?? <Blocks product={product} />}
+      {blocks ?? <Blocks product={product} upTo={whole ? undefined : parts - 1} />}
       </main>
 
       {/* The outline as a bar per section at the right edge, standing in for the scrollbar on wide screens (see detail.css). */}

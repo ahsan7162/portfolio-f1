@@ -127,10 +127,11 @@ export function listed(blocks: Block[]) {
   return blocks.map((block, i) => ({ block, key: `${i}-${block.type}`, label: 'label' in block && block.label ? block.label : undefined }));
 }
 
-export const Blocks = memo(function Blocks({ product }: { product: Product }) {
+/** `upTo`: only the first so many, while the page mounts behind the curtain. What follows them is kept far down: near the screen it would shift as the rest arrive, and its lazy picture would load. */
+export const Blocks = memo(function Blocks({ product, upTo }: { product: Product; upTo?: number }) {
   return (
-    <div className="dt-blocks">
-      {listed(product.blocks).map(it => <One key={it.key} block={it.block} product={product} />)}
+    <div className="dt-blocks" style={upTo === undefined ? undefined : { minHeight: 5000 }}>
+      {listed(product.blocks).slice(0, upTo).map(it => <One key={it.key} block={it.block} product={product} />)}
     </div>
   );
 });

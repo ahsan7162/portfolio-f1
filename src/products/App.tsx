@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Vitals } from '@/components/Vitals';
 import { startLenis } from '@/motion/lenis';
-import { markCovered, markRevealed, setDocked } from './arrive';
+import { markCovered, markRevealed, pageMounted, setDocked } from './arrive';
 import { brandVars } from './brand';
 import { Cursor } from './Cursor';
 import { products } from './data';
@@ -15,7 +15,7 @@ import { openFromIcon } from './iconOpen';
 import { pixelClear, pixelCover } from './pixelCurtain';
 import { dockName, dockTarget, startNoise, type Noise } from './noisePlay';
 import { onLeave, parseRoute, usePath } from './router';
-import { focusOn, scrollToEl, scrollToY, setLenis, wheelGate } from './scroll';
+import { focusOn, measureScroll, scrollToEl, scrollToY, setLenis, wheelGate } from './scroll';
 import { PLUGIN_ICON_NAMES, type PluginIconName } from './stage/names';
 import { PluginIcon } from './stage/pluginIcons';
 import './styles/shell.css';
@@ -129,14 +129,17 @@ export function App() {
   useLayoutEffect(() => {
     document.title = (product ? productMeta(product) : route.page === 'system' ? systemMeta : homeMeta).title;
     scrollToY(covered.current ? 0 : scrollAt.get(path) ?? 0, true);
-    const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
-    if (!covered.current) { markRevealed(); return () => cancelAnimationFrame(refresh); }
+    if (!covered.current) {
+      const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
+      markRevealed();
+      return () => cancelAnimationFrame(refresh);
+    }
     let lift: gsap.core.Animation | undefined;
     let cancelled = false;
     const leaving = leaves.current;
-    // Wait for the display font (the first thing seen is a name set huge), then for the new page's
-    // first two frames, so its layout work is done before the curtain starts to move.
-    const settled = new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    // Wait for the display font (the first thing seen is a name set huge), and for the new page: all of it
+    // mounted, then its first two frames, so its layout work is done before the curtain starts to move.
+    const settled = pageMounted().then(() => new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
     void Promise.all([Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]), settled]).then(async () => {
       // gone again before this page was shown: the curtain belongs to the next page change now
       if (cancelled || leaves.current !== leaving) return;
@@ -155,6 +158,7 @@ export function App() {
       }
       covered.current = false;
       ScrollTrigger.refresh();
+      measureScroll();
       // The page's own entrance starts with the lift, so the two read as one movement. A found name is docked onto the
       // title, so the title skips its own entrance (worked out here, before the page hears it is revealed).
       const dockTo = document.querySelector<HTMLElement>('h1.dt-name');
@@ -170,6 +174,7 @@ export function App() {
       // set up their pins, so measure again first.
       if (window.location.hash) {
         ScrollTrigger.refresh();
+        measureScroll();
         scrollToEl(document.getElementById(window.location.hash.slice(1)), 24, true);
       }
       // A found name flies onto the page title instead, and the curtain fades around it (the board's "settle").
@@ -182,7 +187,7 @@ export function App() {
             : gsap.to(curtain.current, { yPercent: -100, duration: 0 });
       lifting.current = lift;
     });
-    return () => { cancelled = true; cancelAnimationFrame(refresh); lift?.kill(); };
+    return () => { cancelled = true; lift?.kill(); };
   }, [path, product, route.page]);
 
   return (

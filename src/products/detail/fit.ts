@@ -1,5 +1,6 @@
 // Fits a line of display type to its box: the font-size is set so the text fills the width exactly.
 import { useLayoutEffect, type RefObject } from 'react';
+import { isRevealed } from '../arrive';
 import { ScrollTrigger } from '../motion';
 
 /**
@@ -37,7 +38,8 @@ export function useFit(ref: RefObject<HTMLElement | null>, maxVh = Infinity) {
     void document.fonts.ready.then(() => {
       if (!live) return;
       fit(true);
-      ScrollTrigger.refresh();
+      // still under the curtain: it measures everything before it lifts
+      if (isRevealed()) ScrollTrigger.refresh();
     });
     return () => { live = false; ro.disconnect(); };
   }, [ref, maxVh]);

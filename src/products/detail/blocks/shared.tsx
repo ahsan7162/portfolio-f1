@@ -123,7 +123,7 @@ export function useBlockMotion(scope: RefObject<HTMLElement | null>, setup?: (m:
         }
         undo = setup?.(m);
       });
-      const cancel = onReveal(() => run());
+      const cancel = onReveal(() => run(), root);
       return () => { cancel(); if (undo) undo(); };
     });
     return () => mm.revert();

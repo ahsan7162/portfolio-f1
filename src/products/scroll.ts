@@ -4,6 +4,9 @@ import type Lenis from 'lenis';
 let lenis: Lenis | null = null;
 export function setLenis(l: Lenis | null) { lenis = l; }
 
+/** Tells the smooth scroller how tall the page is now. It notices by itself, but a moment late, and holds a jump to the old height until then. */
+export const measureScroll = () => lenis?.resize();
+
 /** Holds the page still (a dialog is open over it), or lets it scroll again. */
 export function holdScroll(on: boolean) {
   if (on) lenis?.stop();

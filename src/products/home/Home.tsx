@@ -1,6 +1,7 @@
 // The main page: the introduction, the featured products, then the whole catalogue.
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import { whenIdle } from '../../lib/idle';
+import { useParts } from '../arrive';
 import { BackToTop } from '../BackToTop';
 import { products } from '../data';
 import { Catalogue } from './Catalogue';
@@ -17,23 +18,26 @@ const Room = lazy(() => import('./room/Room').catch(() => ({ default: EmptyRoom 
 const EmptyRoom = () => <div className="rm"><div className="rm-stage" /><div className="rm-bar" /></div>;
 
 export function Home() {
+  const parts = useParts(3);
   return (
     <>
       <SiteHeader />
       <main className="home">
         <HeroCar />
-        <Featured items={products.filter(p => p.featured)} total={products.length} />
-        <Catalogue items={products} />
+        {parts > 1 && <Featured items={products.filter(p => p.featured)} total={products.length} />}
+        {parts > 2 && <Catalogue items={products} />}
       </main>
-      <footer className="ftr">
-        <RoomSlot />
-        <div className="ftr-base pp-mono">
-          <span>Built by Muhammad Ahsan</span>
-          <span><a href="/">Portfolio ↗</a></span>
-        </div>
-      </footer>
-      {/* from the catalogue on: over the featured screen it would sit on the tally and the strip */}
-      <BackToTop from="#all" />
+      {parts > 2 && <>
+        <footer className="ftr">
+          <RoomSlot />
+          <div className="ftr-base pp-mono">
+            <span>Built by Muhammad Ahsan</span>
+            <span><a href="/">Portfolio ↗</a></span>
+          </div>
+        </footer>
+        {/* from the catalogue on: over the featured screen it would sit on the tally and the strip */}
+        <BackToTop from="#all" />
+      </>}
     </>
   );
 }
