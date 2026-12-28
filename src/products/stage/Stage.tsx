@@ -1,6 +1,7 @@
 // The stage shows a product the way its kind calls for: a live demo, phones, or a browser.
 import { lazy, Suspense } from 'react';
 import { whenIdle } from '../../lib/idle';
+import { afterEntrance } from '../arrive';
 import type { DemoProps, Media, Product, StageKind } from '../types';
 import { DashDemo } from './DashDemo';
 import { BrowserFrame, PhoneFrame, Shot, WindowFrame } from './Frames';
@@ -13,23 +14,23 @@ import '../styles/usage-demo.css';
 
 // The Jira Board demo and its invented site load on their own, on idle, so the other pages don't carry them.
 const loadJira = () => import('./JiraDemo');
-const JiraDemo = lazy(() => loadJira().then((m) => ({ default: m.JiraDemo })));
+const JiraDemo = lazy(afterEntrance(() => loadJira().then((m) => ({ default: m.JiraDemo }))));
 if (typeof window !== 'undefined') whenIdle(() => void loadJira(), 10000, 1500);
 /** The panel's own box while its code loads, sized by the same stylesheet, so nothing moves when it arrives. */
 const JiraHold = () => <div className="jbd" aria-hidden="true"><div className="jbd-cam"><div className="jbd-win" /></div></div>;
 
 // The OpenUI demo carries the drawing kit, the heaviest code on these pages: it loads on its own, behind a
 // placeholder of exactly its size (stage.css), so nothing moves when it arrives.
-const OpenUiDemo = lazy(() => import('./OpenUiDemo'));
+const OpenUiDemo = lazy(afterEntrance(() => import('./OpenUiDemo')));
 const OUI_HOLD = <div className="oud" aria-hidden="true"><div className="oud-cam"><div className="oud-win" /></div></div>;
 
 // A demo whose window has a fixed size loads on its own, after the page: the placeholder is that window, empty.
 // (Demos sized by their content stay in the bundle: an empty box would jump when they arrive.)
-const MdDemo = lazy(() => import('./MdDemo').then(m => ({ default: m.MdDemo })));
+const MdDemo = lazy(afterEntrance(() => import('./MdDemo').then(m => ({ default: m.MdDemo }))));
 const MD_HOLD = <div className="mwd"><div className="mwd-cam"><div className="mwd-win" /></div></div>;
-const PrDemo = lazy(() => import('./PrDemo').then(m => ({ default: m.PrDemo })));
+const PrDemo = lazy(afterEntrance(() => import('./PrDemo').then(m => ({ default: m.PrDemo }))));
 const PR_HOLD = <div className="prd"><div className="prd-cam"><div className="prd-win" /></div></div>;
-const UsageDemo = lazy(() => import('./UsageDemo').then(m => ({ default: m.UsageDemo })));
+const UsageDemo = lazy(afterEntrance(() => import('./UsageDemo').then(m => ({ default: m.UsageDemo }))));
 const USAGE_HOLD = <div className="ued"><div className="ued-win" /><div className="ued-week" /></div>;
 
 /** What a live demo's number counts, as two short lines. A demo without an entry shows no number. */

@@ -1,5 +1,6 @@
 // Live screens: screens drawn in code, looked up by the name a block's `media` gives.
 import { lazy, Suspense, type ComponentType } from 'react';
+import { afterEntrance } from '../arrive';
 import type { LiveProps } from '../types';
 import { DASHES, partDash } from './dash';
 import { DashCourts } from './DashCourts';
@@ -9,7 +10,7 @@ import { MdPage } from './MdPage';
 import type { AcmeName, DashName, DashPartName, LiveName, OuiName } from './names';
 
 // The OpenUI kit is the heaviest drawing on the site: it loads only when one of its screens is about to show.
-const OuiLive = lazy(() => import('./oui/OuiLive'));
+const OuiLive = lazy(afterEntrance(() => import('./oui/OuiLive')));
 // Acme Notes is only ever shown on the system page and in the playground: no product page pays for it.
 const AcmeScreen = lazy(() => import('./AcmeScreen'));
 

@@ -1,7 +1,8 @@
 // The dashboard kit: draws a dashboard from its description (dash.ts) in bb's side-panel look, and builds
 // it in. Charts are SVG marks stretched to their box (strokes keep their width); labels are HTML.
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from 'react';
-import { onReveal } from '../arrive';
+import { flushSync } from 'react-dom';
+import { isRevealed, onReveal, onTurn } from '../arrive';
 import { gsap, reducedMotion, useGSAP } from '../motion';
 import type { LiveProps } from '../types';
 import { change, fmt, funnel, lead, ticks, treemap, waterfall, type Cell, type Dash, type Fmt, type Goal, type Kpi, type Part, type Series } from './dash';
@@ -630,6 +631,9 @@ export function useSeen(ref: RefObject<Element | null>) {
 export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
   const root = useRef<HTMLDivElement>(null);
   const seen = useSeen(root);
+  // A page can hold a dozen of these and each build is long: one below the screen waits its turn (arrive.ts).
+  const [mine, setMine] = useState(isRevealed);
+  useEffect(() => (mine || !root.current ? undefined : onTurn(() => flushSync(() => setMine(true)), root.current)), [mine]);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const was = useRef(false);
 
@@ -637,15 +641,16 @@ export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
     const el = root.current;
     if (!el || reducedMotion()) return;
     // Each time it is shown it is set back to the start, then plays once it is actually seen.
-    if (active && !was.current) {
+    if (active && mine && !was.current) {
       tl.current?.progress(1).kill();
       tl.current = build(el).pause();
     }
-    was.current = active;
+    // seen before its turn came (a jump down the page): it is whole on screen already, and stays so
+    was.current = active && (mine || seen);
     if (active && seen) tl.current?.play();
     // reverted (unmounted, or React's dev double mount): the next mount builds afresh, or numbers stay at the 0 it wrote
     return () => { was.current = false; };
-  }, { scope: root, dependencies: [active, seen] });
+  }, { scope: root, dependencies: [active, seen, mine] });
 
   return (
     <div className="dsd dsd-live" ref={root} role="img" aria-label={alt} data-bare={dash.title ? undefined : ''}>
