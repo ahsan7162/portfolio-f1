@@ -14,10 +14,9 @@ function preloadFonts(files: string[]): Plugin {
   return {
     name: 'preload-fonts',
     transformIndexHtml(_html, ctx) {
-      // The products pages bring their own fonts: the display face is the first thing seen there.
+      // The products pages bring their own fonts, and open once both are in: the display face, and the mono of the labels.
       if (ctx.filename.includes('/products/')) {
-        const face = ctx.bundle && Object.values(ctx.bundle).find(o => o.type === 'asset' && /archivo-latin-wdth-normal-.*\.woff2$/.test(o.fileName));
-        return face ? [link(`../${face.fileName}`)] : [];
+        return Object.values(ctx.bundle ?? {}).filter(o => o.type === 'asset' && /(archivo-latin-wdth|jetbrains-mono-latin-wght)-normal-.*\.woff2$/.test(o.fileName)).map(o => link(`../${o.fileName}`));
       }
       if (!ctx.bundle) return files.map(f => link(`/src/assets/fonts/${f}`));
       const assets = Object.values(ctx.bundle).filter(o => o.type === 'asset');

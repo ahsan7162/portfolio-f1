@@ -122,8 +122,8 @@ function productData(p: Product, m: PageMeta, site: string, url: string, builtAt
 }
 
 type Manifest = Record<string, { file: string; imports?: string[]; css?: string[] }>;
-/** The tags that fetch a page's own chunk (src/products/load.ts) with the shell's, not after it: its styles, and it and what it imports. What the shell already asks for is left out. */
-function preloads(manifest: Manifest, entry: string, shell: string) {
+/** The tags that fetch chunks imported later (the shell's App, a page's own from src/products/load.ts) with the HTML's, not after them: their styles, and they and what they import. What the HTML already asks for is left out. */
+function preloads(manifest: Manifest, entries: string[], shell: string) {
   const files = new Set<string>(), css = new Set<string>();
   const add = (key: string) => {
     const chunk = manifest[key];
@@ -133,7 +133,7 @@ function preloads(manifest: Manifest, entry: string, shell: string) {
     chunk.imports?.forEach(add);
     chunk.css?.forEach(f => css.add(f));
   };
-  add(entry);
+  entries.forEach(add);
   const fresh = (f: string) => !shell.includes(f);
   return [
     ...[...files].filter(fresh).map(f => `<link rel="modulepreload" crossorigin href="/${f}">`),
@@ -176,7 +176,7 @@ export function writeProductPages(dist: string, site: string, builtAt: string) {
   for (const slot of ['</head>', '<div id="root"></div>']) if (!shell.includes(slot)) throw new Error(`products-seo: ${slot} missing from products/index.html`);
   const manifest = JSON.parse(readFileSync(resolve(dist, '.vite/manifest.json'), 'utf8')) as Manifest;
   rmSync(resolve(dist, '.vite'), { recursive: true });
-  const [home, detail] = ['home/Home', 'detail/Detail'].map(f => preloads(manifest, `src/products/${f}.tsx`, shell));
+  const [home, detail, system] = ['home/Home', 'detail/Detail', 'system/System'].map(f => preloads(manifest, ['src/products/App.tsx', `src/products/${f}.tsx`], shell));
   writeFileSync(resolve(dist, 'products/index.html'), page(shell, homeMeta, site, homeData(site, site + HOME, builtAt), homeBody(), home));
   for (const p of products) {
     const m = productMeta(p);
@@ -185,7 +185,7 @@ export function writeProductPages(dist: string, site: string, builtAt: string) {
   }
   // the design system's page, and the playground (its own entry, a folder deeper: its assets from the root too)
   mkdirSync(resolve(dist, 'products/system'), { recursive: true });
-  writeFileSync(resolve(dist, 'products/system/index.html'), page(shell, systemMeta, site, [], systemBody()));
+  writeFileSync(resolve(dist, 'products/system/index.html'), page(shell, systemMeta, site, [], systemBody(), system));
   const playground = resolve(dist, 'products/playground/index.html');
   writeFileSync(playground, readFileSync(playground, 'utf8').replace(/"(?:\.\.\/)+/g, '"/'));
   return [homeMeta, systemMeta, ...real.map(productMeta)].map(m => m.path);
