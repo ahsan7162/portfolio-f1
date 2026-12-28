@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { onReveal } from '../../arrive';
+import { IconOut as Out } from '../../detail/blocks/icons';
 import { pad } from '../../format';
 import { gsap, useGSAP } from '../../motion';
 import { AXLE, Body, Glint, Leads, Over, PARTS, Sheet, Sketch, Under, VIEW, Wheels, type PartId } from './Car';
@@ -165,7 +166,7 @@ export function HeroCar() {
           <p className="hc-line pp-lede">{ME.line}</p>
           <div className="hc-cta">
             <button type="button" className="pp-btn" onClick={() => toNext(root.current)}>See the products ↓</button>
-            <a className="pp-btn pp-btn--ghost" href="/">Portfolio ↗</a>
+            <a className="pp-btn pp-btn--ghost" href="/">Portfolio <Out /></a>
           </div>
         </div>
         <div className="hc-side">

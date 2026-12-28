@@ -41,7 +41,8 @@
 
   /* ---- Type: families ---- */
   --display: 'Archivo Variable', 'Arial Narrow', sans-serif;
-  --text: 'Archivo Variable', system-ui, sans-serif;
+  /* the last few by name for the symbols in the demos (⊞ ↶ ↳): with none that has one, the browser searches every font on the computer */
+  --text: 'Archivo Variable', system-ui, 'Lucida Grande', 'Apple Symbols', 'Apple SD Gothic Neo', 'STIX Two Math', 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   /* weights */

@@ -4,6 +4,7 @@ import { whenIdle } from '../../lib/idle';
 import { onTurn, useParts } from '../arrive';
 import { BackToTop } from '../BackToTop';
 import { products } from '../data';
+import { IconOut as Out } from '../detail/blocks/icons';
 import { loadPage } from '../load';
 import { productPath } from '../router';
 import { Catalogue } from './Catalogue';
@@ -36,7 +37,7 @@ export function Home() {
           <RoomSlot />
           <div className="ftr-base pp-mono">
             <span>Built by Muhammad Ahsan</span>
-            <span><a href="/">Portfolio ↗</a></span>
+            <span><a href="/">Portfolio <Out /></a></span>
           </div>
         </footer>
         {/* from the catalogue on: over the featured screen it would sit on the tally and the strip */}
