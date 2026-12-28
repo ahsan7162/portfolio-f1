@@ -54,8 +54,8 @@ export function scrollToEl(el: Element | null | undefined, gap = 0, immediate = 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Glide to a position in a fixed time (`duration`, seconds), and do not let further scrolling interrupt it. */
-export function stepToY(y: number, done: () => void, duration = 0.65) {
-  if (lenis) lenis.scrollTo(y, { lock: true, duration, easing: easeInOut, onComplete: done });
+export function stepToY(y: number, done: () => void, duration = 0.65, easing = easeInOut) {
+  if (lenis) lenis.scrollTo(y, { lock: true, duration, easing, onComplete: done });
   else { window.scrollTo({ top: y, behavior: 'smooth' }); window.setTimeout(done, duration * 1000 + 50); }
 }
 

@@ -1,6 +1,8 @@
 // Small features as a marble run: the product's ring falls and rolls with the scroll through its own controls, and each
 // does its job as the ring reaches it. There is nothing to press. While it lasts the frame is held still on the screen, and
 // a camera goes from scene to scene, one per feature: it glides to a part, waits while all of its job is done, and goes on.
+// It has one pace. Every bit of the way costs the same scroll (PACE), and one push of the wheel plays one feature at one
+// speed (SPEED), however hard the push; a key press or the scrollbar let go plays the feature it began to its end. A finger moves it freely.
 // Ring, camera and parts all follow one number (`put`), so nothing can slip out of the frame, however fast the scroll, and
 // a jump or a scroll back always lands right. The parts are the product's (stage/PrRun.tsx); this block lays them out and
 // measures them. With reduced motion nothing is held, nothing rolls and every part stands finished.
@@ -9,31 +11,31 @@ import { gsap } from '../../motion';
 import type { RunPart } from '../../stage/names';
 import { Draft, HITS, JOB, Letters, MARKS, RunArt, RunRing, RunSky, RunTitle, RunTube, toneOf, type Mark } from '../../stage/PrRun';
 import { bare } from '../../stop';
+import { holdStops } from './stops';
 import { Label, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 
 const TILT = 5;
 const between = (c: number, a: number, b: number) => Math.max(0, Math.min(1, (c - a) / (b - a || 1)));
 
-/** How long a scene is held, in screens of scroll, and how long the camera takes from one to the next. */
-const HELD: Record<RunPart, number> = { 'pr:ready': 0.5, 'pr:find': 0.8, 'pr:keys': 0.7, 'pr:fold': 0.6, 'pr:snooze': 1.15, 'pr:new': 0.7, 'pr:jira': 0.5, 'pr:ask': 0.8, 'pr:link': 0.65, 'pr:home': 0.85 };
-const GLIDE = 0.34;
+/** The scroll it takes the ring to move by its own width on the screen, in screens: the same all the way down. */
+const PACE = 0.036;
+/** How fast a push of the wheel plays it, in screens of scroll a second. */
+const SPEED = 0.56;
 
 /** The ring's way as points, each with the scroll it is reached at (`cost`), cut into scenes with a glide between them. */
 function track(x0: number, y0: number) {
-  const xs = [x0], ys = [y0], cost = [0], cams = [0], marks: { m: Mark; k: number }[] = [], scenes: { part: RunPart; from: number; to: number }[] = [], holds = new Map<number, number>();
+  const xs = [x0], ys = [y0], cost = [0], cams = [0], marks: { m: Mark; k: number }[] = [], scenes: { part: RunPart; from: number; to: number; rest: number }[] = [], holds = new Map<number, number>();
   const last = () => xs.length - 1;
-  const push = (x: number, y: number, fall = 1) => {
-    const k = last(), dy = y - ys[k];
-    cost.push(cost[k] + Math.max(dy * fall, -dy * 0.25) + Math.abs(x - xs[k]) * 0.2 + 0.01); xs.push(x); ys.push(y);
-  };
+  // until `film` turns it into scroll, `cost` is how far the ring has come
+  const push = (x: number, y: number) => { const k = last(); cost.push(cost[k] + Math.hypot(x - xs[k], y - ys[k])); xs.push(x); ys.push(y); };
   return {
     xs, ys, cost, cams, marks, scenes, last,
     line(x: number, y: number) { const k = last(), X = xs[k], Y = ys[k]; for (let i = 1; i <= 20; i++) push(X + ((x - X) * i) / 20, Y + ((y - Y) * i) / 20); },
     /** Thrown `up` first, then falling: across at one speed, down ever faster. */
     fly(x: number, y: number, up = 0) {
       const k = last(), X = xs[k], Y = ys[k], rise = Math.sqrt(up), fall = Math.sqrt(up + y - Y);
-      for (let i = 1; i <= 30; i++) { const t = (i / 30) * (rise + fall) - rise; push(X + ((x - X) * i) / 30, Y - up + t * t, 0.62); }
+      for (let i = 1; i <= 30; i++) { const t = (i / 30) * (rise + fall) - rise; push(X + ((x - X) * i) / 30, Y - up + t * t); }
     },
     /** The ring waits, for a share of a screen. */
     hold(screens: number) { push(xs[last()], ys[last()]); holds.set(last(), screens); },
@@ -43,17 +45,14 @@ function track(x0: number, y0: number) {
       const from = marks.length ? marks[marks.length - 1].k : 0;
       marks.push({ m, k: xs.findIndex((x, k) => k >= from && is(x, ys[k])) });
     },
-    open(part: RunPart) { scenes.push({ part, from: last(), to: last() }); },
-    close() { scenes[scenes.length - 1].to = last(); },
-    /** Gives every scene and glide its share of scroll, then lays the camera's way: still in a scene, or, for a scene taller
-        than the screen, a little way down with the ring's first fall; and eased from one to the next. `fit` says what a scene has to show. */
+    open(part: RunPart) { scenes.push({ part, from: last(), to: last(), rest: 0 }); },
+    /** A push of the wheel rests as this scene opens, not at its end. */
+    early() { const s = scenes[scenes.length - 1]; s.rest = s.from; },
+    close() { const s = scenes[scenes.length - 1]; s.to = last(); s.rest ||= s.to; },
+    /** Lays the camera's way: still in a scene, or, for a scene taller than the screen, a little way down with the ring's
+        first fall; and eased from one to the next. Then gives every step its scroll, by how far the ring, or the picture when
+        that goes further, moves on the screen. `fit` says what a scene has to show. */
     film(screen: number, room: { top: number; foot: number }, r: number, fit: (part: RunPart) => { top: number; foot: number }) {
-      const raw = [...cost], cut = scenes.flatMap((s, i) => [{ a: i ? scenes[i - 1].to : 0, b: s.from, long: i ? GLIDE : 0 }, { a: s.from, b: s.to, long: HELD[s.part] }]);
-      for (const { a, b, long } of cut) {
-        let still = 0, was = 0;
-        for (let k = a + 1; k <= b; k++) { const h = holds.get(k); if (h === undefined) was += raw[k] - raw[k - 1]; else still += h; }
-        for (let k = a + 1; k <= b; k++) cost[k] = cost[k - 1] + (holds.get(k) ?? ((raw[k] - raw[k - 1]) / (was || 1)) * Math.max(0.1, long - still)) * screen;
-      }
       scenes.forEach(({ part, from, to }, i) => {
         const way = ys.slice(from, to + 1), see = fit(part), top = Math.min(see.top, ...way.map(y => y - r)), foot = Math.max(see.foot, ...way.map(y => y + r)), over = foot - top - (room.foot - room.top);
         let low = ys[from];
@@ -66,6 +65,10 @@ function track(x0: number, y0: number) {
         const a = scenes[i - 1].to;
         for (let k = a + 1; k < from; k++) { const f = between(cost[k], cost[a], cost[from]); cams[k] = cams[a] + (cams[from] - cams[a]) * f * f * (3 - 2 * f); }
       });
+      for (let k = 1; k <= last(); k++) {
+        const cam = cams[k] - cams[k - 1], seen = Math.max(Math.hypot(xs[k] - xs[k - 1], ys[k] - ys[k - 1] - cam), Math.abs(cam), 0.01);
+        cost[k] = cost[k - 1] + (holds.get(k) ?? (seen / (2 * r)) * PACE) * screen;
+      }
     },
   };
 }
@@ -195,11 +198,11 @@ export function Run({ block }: BlockProps<'run'>) {
       }
       go(lane('ask', ask), foot('ask'), hole.cx, link.y - b, b * 2);
       // into the link, and the address after it; then out over the list. Between the two there is no ring
-      come('pr:link', hole.cx, hole.cy - r); t.mark('in'); size(1);
+      come('pr:link', hole.cx, hole.cy - r); t.mark('in'); t.early(); size(1);
       t.line(hole.cx, hole.cy); size(0); t.hold(0.36); t.close();
       t.line(exit.cx, exit.cy); t.open('pr:home'); t.mark('out'); size(0);
       t.line(exit.cx, exit.cy + r); size(1);
-      t.fly(slot.cx, slot.cy); t.mark('home'); t.hold(0.5); t.close();
+      t.fly(slot.cx, slot.cy); t.mark('home'); t.hold(0.26); t.close();
 
       const fit = (p: RunPart) => {
         const seen = ['art', 'words', 'under'].map(w => box(`[data-part="${p}"] .bv-run-${w}`)).filter(a => a.el);
@@ -258,7 +261,7 @@ export function Run({ block }: BlockProps<'run'>) {
       });
       if (c < when('r')) feel(head, between(c, 0, 90));
       address.style.setProperty('--fall', between(c, when('in') + r * 0.6, cost[scenes[8].to] - 0.04 * screen).toFixed(3));
-      title.style.setProperty('--rise', between(c, when('out'), when('home') + 0.14 * screen).toFixed(3));
+      title.style.setProperty('--rise', between(c, when('out'), when('home') + 0.2 * screen).toFixed(3));
       if (n > seen && HITS.includes(MARKS[n - 1])) {
         gsap.set(burst, { x, y: y + r });
         burst.animate([{ transform: `${burst.style.transform} scale(0.3)`, opacity: 0.5 }, { transform: `${burst.style.transform} scale(2.3)`, opacity: 0 }], { duration: 620, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
@@ -279,17 +282,21 @@ export function Run({ block }: BlockProps<'run'>) {
 
     run.dataset.live = '';
     build();
-    gsap.fromTo(roll, { p: 0 }, {
+    // the top, then where every scene rests: its job is done and its words are up. A finger on the screen goes freely
+    const steps = window.matchMedia('(pointer: fine)').matches ? holdStops(t.scenes.length + 1, 0, { place: i => (i ? t.cost[t.scenes[i - 1].rest] / t.cost[t.last()] : 0), speed: () => SPEED * run.offsetHeight }) : null;
+    const { scrollTrigger: trig } = gsap.fromTo(roll, { p: 0 }, {
       p: 1, ease: 'none', onUpdate: put,
       scrollTrigger: {
-        trigger: frame, start: () => { build(); return 'top top'; }, end: () => `+=${t.cost[t.last()]}`, scrub: 0.6, invalidateOnRefresh: true, onRefresh: put,
+        trigger: frame, start: () => { build(); return 'top top'; }, end: () => `+=${t.cost[t.last()]}`, scrub: true, invalidateOnRefresh: true, onRefresh: put,
+        onUpdate: () => steps?.moved(), onEnter: () => steps?.meet(1), onEnterBack: () => steps?.meet(t.scenes.length),
         onToggle: s => { if (s.isActive) gsap.ticker.add(chase); else gsap.delayedCall(1, () => { if (!s.isActive) gsap.ticker.remove(chase); }); },
       },
     });
+    if (trig) steps?.hold(trig);
     put();
     for (const d of trail) { d.x = x; d.y = y; }
     chase();
-    return () => { gsap.ticker.remove(chase); delete run.dataset.live; frame.style.height = ''; for (const { el } of stops) el.style.opacity = ''; if (top) top.style.opacity = ''; setAt(MARKS.length); };
+    return () => { steps?.kill(); gsap.ticker.remove(chase); delete run.dataset.live; frame.style.height = ''; for (const { el } of stops) el.style.opacity = ''; if (top) top.style.opacity = ''; setAt(MARKS.length); };
   });
 
   return (

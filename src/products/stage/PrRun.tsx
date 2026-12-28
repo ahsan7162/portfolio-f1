@@ -13,7 +13,7 @@ export type Mark = (typeof MARKS)[number];
 /** While the ring does a part's job: from one mark to another, each with a head start or a wait in screens. */
 export const JOB: Record<RunPart, [Mark, number, Mark, number]> = {
   'pr:ready': ['ready', -0.04, 'ready', 0.24], 'pr:find': ['r', 0, 'u', 0.06], 'pr:keys': ['k0', -0.02, 'k3', 0.12], 'pr:fold': ['fold', -0.24, 'fold', 0.2], 'pr:snooze': ['monday', 0, 'monday', 0.42],
-  'pr:new': ['n0', 0, 'n4', 0.1], 'pr:jira': ['jira', 0, 'jira', 0.36], 'pr:ask': ['ask', 0, 'said', 0.06], 'pr:link': ['in', -0.3, 'in', 0.06], 'pr:home': ['out', 0, 'home', 0.05],
+  'pr:new': ['n0', 0, 'n4', 0.1], 'pr:jira': ['jira', 0, 'jira', 0.36], 'pr:ask': ['ask', 0, 'said', 0.06], 'pr:link': ['in', -0.38, 'in', -0.12], 'pr:home': ['out', 0, 'home', 0.2],
 };
 const by = (at: number, m: Mark) => at > MARKS.indexOf(m);
 const flag = (x: boolean) => (x ? '' : undefined);
