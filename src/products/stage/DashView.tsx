@@ -631,7 +631,8 @@ export function useSeen(ref: RefObject<Element | null>) {
 export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
   const root = useRef<HTMLDivElement>(null);
   const seen = useSeen(root);
-  // A page can hold a dozen of these and each build is long: one below the screen waits its turn (arrive.ts).
+  // A page can hold a dozen of these, hundreds of elements each, and each build is long: one below the screen stays an
+  // empty frame until its turn (arrive.ts). The frame has its size from the page, never from what is in it (.dsd-live).
   const [mine, setMine] = useState(isRevealed);
   useEffect(() => (mine || !root.current ? undefined : onTurn(() => flushSync(() => setMine(true)), root.current)), [mine]);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -654,7 +655,7 @@ export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
 
   return (
     <div className="dsd dsd-live" ref={root} role="img" aria-label={alt} data-bare={dash.title ? undefined : ''}>
-      <div className="dsd-screen" aria-hidden="true">
+      {(mine || seen) && <div className="dsd-screen" aria-hidden="true">
         {dash.title && (
           <Head title={dash.title} mode={dash.mode}>
             <span className="dsd-ctl">Edit</span>
@@ -664,7 +665,7 @@ export function DashView({ dash, active, alt }: LiveProps & { dash: Dash }) {
         )}
         {dash.note && <p className="dsd-note"><i className="dsd-live-dot" />{dash.note}</p>}
         <DashBody dash={dash} card={!dash.title} />
-      </div>
+      </div>}
     </div>
   );
 }

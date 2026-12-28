@@ -37,8 +37,9 @@ let turn = 0;
 function next() {
   const [start] = [...waiting].find(([, w]) => !w.picture) ?? [...waiting][0] ?? [];
   if (!start) { stopTurns(); return; }
+  // a picture is drawn by React a moment after its turn: a gap, or several are drawn as one
+  turn = window.setTimeout(next, waiting.get(start)?.picture ? 40 : 0);
   waiting.delete(start);
-  turn = window.setTimeout(next);
   start();
 }
 
@@ -79,9 +80,14 @@ export function markRevealed() {
   turn = window.setTimeout(next, ENTRANCE);
 }
 
-/** For a lazy part that starts below the screen: its code loads at once, but it is drawn after the entrance, so the page never waits for it to open. */
-export const afterEntrance = <T,>(load: () => Promise<T>) => () =>
-  Promise.all([load(), new Promise<void>(go => { onTurn(go); })]).then(([m]) => m);
+/** For a lazy part that starts below the screen: its code is fetched as the page opens and drawn after the entrance, so the page never waits for it, or shares the network with it, to open. */
+export const afterEntrance = <T,>(load: () => Promise<T>) => async () => {
+  const drawn = new Promise<void>(go => { onTurn(go); });
+  await new Promise<void>(go => { onReveal(go); });
+  const code = await load();
+  await drawn;
+  return code;
+};
 
 let mounting = Promise.resolve();
 /** Resolves once the page behind the curtain is all there (useParts). */
