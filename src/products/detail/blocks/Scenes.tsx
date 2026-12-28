@@ -157,7 +157,7 @@ export function Scenes({ block, product }: BlockProps<'scenes'>) {
       <div className="bv-scenes-stage" role="tabpanel" id={`${id}-stage`} aria-labelledby={`${id}-t${r.index}`}>
         <div className={`dt-stage dt-stage--${product.stage}`}>
           <div className="bv-scenes-demo" ref={demo} tabIndex={-1} inert={r.rotating}>
-            <Stage product={product} active={r.inView} onTally={setTally} scene={scene} />
+            <Stage product={product} active={r.inView} onTally={setTally} scene={scene} fresh={onTurn} />
           </div>
           {r.rotating && <button type="button" className="bv-scenes-try" data-cursor="Try it" aria-label={`Try ${product.name} yourself (stops the scenes)`} onClick={takeOver} />}
         </div>

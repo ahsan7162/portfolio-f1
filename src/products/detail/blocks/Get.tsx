@@ -7,6 +7,8 @@ import { findBlock, type Product } from '../../types';
 import { bounds, lettersOf, pen, PieceSvg } from '../../pieces/draw';
 import { inTurn, PIECES, rect } from '../../pieces/pieces';
 import { useFit } from '../fit';
+import { GameEnd } from '../Game';
+import { Sparks } from '../../stage/PrView';
 import { IconCopy } from './icons';
 import { CopyStatus, Label, Out, StoreButtons, SwapLabel, useBlockMotion, useCopy, type BlockProps } from './shared';
 import { Stop } from '../../stop';
@@ -61,28 +63,37 @@ export function Get({ block, product }: BlockProps<'get'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const fit = q('.dt-fit'), svg = fit?.querySelector('svg'), chart = fit && svg && product.pieces && lettersOf(fit, 0);
-    const parts = qa(`${chart ? '' : '.dt-poster, '}.dt-poster-hook, .dt-get-main, .dt-credits`);
+    const parts = qa(product.game ? '.dt-credits' : `${chart ? '' : '.dt-poster, '}.dt-poster-hook, .dt-get-main, .dt-credits`);
     if (parts.length) gsap.from(parts, { y: 28, opacity: 0, duration: 0.55, stagger: 0.06, scrollTrigger: enter(parts[0], 'top 90%') });
     if (chart) return posterChart(fit, svg);
   });
 
+  const label = <Label id={id}>{block.label}</Label>;
+  const ticket = (
+    <div className="dt-get-main">
+      {via.kind === 'command' && (
+        <div className={`dt-cmd${product.game ? ' prd-ink' : ''}`} data-copied={(product.game && copied) || undefined}>
+          <Command text={via.command} />
+          <button type="button" className="dt-get-btn" onClick={() => copy(via.command)}><IconCopy done={copied} /><SwapLabel on={copied} off="Copy" onText="Copied" />{product.game && copied && <Sparks n={18} />}</button>
+        </div>
+      )}
+      {via.kind === 'stores' && <div className="dt-get-row"><StoreButtons className="dt-get-btn dt-get-btn--lg" /></div>}
+      {via.kind === 'link' && <a className="dt-get-btn dt-get-btn--lg" href={via.href} target="_blank" rel="noopener noreferrer">{via.label} <Out /></a>}
+    </div>
+  );
+
   return (
     <section className="dt-block dt-get" ref={root} aria-labelledby={id}>
       <div className="pp-wrap">
-        <Label id={id}>{block.label}</Label>
-        {/* the name again, as a poster: the label above already names the section */}
-        <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.name}{product.pieces && <PieceSvg />}</span></p>
-        {product.hook && <p className="dt-poster-hook pp-lede"><Stop text={product.hook} /></p>}
-        <div className="dt-get-main">
-          {via.kind === 'command' && (
-            <div className="dt-cmd">
-              <Command text={via.command} />
-              <button type="button" className="dt-get-btn" onClick={() => copy(via.command)}><IconCopy done={copied} /><SwapLabel on={copied} off="Copy" onText="Copied" /></button>
-            </div>
-          )}
-          {via.kind === 'stores' && <div className="dt-get-row"><StoreButtons className="dt-get-btn dt-get-btn--lg" /></div>}
-          {via.kind === 'link' && <a className="dt-get-btn dt-get-btn--lg" href={via.href} target="_blank" rel="noopener noreferrer">{via.label} <Out /></a>}
-        </div>
+        {product.game ? <div className="gm-hold"><GameEnd label={label} ticket={ticket} copied={copied} /></div> : (
+          <>
+            {label}
+            {/* the name again, as a poster: the label above already names the section */}
+            <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.name}{product.pieces && <PieceSvg />}</span></p>
+            {product.hook && <p className="dt-poster-hook pp-lede"><Stop text={product.hook} /></p>}
+            {ticket}
+          </>
+        )}
         <p className="dt-credits pp-meta pp-dots">{credits(product).map(c => <span className="pp-dot" key={c}>{c}</span>)}</p>
         <p className="dt-get-note">{block.note}</p>
         <CopyStatus copied={copied} />

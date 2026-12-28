@@ -19,7 +19,7 @@ function Slide({ product, index, active, tally, start, report }: {
 }) {
   const el = useRef<HTMLElement>(null);
   const mounted = useRef(false);
-  // PR Dashboard's demo ends when every blocker is cleared: the screen floods and stamps Ready to merge (the plugin itself never merges).
+  // PR Dashboard's demo ends when every blocker is cleared: the screen floods and stamps All clear, which stays true once it is merged.
   const done = product.stage === 'pr-demo' && tally === 0;
   const onTally = useCallback((value: number) => report(product.slug, value), [report, product.slug]);
   const label = tallyWords(product.stage, tally);
@@ -62,7 +62,7 @@ function Slide({ product, index, active, tally, start, report }: {
       <div className="ft-stage-wrap">
         <div className="ft-stage pp-branded" data-stage={product.stage}>
           <Stage product={product} active={active} onTally={onTally} />
-          {product.stage === 'pr-demo' && <div className="ft-stamp pp-display" aria-hidden={!done}>Ready<br />to merge</div>}
+          {product.stage === 'pr-demo' && <div className="ft-stamp pp-display" aria-hidden={!done}>All<br />clear</div>}
         </div>
       </div>
       {label && (

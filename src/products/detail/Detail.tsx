@@ -16,11 +16,11 @@ import { useDock } from './dock';
 import { heroPieces } from './heroPieces';
 import { PieceSvg } from '../pieces/draw';
 import { useFit } from './fit';
+import { NameLines } from './letters';
+import { useSpringNext } from './nextName';
+import { GameHero } from './Game';
 import '../styles/detail.css';
 import { Stop } from '../stop';
-
-/** The letters of each line, keyed by position (the text never reorders). */
-const letters = (line: string) => [...new Intl.Segmenter().segment(line)].map(({ segment: ch, index }) => ({ ch, id: `${index}` }));
 
 /** `blocks` replaces the page's own blocks: the playground's canvas draws them itself, each behind its own error boundary. */
 export function Detail({ product, blocks }: { product: Product; blocks?: ReactNode }) {
@@ -34,6 +34,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   useFit(nameRef, 36);
   useDock(root, nameRef, product.slug);
   useFit(nextRef, 30);
+  useSpringNext(nextRef, product.game);
 
   // Hero intro and the Next band. Each block owns its own motion. The intro is built paused (its
   // from-states hold the hero hidden under the curtain) and starts as the curtain lifts; it is
@@ -43,7 +44,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const fit = nameRef.current?.querySelector<HTMLElement>('.dt-fit'), svg = piecesRef.current;
       const made = fit && svg ? heroPieces(fit, svg) : null, built = made?.arrive();
-      const name = built ?? gsap.from('.dt-ch', { yPercent: 118, duration: 0.55, ease: 'expo.out', stagger: { amount: 0.2 } }).pause();
+      const name = built ?? gsap.from('.dt-hero .dt-ch', { yPercent: 118, duration: 0.55, ease: 'expo.out', stagger: { amount: 0.2 } }).pause();
       // The button row moves as one: .pp-btn has its own transform transition and :active scale.
       const rest = gsap.from('[data-in]', { y: 20, autoAlpha: 0, duration: 0.45, ease: 'expo.out', stagger: 0.04, paused: true });
       const untouch = made && nameRef.current && matchMedia('(hover: hover) and (pointer: fine)').matches ? made.touch(nameRef.current) : null;
@@ -156,7 +157,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
       </nav>
 
       <main>
-      <header className="dt-hero pp-wrap">
+      <header className="dt-hero pp-wrap" data-game={product.game || undefined}>
         {/* only what the facts grid below doesn't say: no kind, year or licence twice, no list number (the top bar has it) */}
         {(strip.length > 0 || product.sample) && (
           <p className="dt-meta pp-mono pp-dots" data-in>
@@ -166,15 +167,11 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         )}
         <h1 className="dt-name pp-display" ref={nameRef} aria-label={product.name}>
           <span className="dt-fit" aria-hidden="true">
-            {product.lines.map((line, i) => (
-              <span key={line}>
-                {i > 0 && ' '}
-                <span className="dt-name-line">{letters(line).map(l => <span className="dt-ch" key={l.id}>{l.ch}</span>)}</span>
-              </span>
-            ))}
+            <NameLines lines={product.lines} />
             {product.pieces && <PieceSvg ref={piecesRef} />}
           </span>
         </h1>
+        {product.game && <GameHero />}
         <div className="dt-row">
           <div>
             <p className="dt-pitch pp-lede" data-in>{product.line}</p>
@@ -196,12 +193,14 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
             )}
             <CopyStatus copied={copied} />
           </div>
-          <dl className="dt-facts" data-in>
-            <div><dt className="pp-mono">Kind</dt><dd>{kind.label}</dd></div>
-            <div><dt className="pp-mono">Year</dt><dd>{product.year}</dd></div>
-            <div><dt className="pp-mono">Built with</dt><dd>{product.stack.join('\u00a0· ')}</dd></div>
-            {spec && <div><dt className="pp-mono">{kind.fact}</dt><dd>{spec}</dd></div>}
-          </dl>
+          {!product.game && (
+            <dl className="dt-facts" data-in>
+              <div><dt className="pp-mono">Kind</dt><dd>{kind.label}</dd></div>
+              <div><dt className="pp-mono">Year</dt><dd>{product.year}</dd></div>
+              <div><dt className="pp-mono">Built with</dt><dd>{product.stack.join('\u00a0· ')}</dd></div>
+              {spec && <div><dt className="pp-mono">{kind.fact}</dt><dd>{spec}</dd></div>}
+            </dl>
+          )}
         </div>
       </header>
 
@@ -230,7 +229,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
             <span className="dt-next-in pp-wrap">
               <span className="pp-mono">Next · {((at + 1) % total) + 1} / {total}</span>
               <span className="dt-next-name pp-display" ref={nextRef}>
-                <span className="dt-fit"><span className="dt-next-text">{next.name}</span> <span className="dt-arrow" aria-hidden="true">→</span></span>
+                <span className="dt-fit">{product.game ? <><span className="pp-sr">{next.name}</span><span className="dt-next-text" aria-hidden="true"><NameLines lines={[next.name]} /></span></> : <span className="dt-next-text">{next.name}</span>} <span className="dt-arrow" aria-hidden="true">→</span></span>
               </span>
               {next.hook && <span className="dt-next-hook pp-lede"><Stop text={next.hook} /></span>}
             </span>

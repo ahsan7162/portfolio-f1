@@ -34,38 +34,6 @@ function press(tl: gsap.core.Timeline, key: HTMLElement | undefined, at: number)
 }
 
 export const HEAD_CHIPS: Record<HeadChipsName, HeadChips> = {
-  // #482 is failing; two findings are picked with Fix with agent, Send to agent hands them off, its CI runs again
-  // (the row's spine turns amber) and passes (green). The batch bar's count and the row's tone, as the plugin has them.
-  'pr:head': {
-    chips: [
-      <span className="dt-chip dt-chip--pr prd" key="pr">
-        <span className="dt-chip-dot"><i data-tone="bad" data-still="" /><i data-tone="warn" /><i data-tone="good" /></span>#482
-      </span>,
-      <span className="dt-chip dt-chip--send prd" key="send">
-        <span className="dt-chip-badge dt-chip-roll"><b>1</b><b data-still="">2</b></span>
-        <span className="dt-chip-btn"><span className="dt-chip-roll"><b data-still=""><G n="fix" />Send to agent</b><b data-tone="good"><G n="check" />Sent to agent</b></span></span>
-      </span>,
-    ],
-    loop: (q, qa) => {
-      const dots = qa('.dt-chip-dot i'), badge = q('.dt-chip-badge'), picks = qa('.dt-chip-badge b'), say = qa('.dt-chip-btn .dt-chip-roll b'), btn = q('.dt-chip-btn');
-      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.5 });
-      tl.set([...dots, ...picks, ...say], { autoAlpha: 0, yPercent: 0 }, 0).set([dots[0], picks[0], say[0]], { autoAlpha: 1 }, 0).set(badge, { autoAlpha: 0, scale: 0.3 }, 0);
-      // picked, one finding then the other: the count shows only once something is picked, as the batch bar does
-      tl.to(badge, { autoAlpha: 1, scale: 1, duration: 0.4, ease: 'back.out(2.6)' }, 0.5);
-      roll(tl, picks, 1, 1.1);
-      // Send to agent: the button goes down, and the batch is sent
-      tl.to(btn, { scale: 0.9, duration: 0.08, ease: 'power2.in' }, 1.9).to(btn, { scale: 1, duration: 0.4, ease: 'back.out(2.4)' }, 1.98);
-      roll(tl, say, 1, 2.0);
-      tl.to(badge, { autoAlpha: 0, scale: 0.3, duration: 0.3, ease: 'power2.in' }, 2.3);
-      // the agent pushes: CI runs again, the spine turns amber and beats while it runs, then green
-      tl.to(dots[0], { autoAlpha: 0, duration: 0.25 }, 2.7).to(dots[1], { autoAlpha: 1, duration: 0.25 }, 2.7)
-        .fromTo(dots[1], { scale: 1 }, { scale: 1.45, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 3, immediateRender: false }, 2.8)
-        .to(dots[1], { autoAlpha: 0, duration: 0.2 }, 4.1).fromTo(dots[2], { autoAlpha: 0, scale: 2 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(2)', immediateRender: false }, 4.1);
-      roll(tl, say, 0, 5.4);
-      tl.to(dots[2], { autoAlpha: 0, duration: 0.3 }, 6.0).to(dots[0], { autoAlpha: 1, duration: 0.3 }, 6.0);
-      return tl;
-    },
-  },
   // J and K walk the list, S changes the status: each S carries the ticket on, To Do to In Progress to Done, its
   // ring filling by category as the plugin draws it. The board's columns are Jira's own status colours.
   'jira:head': {

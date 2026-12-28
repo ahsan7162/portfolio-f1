@@ -14,6 +14,5 @@ export interface ChapterScene {
 }
 
 export const CHAPTER_SCENES: Record<ChapterSceneName, () => Promise<{ default: ChapterScene }>> = {
-  'pr:chapters': () => import('./prChapters'),
   'jira:chapters': () => import('./jiraChapters'),
 };

@@ -3,7 +3,7 @@
 // every real page and sample of that type, so nothing has to be described twice.
 import { useId, useState } from 'react';
 import { products } from '../../data';
-import { ACME_NAMES, LIVE_NAMES, PARTS_NAMES, RULE_SET_NAMES, SURFACES_NAMES } from '../../stage/names';
+import { ACME_NAMES, LIVE_NAMES, SURFACES_NAMES } from '../../stage/names';
 import { CATALOG, sample } from '../catalog';
 import { spliced, swapped } from '../doc';
 import { Fold } from './Fold';
@@ -18,8 +18,6 @@ const isObj = (v: V): v is Obj => typeof v === 'object' && v !== null && !Array.
 const CHOICES: Record<string, readonly string[]> = {
   side: ['left', 'right'],
   live: [...LIVE_NAMES, ...ACME_NAMES],
-  set: RULE_SET_NAMES,
-  parts: PARTS_NAMES,
   surfaces: SURFACES_NAMES,
 };
 /** Fields worth a few lines to write in. */

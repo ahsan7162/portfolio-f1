@@ -31,7 +31,7 @@ export const FINDINGS = [
   { key: 'jitter', who: 'mina-k', subject: { kind: 'thread' as const, thread: thread('r1', 'src/webhooks/retry.ts', 18, null, [
     comment('r1', 'mina-k', '`Math.random()` makes the schedule impossible to test. Can we inject the jitter, or derive it from the delivery id so a retry is reproducible?', '07:40'),
     comment('r2', 'sam-rivera', 'Good point. I’ll hash the delivery id into the jitter so the same delivery always waits the same time.', '08:10'),
-    comment('r3', 'mina-k', 'Sounds good, thanks!', '08:25'),
+    comment('r3', 'mina-k', 'Sounds good. Can you add a test that pins two attempts of the same delivery?', '08:25'),
   ]) } },
   { key: 'gone', who: 'priya-n', subject: { kind: 'thread' as const, thread: thread('r4', 'src/webhooks/dispatcher.ts', 52, 44, [
     comment('r4', 'priya-n', 'A 410 from the partner means the endpoint is gone for good. Should this stop retrying instead of backing off?', '08:40'),

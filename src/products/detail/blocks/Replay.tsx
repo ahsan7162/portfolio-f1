@@ -4,11 +4,10 @@
 import { useId, useRef, useState } from 'react';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { Radio, RadioGroup } from '@ui-sdk/react/radio';
-import { gsap, reducedMotion, useGSAP } from '../../motion';
+import { gsap, reducedMotion, useGSAP, ScrollTrigger } from '../../motion';
 import { SURFACES } from '../../stage/pieces';
-import { Accented } from './Rules';
 import { IconCopy, IconReplay, spin } from './icons';
-import { CopyStatus, Label, Slide, useBlockMotion, useCopy, type BlockProps } from './shared';
+import { Accented, CopyStatus, Label, Slide, useBlockMotion, useCopy, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 
@@ -36,10 +35,12 @@ export function Replay({ block }: BlockProps<'replay'>) {
     const t = { m: from };
     tl.current = gsap.to(t, { m: to, duration: PLAY, ease: 'none', onUpdate: () => setNow(Math.floor(t.m)) });
   })();
-  useBlockMotion(root, ({ q, enter }) => {
+  useBlockMotion(root, ({ q, qa, enter }) => {
     const rep = q('.bv-rep');
     if (!rep) return;
-    gsap.from(rep, { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out', scrollTrigger: { ...enter(rep, 'top 75%'), onEnter: () => play() } });
+    // its columns close in with the scroll, the last of them, the phone, swinging up; then the morning plays
+    qa('.bv-rep > *').forEach((el, i, all) => gsap.fromTo(el, i === all.length - 1 ? { y: 220, rotation: 9 } : { x: i ? 0 : -140, y: i ? 160 : 0, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, ease: 'power2.out', clearProps: 'transform', scrollTrigger: { trigger: rep, start: 'top 100%', end: 'top 45%', scrub: 0.5 } }));
+    ScrollTrigger.create({ ...enter(rep, 'top 60%'), onEnter: () => play() });
   });
 
   const set = (sid: string, v: string) => { setOn(o => ({ ...o, [sid]: v })); setLast(sid); play(); };
@@ -51,18 +52,18 @@ export function Replay({ block }: BlockProps<'replay'>) {
   return (
     <section className="dt-block dt-sec pp-wrap bv-replay" ref={root} aria-labelledby={id}>
       <Label id={id}>{block.label}</Label>
-      {block.head && <p className="bv-rules-head pp-lede"><Accented text={bare(block.head)} /></p>}
+      {block.head && <p className="bv-line pp-lede"><Accented text={bare(block.head)} /></p>}
       <div className="bv-rep">
         <ol className="bv-rep-feed" aria-label="What happens">
           <li className="bv-rep-ev" data-on=""><span className="pp-mono">{block.from}</span><span><b>First check:</b> where things stand is recorded, nothing alerts</span></li>
           {block.events.map((e, i) => {
             const shown = minutes(e.at) <= now;
             const checked = run.checks.some(c => minutes(c.at) >= minutes(e.at) && minutes(c.at) <= now);
-            const skip = checked ? run.skipped[i] : undefined;
+            const why = run.skipped[i], skip = checked && why;
             return (
               <li key={e.at} className="bv-rep-ev" data-on={shown || undefined} data-skip={skip ? '' : undefined}>
                 <span className="pp-mono">{e.at}</span>
-                <span><b>{e.who}</b> {e.what}{skip && <em className="pp-mono">skipped · {skip}</em>}</span>
+                <span><b>{e.who}</b> {e.what}{why && <em className="pp-mono" style={skip ? undefined : { visibility: 'hidden' }}>skipped · {why}</em>}</span>
               </li>
             );
           })}
@@ -71,7 +72,11 @@ export function Replay({ block }: BlockProps<'replay'>) {
           <b className="pp-display">{hhmm(now)}</b>
           <span className="pp-meta">{checksSoFar} {checksSoFar === 1 ? 'check' : 'checks'} · {fired.reduce((k, c) => k + c.alerts.length, 0)} alerts</span>
         </div>
-        <div className="bv-rep-reach">{SURFACES[block.surfaces]({ fired, on, clock: hhmm(now) })}</div>
+        <div className="bv-rep-reach">
+          {/* the end of it, unseen, keeps the place: what is under the block must not move while this plays */}
+          <div aria-hidden="true" inert>{SURFACES[block.surfaces]({ fired: run.checks.filter(c => c.alerts.length), on, clock: block.to })}</div>
+          <div>{SURFACES[block.surfaces]({ fired, on, clock: hhmm(now) })}</div>
+        </div>
       </div>
       <div className="bv-rep-sets">
         {block.settings.map(s => (s.options.length === 2 && s.options[0] === 'Off' ? (
@@ -86,7 +91,7 @@ export function Replay({ block }: BlockProps<'replay'>) {
       </div>
       <p className="bv-rep-cmd pp-mono"><code>{line}</code><button type="button" className="pp-ib" aria-label="Copy the command" data-tip={copied ? 'Copied' : 'Copy'} onClick={() => copy(line)}><IconCopy done={copied} /></button></p>
       <CopyStatus copied={copied} text="Command copied" />
-      {block.note && <p className="bc-note bv-rules-note">{block.note}</p>}
+      {block.note && <p className="bc-note bv-line-note">{block.note}</p>}
     </section>
   );
 }

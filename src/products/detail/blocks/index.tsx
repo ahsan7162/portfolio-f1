@@ -10,7 +10,6 @@ import { Bento } from './Bento';
 import { Cases } from './Cases';
 import { Chips } from './Chips';
 import { Checks } from './Checks';
-import { Compose } from './Compose';
 import { Custom } from './Custom';
 import { Code } from './Code';
 import { Deck } from './Deck';
@@ -37,7 +36,9 @@ import { Layers } from './Layers';
 import { Lift } from './Lift';
 import { Week } from './Week';
 import { Strike } from './Strike';
-import { Rules } from './Rules';
+import { Journey } from './Journey';
+import { Run } from './Run';
+import { Stickers } from './Stickers';
 import { Scenes } from './Scenes';
 import { Screens } from './Screens';
 import type { BlockProps } from './shared';
@@ -81,8 +82,7 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   code: Code,
   specs: Specs,
   notes: Notes,
-  rules: Rules,
-  compose: Compose,
+  stickers: Stickers,
   replay: Replay,
   chapters: Chapters,
   week: Week,
@@ -111,6 +111,8 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   feeds: Feeds,
   player: Player,
   diagrams: Diagrams,
+  journey: Journey,
+  run: Run,
   custom: Custom,
 };
 

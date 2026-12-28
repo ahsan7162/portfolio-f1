@@ -47,7 +47,7 @@
 .ft-stage[data-stage='openui-demo'] { width: min(100%, 680px); }
 .ft-stamp {
   position: absolute; right: -5%; bottom: 6%; z-index: 3; visibility: hidden; pointer-events: none; --wdth: var(--wd-125);
-  /* two lines, "Ready / to merge": the plugin never merges, it says when a pull request is ready */
+  /* two lines, "All / clear": true when it is ready to merge, and still true once it is merged */
   font-size: clamp(30px, 4.6vw, 80px); line-height: 0.9; white-space: nowrap; text-align: center; padding: 0.14em 0.3em 0.06em; transform: rotate(-9deg);
   background: var(--brand); color: var(--on-brand); border: 0.07em solid var(--on-brand); box-shadow: 0.1em 0.1em 0 var(--on-brand);
 }

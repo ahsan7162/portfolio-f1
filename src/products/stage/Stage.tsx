@@ -41,12 +41,12 @@ export function tallyWords(stage: StageKind, n: number | null | undefined): [str
   return w && n === 1 ? [w[0].replace(/s\b/, ''), w[1]] : w;
 }
 
-export function Stage({ product, active, onTally, scene }: { product: Product } & DemoProps) {
+export function Stage({ product, active, onTally, scene, fresh }: { product: Product } & DemoProps) {
   const v = product.variant ?? 0;
   /** The product's own picture for a slot on the stage, or the sample screen that stands in for it. */
   const shot = (i: number, standIn: Media) => <Shot media={product.shots?.[i] ?? standIn} kind={product.kind} />;
   switch (product.stage) {
-    case 'pr-demo': return <Suspense fallback={PR_HOLD}><PrDemo active={active} onTally={onTally} scene={scene} /></Suspense>;
+    case 'pr-demo': return <Suspense fallback={PR_HOLD}><PrDemo active={active} onTally={onTally} scene={scene} fresh={fresh} /></Suspense>;
     case 'jira-demo': return <Suspense fallback={<JiraHold />}><JiraDemo active={active} onTally={onTally} scene={scene} /></Suspense>;
     case 'openui-demo': return <Suspense fallback={OUI_HOLD}><OpenUiDemo active={active} onTally={onTally} scene={scene} /></Suspense>;
     case 'dash-demo': return <DashDemo active={active} onTally={onTally} scene={scene} />;

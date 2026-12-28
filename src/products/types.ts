@@ -1,5 +1,6 @@
 import type { ShapeName } from './pieces/pieces';
-import type { LiveName, PartsName, RuleSetName, SurfacesName, ChapterSceneName, HeadChipsName, PluginIconName } from './stage/names';
+import type { LiveName, SurfacesName, ChapterSceneName, HeadChipsName, PluginIconName, RunPart } from './stage/names';
+import type { StopKey } from './stage/pr';
 
 /** What a product is. Adding a kind here adds its filter, its stage frame and its Get-it slot. */
 export type Kind = 'plugin' | 'app' | 'site';
@@ -69,6 +70,14 @@ export type Block =
   | { type: 'stage' }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
+  /**
+   * PR Dashboard's spine: one ring that travels down the page with the scroll and turns a quarter for each stop on the way
+   * to a merge, beside a working part of the plugin for that stop (Journey.tsx, stage/PrJourney.tsx). `open` and `end` are
+   * lines of huge type in two halves that cross behind the ring, before the first stop and after the merge.
+   */
+  | { type: 'journey'; label: string; open: [string, string]; end: [string, string]; stops: { stop: StopKey; title: string; body: string }[] }
+  /** Small working parts of the product, a tile each, to press: `toy` is one's name (stage/names.ts), drawn by stage/PrToys.tsx. */
+  | { type: 'run'; label: string; head: string; items: { part: RunPart; title: string; body: string }[] }
   /** Usage Explorer's own limits screen over its sample week, played a day at a time by the scroll (Week.tsx), in the stage's place. */
   | { type: 'week'; label: string }
   /**
@@ -220,16 +229,10 @@ export type Block =
       runs: { name: string; hops: { from: number; to: number; says: string }[] }[];
     }
   /**
-   * A product's own rules, live: the visitor flips its inputs and the result is redrawn as the product draws it,
-   * with a big count beside it. The inputs, the rule and the drawing are a named set in stage/pieces.tsx.
+   * PR Dashboard's reasons a pull request is stuck, as stickers on one: press or drag them off and its ring, headline and
+   * count follow the plugin's rule (stage/PrStickers.tsx). `head` is a huge line above it.
    */
-  | { type: 'rules'; label: string; head?: string; note?: string; set: RuleSetName }
-  /**
-   * Pick parts and the text they make writes itself: `outputs` holds the product's own text for every pick, keyed
-   * by the picked part ids in order, joined with "+". Each `### ` heading in the text is the next picked part's
-   * section, marked when its part is hovered. `parts` names the drawing of a part (stage/pieces.tsx).
-   */
-  | { type: 'compose'; label: string; head?: string; note?: string; parts: PartsName; items: { id: string; title: string }[]; start?: string[]; unit: string; outputs: Record<string, string>; modes?: { name: string; text: string }[]; footer?: string }
+  | { type: 'stickers'; label: string; head: string; body: string }
   /**
    * A stretch of time replayed fast: events arrive, and the product's surfaces show what reached you. `runs` holds,
    * for every value of the settings marked `run`, what the product made of the events (keyed by those values in
@@ -363,6 +366,8 @@ export interface Product {
   icon?: PluginIconName;
   /** The name arrives as a chart whose columns become its letters (detail/heroPieces.ts). For a name of twelve letters, each with an outline in pieces/glyphs.gen.ts. */
   pieces?: boolean;
+  /** PR Dashboard: its hero and the end of its page are a board game its pull requests move across (detail/Game.tsx). */
+  game?: boolean;
   /** Which of the sample-screen variants a dummy product shows (0, 1 or 2). */
   variant?: number;
   /**
@@ -403,4 +408,6 @@ export interface DemoProps {
    * state it is in. A demo without scenes ignores it.
    */
   scene?: number;
+  /** The visitor's own turn: the demo starts from its beginning, whatever its last scene left. A demo may ignore it. */
+  fresh?: boolean;
 }

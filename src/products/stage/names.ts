@@ -38,11 +38,9 @@ export const SCENES: Partial<Record<string, number>> = { 'dash-demo': 4, 'md-dem
 /** OpenUI Live Replies components the page does not draw (they need a file, an image or Mermaid): signature only. */
 export const OUI_UNDRAWN = ['Diagram', 'Snippet', 'FileImage', 'Transcript', 'ImageSearch'];
 
-/** Product drawings the rules, compose and replay blocks can show, by name. stage/pieces.tsx draws each one. */
-export const RULE_SET_NAMES = ['pr:blockers'] as const;
-export type RuleSetName = (typeof RULE_SET_NAMES)[number];
-export const PARTS_NAMES = ['pr:findings'] as const;
-export type PartsName = (typeof PARTS_NAMES)[number];
+/** The parts of the run block's marble run. stage/PrRun.tsx draws them. */
+export const RUN_PARTS = ['pr:ready', 'pr:find', 'pr:keys', 'pr:fold', 'pr:snooze', 'pr:new', 'pr:jira', 'pr:ask', 'pr:link', 'pr:home'] as const;
+export type RunPart = (typeof RUN_PARTS)[number];
 export const SURFACES_NAMES = ['pr:alerts'] as const;
 export type SurfacesName = (typeof SURFACES_NAMES)[number];
 
@@ -50,14 +48,14 @@ export type SurfacesName = (typeof SURFACES_NAMES)[number];
  * The product drawings a chapters block plays, by name (stage/chapters/), and how many chapters each tells: a
  * chapters block must have exactly that many.
  */
-export const CHAPTER_STEPS = { 'pr:chapters': 5, 'jira:chapters': 5 } as const;
+export const CHAPTER_STEPS = { 'jira:chapters': 5 } as const;
 export type ChapterSceneName = keyof typeof CHAPTER_STEPS;
 
 /**
  * The live chips a statement's head can carry, by name (stage/headChips.tsx), and how many: the head must place
  * exactly that many, as {0}, {1}, in order.
  */
-export const HEAD_CHIP_COUNT = { 'pr:head': 2, 'jira:head': 2, 'dash:head': 2, 'md:head': 2, 'usage:head': 2, 'oui:head': 2 } as const;
+export const HEAD_CHIP_COUNT = { 'jira:head': 2, 'dash:head': 2, 'md:head': 2, 'usage:head': 2, 'oui:head': 2 } as const;
 export type HeadChipsName = keyof typeof HEAD_CHIP_COUNT;
 
 /**
