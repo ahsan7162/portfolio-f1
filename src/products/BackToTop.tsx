@@ -11,11 +11,11 @@ export function BackToTop({ from, past }: { from: string; past?: boolean }) {
   const [on, setOn] = useState(false);
 
   // An observer, not a measured ScrollTrigger: images and demos that load late move `from`, and a stale start left
-  // the button hidden on phones. Its box is the top half of the screen; past it counts as shown too.
+  // the button hidden on phones. Its box has no end on the side `from` leaves by, so a jump past it is seen as well as a scroll.
   useEffect(() => {
     const el = document.querySelector(from);
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(past ? !e.isIntersecting && e.boundingClientRect.top < 0 : e.boundingClientRect.top < window.innerHeight / 2), { rootMargin: '0px 0px -50% 0px' });
+    const io = new IntersectionObserver(([e]) => setOn(past ? !e.isIntersecting : e.isIntersecting), { rootMargin: past ? '0px 0px 1000000px 0px' : '1000000px 0px -50% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [from, past]);

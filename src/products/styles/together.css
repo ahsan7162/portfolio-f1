@@ -28,9 +28,9 @@
 .du-saved svg { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset var(--t-400) var(--ease) var(--t-150); } .du-saved[data-on] svg { stroke-dashoffset: 0; }
 /* the line both of you change: one line until you have, then the two of them in its place */
 .du-same { display: grid; margin-inline: clamp(16px, 2.6vw, 44px); } .du-same > * { grid-area: 1 / 1; }
-.du-was { --who: color-mix(in srgb, var(--ink) 40%, transparent); align-self: start; opacity: 0; transition: opacity var(--t-250); } .du-was[data-on] { opacity: 1; }
+.du-was { --who: color-mix(in srgb, var(--ink) 40%, transparent); align-self: start; opacity: 0; transition: opacity var(--t-150); } .du-was[data-on] { opacity: 1; transition: opacity var(--t-300) var(--t-200); }
 .du-both { display: grid; gap: var(--sp-6); opacity: 0; transform: translateY(18px); visibility: hidden; transition: opacity var(--t-300), transform var(--t-500) var(--ease), visibility 0s var(--t-300); }
-.du-both[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity var(--t-300), transform var(--t-500) var(--ease), visibility 0s; }
+.du-both[data-on] { opacity: 1; transform: none; visibility: visible; transition: opacity var(--t-300) var(--t-150), transform var(--t-500) var(--ease) var(--t-150), visibility 0s; }
 .du-why { margin: 0 0 var(--sp-6); font-weight: var(--w-semibold); font-size: clamp(1rem, 1.4vw, 1.25rem); }
 .du-both .du-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-10) var(--sp-24); padding-block: clamp(9px, 0.9vw, 15px); padding-right: clamp(10px, 1vw, 16px); font-size: clamp(1.125rem, 2.3vw, 2.125rem); background: linear-gradient(90deg, color-mix(in srgb, var(--who) 20%, transparent), color-mix(in srgb, var(--who) 7%, transparent)); border-radius: var(--r-4) var(--r-12) var(--r-12) var(--r-4); transition: opacity var(--t-350), background-color var(--t-350), scale var(--t-450) var(--ease); transform-origin: 0 50%; }
 .du-both .du-line > span { min-width: 0; }
@@ -72,7 +72,7 @@
 @keyframes ak-turn { from { transform: none; } }
 .ak-row > [data-new]::after { background: color-mix(in srgb, var(--theirs) 22%, transparent); }
 .ak-bar { border-top: var(--stroke) solid color-mix(in srgb, var(--theirs) 42%, transparent); background: color-mix(in srgb, var(--theirs) 7%, var(--ground)); padding: var(--sp-14); display: grid; gap: var(--sp-12); }
-.ak-at { display: flex; align-items: center; gap: var(--sp-10); min-height: 26px; }
+.ak-at { display: flex; align-items: center; gap: var(--sp-10); min-height: 30px; }
 .ak-star { width: 18px; height: 18px; fill: none; stroke: var(--theirs); stroke-width: 1.6; stroke-linejoin: round; flex: none; }
 .ak-place { display: inline-block; font-weight: var(--w-bold); font-size: var(--fs-16); padding: var(--sp-2) var(--sp-8); border-radius: var(--r-6); background: color-mix(in srgb, var(--theirs) 20%, var(--ground)); color: var(--ink); white-space: nowrap; }
 
@@ -170,7 +170,7 @@
 @media (max-width: 599px) {
   .tg-file { padding-inline: var(--sp-14); font-size: var(--fs-14); white-space: nowrap; }
   .du-doc > .du-line, .du-was { min-height: 2.24em; }
-  .du-both .du-line { min-height: 3.6em; }
+  .du-both .du-line { min-height: 4.5em; }
   /* a narrow sheet hides Owner and Used, as a sheet can: what is picked and what follows from it stay in view */
   .ak-row { grid-template-columns: 2em 1.75fr repeat(3, 1fr); min-width: 0; } .ak-row > :is(:nth-child(3), :nth-child(7)) { display: none; }
   .sv-ways button { padding: 0 var(--sp-12); font-size: var(--fs-14); white-space: nowrap; }
