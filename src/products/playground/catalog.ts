@@ -72,6 +72,7 @@ export const CATALOG: Entry[] = [
   { type: 'journey', name: 'Journey', use: 'PR Dashboard’s ring, travelling with the scroll past its four stops', group: 'Tell it', glyph: [F(13, 5, 14, 2), F(13, 21, 14, 2), F(12, 7, 2, 14), F(26, 7, 2, 14), L(3, 7, 6, 2), L(31, 7, 6, 2), L(3, 19, 6, 2), L(31, 19, 6, 2)] },
   { type: 'follow', name: 'Follow', use: 'One number followed through several files, from the hero on', group: 'Open with', glyph: [R(4, 4, 32, 20), F(15, 9, 10, 10), L(4, 26, 12, 1)] },
   { type: 'duet', name: 'Duet', use: 'You and an agent typing in one document', group: 'Let them try', glyph: [F(4, 5, 2, 7), L(8, 7, 24, 3), F(4, 16, 2, 7), L(8, 18, 18, 3)] },
+  { type: 'ask', name: 'Ask', use: 'Cells to drag over, and their exact place in a chat', group: 'Let them try', glyph: [R(4, 4, 22, 14), F(12, 9, 8, 4), R(4, 20, 22, 5), R(29, 12, 8, 13)] },
   { type: 'chapters', name: 'Chapters', use: 'One frame held still while the verb beside it changes', group: 'Tell it', glyph: [L(4, 8, 12, 4), L(4, 15, 9, 4), F(20, 4, 16, 18), L(4, 25, 32, 1)] },
   { type: 'run', name: 'Run', use: 'Small features as a marble run the scroll rolls through', group: 'Show it', glyph: [R(4, 4, 16, 6), R(20, 14, 16, 6), R(4, 24, 24, 4)] },
   { type: 'replay', name: 'Replay', use: 'A stretch of time on fast-forward', group: 'Let them try', glyph: [L(4, 6, 10, 2), L(4, 11, 8, 2), L(4, 16, 10, 2), R(17, 8, 7, 7), F(27, 4, 9, 20)] },

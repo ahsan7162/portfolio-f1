@@ -84,6 +84,8 @@ export type Block =
     }
   /** One document, two hands: the visitor's line (to type in) and an agent's, then one line both changed (`both`), to keep yours or use theirs. */
   | { type: 'duet'; label: string; head: string; body: string; mine: string; theirs: string; both: { mine: string; theirs: string; why: string } }
+  /** A small sheet to drag over and ask about: `rows` is its text, the first the header; `start` is what is picked first (row, column, row, column, from 0). `before` is what was said in the chat already (you, then the agent), and `empty` the chat box before anything is in it. */
+  | { type: 'ask'; label: string; head: string; body: string; file: string; sheet: string; rows: string[][]; start: [number, number, number, number]; question: string; before: [string, string]; empty: string }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /**
