@@ -40,7 +40,7 @@ function useSceneMotion(root: RefObject<HTMLElement | null>, scene: number | und
     const tl = gsap.timeline();
     const head = el.querySelector<HTMLElement>(`[data-scene="${scene}"] .bv-scenes-head-t`);
     if (head) {
-      const h = SplitText.create(head, { type: 'chars', aria: 'none' });
+      const h = SplitText.create(head, { type: 'words,chars', aria: 'none' });
       tl.from(h.chars, { yPercent: 120, rotation: 8, duration: 1, stagger: 0.034, ease: 'expo.out', transformOrigin: '0% 100%' }, 0);
     }
     const ask = el.querySelector<HTMLElement>(`[data-case="${scene}"] .bv-rot-ask-t`);
