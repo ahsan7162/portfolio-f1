@@ -6,6 +6,7 @@ import { Flip, gsap, reducedMotion, ScrollTrigger } from '../../motion';
 import { flushSync } from 'react-dom';
 import { FileTile } from './fileTiles';
 import { Coded, Label, useBlockMotion, type BlockProps } from './shared';
+import { bare } from '../../stop';
 import '../../styles/together.css';
 
 type Pick = { r: number; c: number; r2: number; c2: number };
@@ -66,7 +67,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
     <section className="dt-block dt-sec tg ak pp-wrap" ref={root} aria-labelledby={id}>
       <Label id={id} aside="Drag over cells">{block.label}</Label>
       <div className="tg-top">
-        <h3 className="tg-head pp-lede">{block.head}</h3>
+        <h3 className="tg-head pp-lede">{bare(block.head)}</h3>
         <p className="tg-body"><Coded text={block.body} /></p>
       </div>
       <div className="ak-stage">

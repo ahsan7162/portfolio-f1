@@ -4,6 +4,7 @@
 import { useId, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '../../motion';
 import { Coded, Label, useBlockMotion, type BlockProps } from './shared';
+import { bare } from '../../stop';
 import '../../styles/together.css';
 
 export function Duet({ block }: BlockProps<'duet'>) {
@@ -38,7 +39,7 @@ export function Duet({ block }: BlockProps<'duet'>) {
     <section className="dt-block dt-sec tg du pp-wrap" ref={root} aria-labelledby={id}>
       <Label id={id} aside="Type in it">{block.label}</Label>
       <div className="tg-top">
-        <h3 className="tg-head pp-lede">{block.head}</h3>
+        <h3 className="tg-head pp-lede">{bare(block.head)}</h3>
         <p className="tg-body"><Coded text={block.body} /></p>
       </div>
       <div className="du-doc">

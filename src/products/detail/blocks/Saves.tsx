@@ -5,6 +5,7 @@ import { useId, useRef, useState } from 'react';
 import { changed, diffRows } from '../../lineDiff';
 import { gsap, reducedMotion, ScrollTrigger, useGSAP } from '../../motion';
 import { Coded, Label, Slide, useBlockMotion, type BlockProps } from './shared';
+import { bare } from '../../stop';
 import '../../styles/together.css';
 
 export function Saves({ block }: BlockProps<'saves'>) {
@@ -45,7 +46,7 @@ export function Saves({ block }: BlockProps<'saves'>) {
       <Label id={id}>{block.label}</Label>
       <div className="sv-stage">
         <div className="sv-say">
-          <h3 className="tg-head pp-lede">{block.head}</h3>
+          <h3 className="tg-head pp-lede">{bare(block.head)}</h3>
           <p className="tg-body"><Coded text={block.body} /></p>
           <p className="sv-count pp-display" data-way={way} aria-hidden="true"><b ref={count}>{ways[0].n}</b><span className="pp-meta">{n === 1 ? 'line changed' : 'lines changed'}</span></p>
           <p className="pp-sr" role="status">{ways[way].name}: {n} {n === 1 ? 'line' : 'lines'} changed</p>
