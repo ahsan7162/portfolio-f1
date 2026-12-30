@@ -70,3 +70,38 @@
 .ak-up { width: 34px; height: 34px; padding: 7px; margin-left: auto; border-radius: var(--r-round); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .ak-chat[data-has] .ak-up { background: var(--mine); color: var(--on-acc); }
 @media (min-width: 900px) { .ak-stage { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: var(--gap-cols); } }
+
+/* ---- send a task ---- */
+.tk-stage { display: grid; gap: clamp(32px, 5vw, 80px); margin-top: clamp(32px, 5vw, 72px); }
+.tk-count { position: relative; display: flex; align-items: center; gap: var(--sp-16); color: var(--dim); font-size: var(--fs-16); }
+.tk-bar { width: clamp(140px, 18vw, 260px); height: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.tk-bar i { display: block; height: 100%; background: var(--theirs); border-radius: inherit; transform-origin: 0 0; transition: transform var(--t-700) var(--ease); }
+.tk-yay { position: absolute; left: clamp(140px, 18vw, 260px); top: 50%; }
+.tk-yay i { position: absolute; width: 7px; height: 11px; border-radius: var(--r-2); background: var(--theirs); opacity: 0; } .tk-yay i:nth-child(3n) { background: var(--mine); } .tk-yay i:nth-child(3n + 1) { background: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .tk-yay i { animation: tk-yay 1.3s cubic-bezier(0.1, 0.8, 0.3, 1) calc(var(--k) * 7ms); } }
+@keyframes tk-yay { from { opacity: 1; transform: rotate(calc(var(--k) * 63deg)) translateY(-6px); } 70% { opacity: 1; } to { opacity: 0; transform: rotate(calc(var(--k) * 63deg)) translateY(calc(-60px - mod(var(--k), 5) * 22px)) rotate(200deg); } }
+.tk-plan ul { list-style: none; margin: var(--sp-20) 0 0; padding: 0; }
+.tk-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(14px, 1.6vw, 26px); min-height: clamp(60px, 6.2vw, 96px); border-bottom: var(--stroke) solid var(--line); }
+.tk-text { font-family: var(--display); font-weight: var(--w-semibold); font-variation-settings: 'wdth' 100; font-size: clamp(1.3125rem, 2.7vw, 2.5rem); line-height: 1.1; letter-spacing: var(--tr-lede); transition: color var(--t-450); }
+.tk-item[data-is='done'] .tk-text { color: var(--dim); text-decoration: line-through; text-decoration-thickness: 0.05em; text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.tk-box { display: grid; place-items: center; width: clamp(24px, 2.2vw, 34px); aspect-ratio: 1; border-radius: var(--r-8); box-shadow: inset 0 0 0 var(--stroke-2) color-mix(in srgb, var(--ink) 40%, transparent); transition: background-color var(--t-250), box-shadow var(--t-250); }
+.tk-box svg { width: 76%; height: 76%; stroke: var(--ground); stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset var(--t-400) var(--ease) var(--t-100); }
+.tk-item[data-is='done'] .tk-box { background: var(--theirs); box-shadow: none; } .tk-item[data-is='done'] .tk-box svg { stroke-dashoffset: 0; }
+.tk-item[data-is='now'] .tk-box { box-shadow: inset 0 0 0 var(--stroke-2) var(--theirs), 0 0 24px color-mix(in srgb, var(--theirs) 50%, transparent); }
+.tk-item[data-is='now'] .tk-text { color: var(--theirs); }
+.tk-item button { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-round); cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--mine) 26%, var(--ground)); box-shadow: inset 0 0 0 var(--stroke-2) color-mix(in srgb, var(--mine) 60%, transparent); transition: background-color var(--t-200), scale var(--t-160) var(--ease), box-shadow var(--t-200); }
+.tk-item button:hover { background: var(--mine); color: var(--on-acc); box-shadow: 0 0 36px color-mix(in srgb, var(--mine) 60%, transparent); }
+.tk-item button:active { scale: 0.92; }
+.tk-item button svg, .tk-fly { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) { .tk-item button svg { transition: transform var(--t-300) var(--ease); } .tk-item button:hover svg { transform: translate(3px, -3px) rotate(6deg); } }
+.tk-fly { position: absolute; left: 0; top: 0; z-index: 6; color: var(--mine); filter: drop-shadow(0 0 14px var(--mine)); pointer-events: none; }
+.tk-chat { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--sp-20); min-height: 240px; }
+.tk-turn { display: grid; gap: var(--sp-8); }
+.tk-turn[data-late] .tk-you { animation: tg-land var(--t-450) var(--ease) 0.78s backwards; } .tk-turn[data-late] .tk-agent { animation: tg-land var(--t-450) var(--ease) 1.05s backwards; }
+@keyframes tg-land { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+:is(.tk-you, .ak-you) { justify-self: end; max-width: 34ch; padding: var(--sp-12) var(--sp-18); border-radius: var(--r-20) var(--r-20) var(--r-4) var(--r-20); background: color-mix(in srgb, var(--mine) 24%, var(--ground)); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--mine) 46%, transparent); line-height: var(--lh-snug); }
+:is(.tk-you, .ak-you) code { font-size: 0.88em; } .tk-you b { font-weight: var(--w-semibold); }
+.tk-agent { color: var(--dim); } .tk-agent[data-is='done'] { color: var(--ink); }
+.tk-empty { color: var(--dim); max-width: 30ch; margin-block: auto; }
+.tk-again { align-self: start; min-height: 40px; padding: 0 var(--sp-18); border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 10%, transparent); font-weight: var(--w-semibold); cursor: pointer; } .tk-again:hover { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+@media (min-width: 900px) { .tk-stage { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }

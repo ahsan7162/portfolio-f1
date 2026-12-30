@@ -46,6 +46,7 @@ import { StageBlock } from './StageBlock';
 import { Ask } from './Ask';
 import { Duet } from './Duet';
 import { Follow } from './Follow';
+import { Tasks } from './Tasks';
 import { Statement } from './Statement';
 import { Stats } from './Stats';
 import { Steps } from './Steps';
@@ -66,6 +67,7 @@ const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   follow: Follow,
   duet: Duet,
   ask: Ask,
+  tasks: Tasks,
   statement: Statement,
   text: Text,
   features: Features,

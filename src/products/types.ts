@@ -86,6 +86,8 @@ export type Block =
   | { type: 'duet'; label: string; head: string; body: string; mine: string; theirs: string; both: { mine: string; theirs: string; why: string } }
   /** A small sheet to drag over and ask about: `rows` is its text, the first the header; `start` is what is picked first (row, column, row, column, from 0). `before` is what was said in the chat already (you, then the agent), and `empty` the chat box before anything is in it. */
   | { type: 'ask'; label: string; head: string; body: string; file: string; sheet: string; rows: string[][]; start: [number, number, number, number]; question: string; before: [string, string]; empty: string }
+  /** A plan whose open tasks go to an agent by a paper plane, one after another; `reply` is what it says when a task is done. */
+  | { type: 'tasks'; label: string; head: string; body: string; file: string; items: { text: string; done?: boolean; reply?: string }[]; empty: string }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /**
