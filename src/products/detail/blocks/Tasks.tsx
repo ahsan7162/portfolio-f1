@@ -11,7 +11,7 @@ const WORK = 1.9;
 
 export function Tasks({ block }: BlockProps<'tasks'>) {
   const root = useRef<HTMLElement>(null);
-  const first = useRef<gsap.core.Tween | null>(null);
+  const first = useRef<gsap.core.Tween | null>(null), pressed = useRef(false);
   const id = useId();
   const { items, file } = block;
   const [sent, setSent] = useState<number[]>([]);
@@ -29,6 +29,7 @@ export function Tasks({ block }: BlockProps<'tasks'>) {
   const send = (i: number, from: HTMLElement) => {
     const chat = root.current?.querySelector<HTMLElement>('.tk-chat'), plane = from.querySelector('svg');
     first.current?.kill();
+    pressed.current = true;
     setSent(s => [...s, i]);
     if (!chat || !plane || reducedMotion() || !root.current) return;
     // the plane itself leaves: up in an arc, over to the chat, and gone as it lands
@@ -50,7 +51,7 @@ export function Tasks({ block }: BlockProps<'tasks'>) {
     if (!rows[0] || !plan) return;
     gsap.from(rows, { opacity: 0, x: -28, duration: 0.55, ease: 'expo.out', stagger: 0.07, scrollTrigger: enter(rows[0], 'top 82%') });
     // the first plane goes by itself, unless the visitor has pressed one
-    const st = ScrollTrigger.create({ trigger: plan, start: 'top 45%', once: true, onEnter: () => { first.current = gsap.delayedCall(1, () => plan.querySelector<HTMLElement>('button')?.click()); } });
+    const st = ScrollTrigger.create({ trigger: plan, start: 'top 45%', once: true, onEnter: () => { if (!pressed.current) first.current = gsap.delayedCall(1, () => plan.querySelector<HTMLElement>('button')?.click()); } });
     return () => { st.kill(); first.current?.kill(); };
   });
 
