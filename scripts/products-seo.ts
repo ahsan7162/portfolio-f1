@@ -22,9 +22,11 @@ const NOT_COPY = new Set(['type', 'label', 'side', 'src', 'poster', 'hex', 'samp
     `from` and `to` are stop numbers, a morph's are its two sides in words; replay's `runs` are
     worked-out data, anatomy's and route's are copy; a replay setting's `line` is config, a specimen's
     is what it does; the ids of Your turn's goals and of anatomy's parts tie them to code, a replay setting's is its name; a statement's `chips` names its live chips' drawing, a chapters block's `scene` its product's drawing, a strike's `as` how its old way is drawn, a toy's `toy` its drawing, a journey's `stop` its quarter. */
-const NOT_COPY_IN: Partial<Record<string, string[]>> = { scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as'], toys: ['toy'], journey: ['stop'],
+const NOT_COPY_IN: Partial<Record<string, string[]>> = { follow: ['at', 'look', 'around', 'mark', 'kind'], ask: ['start', 'rows', 'sheet'], saves: ['before', 'ways'], scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as', 'was'], toys: ['toy'], journey: ['stop'],
   // places, shares and numbers that set a drawing up are not words
   fit: ['span', 'share', 'scrolls'], changes: ['was', 'now'], feeds: ['value', 'by', 'trend'], player: ['parts', 'part', 'colour'], lift: ['counts', 'days'], diagrams: ['bars', 'wide', 'big', 'tone', 'shape', 'line', 'looks'] };
+/** The other way round: a setting everywhere else, but words here (what a strike writes in the old way's place). */
+const COPY_IN: Partial<Record<string, string[]>> = { strike: ['now'] };
 /** The words in a value, in order: a block's copy without knowing the block. `*accents*` and `` `code` `` lose their marks. */
 function words(value: unknown, skip = NOT_COPY): string {
   if (Array.isArray(value)) return value.map(v => words(v, skip)).filter(Boolean).join(' · ');
@@ -36,7 +38,8 @@ function words(value: unknown, skip = NOT_COPY): string {
 /** A block as a plain HTML section: its label as a heading, then each field as a paragraph or a list. Works for any block type. */
 function blockHtml(block: object) {
   const out: string[] = [];
-  const skip = new Set([...NOT_COPY, ...(NOT_COPY_IN['type' in block ? String(block.type) : ''] ?? [])]);
+  const type = 'type' in block ? String(block.type) : '';
+  const skip = new Set([...NOT_COPY, ...(NOT_COPY_IN[type] ?? [])].filter(k => !COPY_IN[type]?.includes(k)));
   if ('label' in block && block.label) out.push(`<h2>${esc(block.label)}</h2>`);
   for (const [key, value] of Object.entries(block)) {
     if (skip.has(key)) continue;
