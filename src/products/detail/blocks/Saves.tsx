@@ -4,9 +4,8 @@
 import { useId, useRef, useState } from 'react';
 import { changed, diffRows } from '../../lineDiff';
 import { gsap, reducedMotion, useGSAP } from '../../motion';
-import { bare } from '../../stop';
 import { FileTile } from './fileTiles';
-import { Label, Slide, useBlockMotion, type BlockProps } from './shared';
+import { Label, Slide, useBlockMotion, Words, type BlockProps } from './shared';
 import { ShowHand, ShowPause, useShow } from './show';
 import '../../styles/together.css';
 
@@ -32,6 +31,7 @@ export function Saves({ block }: BlockProps<'saves'>) {
     was.current = n;
     if (from === n || reducedMotion()) { el.textContent = String(n); gsap.set(roll ?? null, { y: marked.length > 2 ? 0 : y }); return; }
     const all = Math.min(1.5, 0.35 + marked.length * 0.05);
+    gsap.fromTo(el, { scale: 0.86 }, { scale: 1, duration: 0.7, ease: 'back.out(2.6)', transformOrigin: '0 100%', delay: all - 0.25 });
     if (roll) gsap.fromTo(roll, { y: marked.length > 2 ? 0 : y - 40 }, { y, duration: marked.length > 2 ? all + 0.9 : 0.6, ease: marked.length > 2 ? 'power1.inOut' : 'expo.out', delay: marked.length > 2 ? 0.25 : 0 });
     gsap.to(to, { v: n, duration: all, ease: 'none', onUpdate: () => { const v = Math.round(to.v); el.textContent = String(v); if (el.nextSibling) el.nextSibling.textContent = lines(v); } });
     gsap.from(marked, { opacity: 0, x: -14, duration: 0.35, ease: 'power3.out', stagger: marked.length > 1 ? (all - 0.35) / marked.length : 0 });
@@ -51,7 +51,7 @@ export function Saves({ block }: BlockProps<'saves'>) {
       <Label id={id}>{block.label}</Label>
       <div className="sv-stage">
         <div className="sv-say">
-          <h3 className="tg-head pp-lede">{bare(block.head)}</h3>
+          <Words className="tg-head pp-lede" text={block.head} />
           <p className="sv-count pp-display" data-way={way} aria-hidden="true"><b ref={count}>{ways[0].n}</b><span>{lines(n)}</span></p>
           <p className="pp-sr" role="status">{ways[way].name}: {n} {lines(n)}</p>
           <div className="sv-ways" role="group" aria-label="How the file is saved">

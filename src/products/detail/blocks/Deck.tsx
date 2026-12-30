@@ -1,14 +1,14 @@
 // A hand of cards to pick from: templates, themes, presets. On a wide screen the hand fans out as it enters and a
 // card lifts under the pointer or focus; on a narrow one the cards sit in a row you swipe. Picking a card flies it
 // into a dialog at full size, where a card with `source` can also show the text behind it.
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Toggle } from '@ui-sdk/react/toggle';
 import { Shot } from '../../stage/Frames';
 import { gsap, reducedMotion, useGSAP } from '../../motion';
 import { holdScroll } from '../../scroll';
 import { IconClose } from './icons';
-import { Label, Slide, useBlockMotion, type BlockProps } from './shared';
+import { Label, Slide, useBlockMotion, Words, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
 import { ShowHand, ShowPause, useShow } from './show';
@@ -23,6 +23,14 @@ function fly(panel: HTMLElement, card: HTMLElement, back: boolean) {
   return back
     ? gsap.to(panel, { ...from, duration: 0.42, ease: 'power3.in', transformOrigin: '0 0' })
     : gsap.fromTo(panel, { ...from, transformOrigin: '0 0' }, { ...to, duration: 0.6, ease: 'expo.out', clearProps: 'transform,borderRadius' });
+}
+
+/** The card under a mouse leans to it, and a soft light in the product's colour follows. */
+function lean(e: PointerEvent<HTMLElement>) {
+  const face = e.pointerType === 'mouse' && !reducedMotion() ? (e.target as Element).closest('.bv-deck-card')?.querySelector<HTMLElement>('.bv-deck-face') : null;
+  if (!face) return;
+  const b = face.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+  face.style.cssText = `--rx: ${((0.5 - y) * 14).toFixed(1)}deg; --ry: ${((x - 0.5) * 18).toFixed(1)}deg; --mx: ${(x * 100).toFixed(0)}%; --my: ${(y * 100).toFixed(0)}%`;
 }
 
 export function Deck({ block, product }: BlockProps<'deck'>) {
@@ -81,7 +89,7 @@ export function Deck({ block, product }: BlockProps<'deck'>) {
       <Label id={id}>{block.label}</Label>
       {block.head && (product.plain ? <DeckHead head={block.head} count={count} /> : <p className="bv-deck-head pp-lede">{bare(block.head)}</p>)}
       {block.note && <p className="bv-rot-note">{block.note}</p>}
-      <ul className="bv-deck-hand" style={{ '--n': count } as Vars}>
+      <ul className="bv-deck-hand" onPointerMove={lean} style={{ '--n': count } as Vars}>
         {block.cards.map((c, i) => (
           <li key={c.title} className="bv-deck-slot" style={{ '--k': i - (count - 1) / 2 } as Vars}>
             <button type="button" className="bv-deck-card" data-i={i} data-mark={c.mark || undefined} aria-haspopup="dialog" onClick={() => show(i)} onKeyDown={(e) => onKey(e, i)} data-cursor="Open">
@@ -153,5 +161,5 @@ function DeckHead({ head, count }: { head: string; count: number }) {
     tl.call(() => lift(null), undefined, t + 7.2).to({}, { duration: 1.4 }, t + 7.3);
     return () => lift(null);
   }, { area: '.bv-deck-hand', drawn: true, take: () => { for (const c of own.current?.querySelectorAll('.bv-deck-card') ?? []) c.removeAttribute('data-lift'); own.current?.querySelector<HTMLElement>('.bv-deck-hand')?.style.removeProperty('scroll-snap-type'); } });
-  return <><div className="tg-top"><h3 className="bv-deck-head pp-lede" ref={n => { own.current = n?.closest('section') ?? null; }}>{bare(head)}</h3><ShowPause show={show} /></div><ShowHand turn="Your turn: open one" /></>;
+  return <><div className="tg-top"><Words className="bv-deck-head pp-lede" text={head} own={n => { own.current = n?.closest('section') ?? null; }} /><ShowPause show={show} /></div><ShowHand turn="Your turn: open one" /></>;
 }

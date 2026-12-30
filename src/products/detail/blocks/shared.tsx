@@ -1,5 +1,5 @@
 // Pieces every block uses: its numbered label, its motion setup, and small helpers.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { onReveal } from '../../arrive';
 import { gsap, ScrollTrigger, useGSAP } from '../../motion';
 import type { Block, BlockOf, Product } from '../../types';
@@ -23,6 +23,16 @@ export function Label({ id, children, aside }: { id: string; children: ReactNode
       {aside && <span className="dt-label-aside pp-meta">{aside}</span>}
     </div>
   );
+}
+
+/** A section's headline whose words come up one after another as it enters. For sections with nothing but a headline over their scene. */
+export function Words({ text, className, own }: { text: string; className: string; own?: Ref<HTMLHeadingElement> }) {
+  const root = useRef<HTMLHeadingElement>(null);
+  useImperativeHandle(own, () => root.current as HTMLHeadingElement);
+  useBlockMotion(root, ({ qa, enter }) => {
+    if (root.current) gsap.from(qa('.dt-word > span'), { yPercent: 115, rotation: 5, duration: 0.85, ease: 'expo.out', stagger: 0.055, scrollTrigger: enter(root.current, 'top 84%') });
+  });
+  return <h3 className={className} ref={root}>{bare(text).split(' ').map((w, i, all) => <Fragment key={all.slice(0, i + 1).join(' ')}><span className="dt-word"><span>{w}</span></span>{i < all.length - 1 ? ' ' : ''}</Fragment>)}</h3>;
 }
 
 /** The arrow on a link that leaves the site. */

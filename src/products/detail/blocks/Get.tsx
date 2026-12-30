@@ -7,6 +7,8 @@ import type { Product } from '../../types';
 import { bounds, lettersOf, pen, PieceSvg } from '../../pieces/draw';
 import { inTurn, PIECES, rect } from '../../pieces/pieces';
 import { useFit } from '../fit';
+import { NameLines } from '../letters';
+import { useSpringName } from '../nextName';
 import { GameEnd } from '../Game';
 import { Sparks } from '../../stage/PrView';
 import { IconCopy } from './icons';
@@ -60,11 +62,15 @@ export function Get({ block, product }: BlockProps<'get'>) {
   const [copied, copy] = useCopy();
   const { via } = block;
   useFit(name, 34);
+  useSpringName(name, !!product.plain, false);
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const fit = q('.dt-fit'), svg = fit?.querySelector('svg'), chart = fit && svg && product.pieces && lettersOf(fit, 0);
     const parts = qa(product.game ? '.dt-credits' : `${chart ? '' : '.dt-poster, '}.dt-poster-hook, ${block.steps ? '.dt-step' : '.dt-get-main'}, .dt-credits`);
     if (parts.length) gsap.from(parts, { y: 28, opacity: 0, duration: 0.55, stagger: 0.06, scrollTrigger: enter(parts[0], 'top 90%') });
+    // the command types itself, once
+    const cmd = q('.dt-steps .dt-cmd-text');
+    if (cmd) gsap.from(cmd, { clipPath: 'inset(0 100% 0 0)', duration: 1.3, delay: 0.4, ease: `steps(${cmd.textContent.length})`, clearProps: 'clipPath', scrollTrigger: enter(cmd, 'top 92%') });
     if (chart) return posterChart(fit, svg);
   });
 
@@ -89,7 +95,7 @@ export function Get({ block, product }: BlockProps<'get'>) {
           <>
             {label}
             {/* the name again, as a poster: the label above already names the section */}
-            <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.name}{product.pieces && <PieceSvg />}</span></p>
+            <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.plain ? <NameLines lines={[product.name]} /> : product.name}{product.pieces && <PieceSvg />}</span></p>
             {product.hook && <p className="dt-poster-hook pp-lede"><Stop text={product.hook} /></p>}
             {block.steps ? <Steps steps={block.steps} done={copied}>{ticket}</Steps> : ticket}
           </>

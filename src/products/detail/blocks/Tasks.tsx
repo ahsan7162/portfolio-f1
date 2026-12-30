@@ -4,9 +4,8 @@
 // plugin, and the last tick gets the plugin's small confetti.
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { gsap, reducedMotion } from '../../motion';
-import { bare } from '../../stop';
 import { FileTile } from './fileTiles';
-import { Label, useBlockMotion, type BlockProps } from './shared';
+import { Label, useBlockMotion, Words, type BlockProps } from './shared';
 import { ShowHand, ShowPause, useShow } from './show';
 import '../../styles/together.css';
 
@@ -71,7 +70,7 @@ export function Tasks({ block }: BlockProps<'tasks'>) {
   return (
     <section className="dt-block dt-sec tg tk pp-wrap" ref={root} aria-labelledby={id}>
       <Label id={id}>{block.label}</Label>
-      <div className="tg-top"><h3 className="tg-head pp-lede">{bare(block.head)}</h3><ShowPause show={show} /></div>
+      <div className="tg-top"><Words className="tg-head pp-lede" text={block.head} /><ShowPause show={show} /></div>
       <div className="tk-stage">
         <div className="tk-plan">
           <p className="tg-file"><FileTile kind="markdown" />{file}<span className="tk-count"><span className="tk-bar"><i style={{ transform: `scaleX(${total / items.length})` }} /></span>{total} of {items.length} done{all && <span className="tk-yay" aria-hidden="true">{Array.from({ length: 20 }, (_, k) => <i key={k} style={{ '--k': k } as CSSProperties} />)}</span>}</span></p>

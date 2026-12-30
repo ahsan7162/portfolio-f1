@@ -5,9 +5,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Flip, gsap, reducedMotion } from '../../motion';
-import { bare } from '../../stop';
 import { FileTile } from './fileTiles';
-import { Label, useBlockMotion, type BlockProps } from './shared';
+import { Label, useBlockMotion, Words, type BlockProps } from './shared';
 import { ShowHand, ShowPause, useShow } from './show';
 import { cellsOf, inPick, money, placeOf, roundIn, span, type Pick } from './sheet';
 import '../../styles/together.css';
@@ -84,7 +83,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
   return (
     <section className="dt-block dt-sec tg ak pp-wrap" ref={root} aria-labelledby={id}>
       <Label id={id}>{block.label}</Label>
-      <div className="tg-top"><h3 className="tg-head pp-lede">{bare(block.head)}</h3><ShowPause show={show} /></div>
+      <div className="tg-top"><Words className="tg-head pp-lede" text={block.head} /><ShowPause show={show} /></div>
       <div className="ak-stage">
         <div className="ak-win">
           <p className="tg-file"><FileTile kind="sheet" />{file}</p>

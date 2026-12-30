@@ -233,6 +233,7 @@
 /* a short, wide window: the headline and the gaps give their room to the screen */
 @media (min-width: 900px) and (max-height: 640px) { .dt[data-plain] { .bv-scenes-head { font-size: min(7.2vw, 9.4svh); } .bv-scenes-top { margin-top: 0; } .bv-scenes-stage { margin-top: var(--sp-6); padding-bottom: var(--sp-16); } .bv-scenes-caps { display: none; } } }
 .bv-scenes-own { flex: none; min-height: 40px; padding: 0 var(--sp-20); border-radius: var(--r-pill); background: var(--acc); color: var(--on-acc); font-weight: var(--w-semibold); cursor: pointer; transition: scale var(--t-160) var(--ease), filter var(--t-180); }
+@media (prefers-reduced-motion: no-preference) { .bv-scenes-own { animation: bv-own 3.6s var(--ease) infinite; } } @keyframes bv-own { from, 55% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
 .bv-scenes-own:hover { filter: brightness(1.15); } .bv-scenes-own:active { scale: 0.96; }
 .bv-rot-slot > * { grid-area: 1 / 1; }
 
@@ -357,6 +358,11 @@
 .bv-deck-card[data-mark] .bv-deck-face { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
 .bv-deck-card[data-mark] .bv-deck-tag { background: var(--acc); color: var(--on-acc); }
 .bv-deck-face { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-12); border: var(--stroke) solid var(--line); background: var(--raise); box-shadow: 0 24px 50px -24px var(--shadow-deep); }
+@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bv-deck-face { transition: transform var(--t-250) var(--ease); }
+  .bv-deck-card:hover .bv-deck-face { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .bv-deck-card:hover .bv-deck-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(9em circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--acc) 30%, transparent), transparent); }
+}
 .bv-deck-face .frm-shot { width: 100%; height: 100%; object-fit: cover; }
 .bv-deck-card:is(:hover, :focus-visible, [data-lift]) .bv-deck-face { border-color: var(--acc); box-shadow: 0 30px 60px -20px var(--shadow-deep), 0 0 0 var(--stroke) var(--acc); }
 .bv-deck-tag {

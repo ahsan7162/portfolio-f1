@@ -28,6 +28,9 @@
 .bc-faq-top { font-size: var(--pp-head); }
 .bc-faq { margin-top: var(--flow-head); border-bottom: var(--stroke) solid var(--line); }
 .bc-faq-item { border-top: var(--stroke) solid var(--line); }
+/* the line over a question runs in the product's colour while it is pointed at, and stays while it is open */
+[data-plain] .bc-faq-item { position: relative; } [data-plain] .bc-faq-item::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: 0 0; transition: transform var(--t-500) var(--ease); }
+[data-plain] .bc-faq-item:is([open]:not([data-state]), [data-state='open'], :has(> summary:is(:hover, :focus-visible)))::before { transform: none; }
 .bc-faq-q {
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-24); list-style: none; cursor: pointer;
   padding-block: var(--sp-20); font-size: clamp(1.25rem, 1.8vw, 1.75rem); text-wrap: balance;

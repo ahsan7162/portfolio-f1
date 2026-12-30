@@ -4,8 +4,8 @@ import type { RefObject } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '../motion';
 import { awake, springLetters } from './letters';
 
-/** The page's own name, on such a page: its letters give under the pointer too, and a press sends a knock along them. Only while it is the hero's: in the bar it is a title. */
-export function useSpringName(name: RefObject<HTMLElement | null>, on: boolean) {
+/** The page's own name, on such a page: its letters give under the pointer too, and a press sends a knock along them. A `hero`'s only while the page is at its top: in the bar it is a title. */
+export function useSpringName(name: RefObject<HTMLElement | null>, on: boolean, hero = true) {
   useGSAP(() => {
     const fit = name.current?.querySelector<HTMLElement>('.dt-fit');
     if (!on || !fit) return;
@@ -13,20 +13,20 @@ export function useSpringName(name: RefObject<HTMLElement | null>, on: boolean) 
     mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const names = springLetters(fit), { wake, stop } = awake(names.step);
       const move = (e: PointerEvent) => {
-        if (window.scrollY > 4 || !names.all.length) return;
+        if ((hero && window.scrollY > 4) || !names.all.length) return;
         const b = fit.getBoundingClientRect(), { top, low } = names.all[0];
         names.stand(e.clientX - b.left, top, (low - top) * 0.42);
         wake();
       };
       const leave = () => { names.stand(null); wake(); };
-      const press = (e: PointerEvent) => { if (window.scrollY > 4 || !names.all.length) return; names.knock(e.clientX - fit.getBoundingClientRect().left, names.all[0].top, 9); wake(); };
+      const press = (e: PointerEvent) => { if ((hero && window.scrollY > 4) || !names.all.length) return; names.knock(e.clientX - fit.getBoundingClientRect().left, names.all[0].top, 9); wake(); };
       // measured as the pointer arrives: the fonts are in and the entrance is over
       const enter = () => names.measure();
       fit.addEventListener('pointerenter', enter); fit.addEventListener('pointermove', move); fit.addEventListener('pointerleave', leave); fit.addEventListener('pointerdown', press);
       return () => { fit.removeEventListener('pointerenter', enter); fit.removeEventListener('pointermove', move); fit.removeEventListener('pointerleave', leave); fit.removeEventListener('pointerdown', press); stop(); names.still(); };
     });
     return () => mm.revert();
-  }, { dependencies: [on] });
+  }, { dependencies: [on, hero] });
 }
 
 /** The next product's band on such a page: its letters sink under the pointer, wherever in the band it is, and its picture rises with the scroll and leans to the pointer. */

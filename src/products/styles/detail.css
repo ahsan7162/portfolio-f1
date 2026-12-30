@@ -468,6 +468,8 @@ b:has(+ .dt-send) > s { text-decoration: none; visibility: hidden; }
 @keyframes dt-fade-in { from { opacity: 0; } }
 
 /* a second way in, for visitors without the app the product runs in */
+/* a headline's word and the mask it comes up from, padded so it keeps its descenders */
+.dt-word { display: inline-block; overflow: clip; padding: 0.04em 0.06em 0.2em 0; margin: -0.04em -0.06em -0.2em 0; vertical-align: top; } .dt-word > span { display: inline-block; transform-origin: 0 100%; }
 /* install in three steps (Get.tsx): the first is the command, across; its number turns into a tick once it is copied */
 .dt-steps { list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; display: grid; gap: clamp(28px, 3.4vw, 48px) var(--gap-cols); }
 .dt-step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-10) var(--sp-20); }

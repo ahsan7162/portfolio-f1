@@ -2,9 +2,8 @@
 // changed the same line, and it asks which to keep, in the plugin's own colours (yours blue, theirs green). Your line really
 // is yours: click it and type, and the agent goes on in its own. With reduced motion the lines simply stand there.
 import { useId, useRef, useState } from 'react';
-import { bare } from '../../stop';
 import { FileTile } from './fileTiles';
-import { Label, useBlockMotion, type BlockProps } from './shared';
+import { Label, useBlockMotion, Words, type BlockProps } from './shared';
 import { ShowHand, ShowPause, useShow } from './show';
 import '../../styles/together.css';
 
@@ -68,7 +67,7 @@ export function Duet({ block }: BlockProps<'duet'>) {
   return (
     <section className="dt-block dt-sec tg du pp-wrap" ref={root} aria-labelledby={id}>
       <Label id={id}>{block.label}</Label>
-      <div className="tg-top"><h3 className="tg-head pp-lede">{bare(block.head)}</h3><ShowPause show={show} /></div>
+      <div className="tg-top"><Words className="tg-head pp-lede" text={block.head} /><ShowPause show={show} /></div>
       <div className="du-doc">
         <p className="tg-file"><FileTile kind="markdown" />{file}<span className="du-saved" data-on={saved || undefined}><Tick />Saved: 2 lines changed</span></p>
         <p className="du-line" data-who="mine">
