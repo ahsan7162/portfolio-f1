@@ -24,6 +24,7 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
   useGSAP((_, contextSafe) => {
     const q = (s: string) => root.current?.querySelector<HTMLElement>(s) ?? null;
     const old = q('[data-strip="old"]'), fresh = q('[data-strip="new"]'), low = q('[data-strip="low"]'), kept = q('[data-shot="kept"]'), undone = q('[data-shot="undone"]');
+    const keys = root.current?.querySelectorAll('button.fl-keep, button.fl-undo') ?? [];
     const d = reducedMotion() ? 0 : 1;
     /** The agent's line arrives in the plan as it was: the old one slides down a little, struck through, and the new one opens under it. */
     const arrive = (from: HTMLElement | null) => gsap.timeline()
@@ -32,6 +33,8 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
       .fromTo(old, { yPercent: RISE.old, opacity: 1 }, { yPercent: 0, duration: 0.7 * d, ease: 'expo.out' }, 0)
       .fromTo(low, { yPercent: RISE.low }, { yPercent: 0, duration: 0.7 * d, ease: 'expo.out' }, 0)
       .fromTo(fresh, { yPercent: RISE.new * 0.4, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7 * d, ease: 'expo.out' }, 0.12 * d)
+      // the two keys come with the change: before it there is nothing to decide
+      .fromTo(keys, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 * d, clearProps: 'opacity,visibility' }, 0.5 * d)
       .fromTo(q('.fl-keep'), { '--nudge': 0 }, { '--nudge': d, duration: 0.5, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 0.9 * d);
     const before = was.current;
     was.current = show;
@@ -39,6 +42,7 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
       // the first time: it opens as the plan was, and the agent's change comes in while you look
       if (!d || !contextSafe || window.scrollY > 4) return;
       gsap.set(undone, { opacity: 1 });
+      gsap.set(keys, { autoAlpha: 0 });
       let later: gsap.core.Tween | null = null;
       const cancel = onReveal(contextSafe(() => { later = gsap.delayedCall(1.7, () => arrive(undone)); }));
       return () => { cancel(); later?.kill(); };
