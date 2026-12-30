@@ -1,17 +1,21 @@
-// One thing followed through several files. The hero's window comes to the middle of the screen; from there each push of
-// the wheel dives into the number that changed until it is all there is, and comes out of it in the next file. The last
+// One thing followed through several files. The hero shows it close up (FollowLens.tsx); the first push of the wheel pulls
+// back from there to the whole window of the first file, and from then on each push dives into the number that changed until it is all there is, and comes out of it in the next file. The last
 // push steps back, and the files stand behind one another. Every window is a photograph of the plugin; the number in
 // between is live type, and takes on each file's own look on the way. One camera, worked out from the scroll position
 // (render), so it plays the same both ways. Wide screens with a mouse only (LIVE_QUERY, the same as in follow.css):
 // elsewhere, and with reduced motion, it is a plain list of the files with their words.
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { onReveal } from '../../arrive';
 import { gsap, ScrollTrigger, useGSAP } from '../../motion';
 import { isJumping, scrollToY } from '../../scroll';
 import type { BlockOf } from '../../types';
+import { pointer } from '../../stage/film';
+import { bare } from '../../stop';
 import { FileTile } from './fileTiles';
-import { FollowPlan } from './FollowPlan';
-import { Coded, Label, type BlockProps } from './shared';
+import { FollowLens } from './FollowLens';
+import { FollowPlan, type PlanState } from './FollowPlan';
+import { Label, Slide, type BlockProps } from './shared';
+import { ShowHand, ShowPause } from './show';
 import { holdStops } from './stops';
 import '../../styles/follow.css';
 
@@ -36,31 +40,42 @@ export function Follow({ block }: BlockProps<'follow'>) {
   const id = useId();
   const [at, setAt] = useState(0);
   const [away, setAway] = useState(false);
+  const [off, setOff] = useState(false); // the hero's close-up is gone
+  const [live, setLive] = useState(false);
+  const [stay, setStay] = useState(0); // the stop the camera rests at, 0 while it moves
+  const [paused, setPaused] = useState(false);
+  const [mine, setMine] = useState(0); // the visitor's own last Keep or Undo: it is theirs for a while
+  const [plan, setPlan] = useState<PlanState>('changed');
+  const [shot, setShot] = useState<number | null>(null); // which of a file's `acts` its window shows
   const { files, end } = block, n = files.length;
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(LIVE_QUERY, () => {
-      const box = root.current, hero = box?.closest('.dt')?.querySelector<HTMLElement>('.dt-peek');
-      if (!box || !hero || box !== box.parentElement?.firstElementChild) return;
+      const box = root.current, name = box?.closest('.dt')?.querySelector<HTMLElement>('.dt-hero .dt-fit'), text = box?.closest('.dt')?.querySelector<HTMLElement>('.dt-hero .dt-row');
+      if (!box || !name || !text || box !== box.parentElement?.firstElementChild) return;
       const q = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!, qa = <T extends HTMLElement>(s: string) => [...box.querySelectorAll<T>(s)];
-      const stage = q('.fl-stage'), slot = q('.fl-slot'), num = q('.fl-num'), sans = q('.fl-roll b'), mono = q('.fl-roll i'), ask = q('.fl-ask'), nav = q('.fl-nav'), glow = q('.fl-glow');
-      const items = qa('.fl-file'), wins = qa('.fl-win'), caps = qa('.fl-cap'), words = qa('.fl-words');
-      box.dataset.live = '';
+      const stage = q('.fl-stage'), slot = q('.fl-slot'), num = q('.fl-num'), sans = q('.fl-roll b'), mono = q('.fl-roll i'), lens = q('.ln'), view = q('.ln-view'), close = q('.ln-cell > [data-shot]'), nav = q('.fl-nav'), glow = q('.fl-glow');
+      const items = qa('.fl-file'), wins = qa('.fl-win'), caps = qa('.fl-cap'), words = qa('.fl-words'), says = caps.map(c => [...c.querySelectorAll<HTMLElement>('.fl-word')]);
+      box.dataset.live = ''; setLive(true);
 
-      // Where things rest, in the stage's own pixels: the hero's window, the place every file is shown, the screen's middle.
-      let W = 0, H = 0, R = { x: 0, y: 0, w: 1, h: 1 }, from = { x: 0, y: 0, s: 1 }, big = 1, back = { s: 1, step: 0, x: 0, y: 0 };
+      // Where things rest, in the stage's own pixels: the close-up (its corner, where the date is in it, how much larger than the window it is), the place every file is shown.
+      let W = 0, H = 0, R = { x: 0, y: 0, w: 1, h: 1 }, from = { left: 0, top: 0, x: 0, y: 0, z: 1 }, big = 1, back = { s: 1, step: 0, x: 0, y: 0 };
       const measure = () => {
-        const s = stage.getBoundingClientRect(), r = slot.getBoundingClientRect(), h = hero.getBoundingClientRect();
-        const top = box.getBoundingClientRect().top; // the hero scrolls away with the page, the section's top with it
+        const s = stage.getBoundingClientRect(), r = slot.getBoundingClientRect();
         W = s.width; H = s.height;
+        // the close-up hangs under the name, wherever the name's size puts that (layout only: the name may be docked)
+        const title = name.closest<HTMLElement>('.dt-name')!, bar = box.closest('.dt')?.querySelector<HTMLElement>('.dt-top')?.offsetHeight ?? 0;
+        const holder = title.parentElement?.classList.contains('pin-spacer') ? title.parentElement : title;
+        lens.style.setProperty('--top', `${holder.getBoundingClientRect().top + window.scrollY - bar + name.offsetHeight}px`);
         R = { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
-        from = { x: h.left - s.left, y: h.top - top, s: h.width / R.w };
+        // the last picture is the one this window shows: where the date is in it, wherever the reel has got to
+        const f = block.near.files[0], v = view.getBoundingClientRect(), w = lens.getBoundingClientRect(), cell = close.parentElement!.getBoundingClientRect(), c = close.getBoundingClientRect(), u = c.width / f.w;
+        from = { left: w.left - s.left, top: w.top - s.top, x: c.left - s.left + f.x * u, y: v.top - s.top + c.top - cell.top + f.y * u, z: (u * 960) / R.w };
         big = Math.min(H * 0.62, W * 0.4);
         const size = Math.min(0.84, (H - 48) / (R.h * (1 + BAR * (n - 1))));
         back = { s: size, step: R.h * size * BAR, x: R.x + (R.w * (1 - size)) / 2, y: (H + R.h * size * BAR * (n - 1) - R.h * size) / 2 };
         num.style.fontSize = `${big}px`;
-        ask.style.left = `${from.x + R.w * from.s - ask.offsetWidth - 28}px`; ask.style.top = `${from.y - ask.offsetHeight - 14}px`;
         for (const w of wins) { w.style.left = `${R.x}px`; w.style.top = `${R.y}px`; w.style.width = `${R.w}px`; w.style.height = `${R.h}px`; }
       };
 
@@ -105,15 +120,24 @@ export function Follow({ block }: BlockProps<'follow'>) {
         });
       };
 
-      let shown = -1, left = false, last = 0;
+      let shown = -1, left = false, last = 0, gone = false, rests = 0;
       /** `p` counts stops: 0 the hero, 1 to n the files, n + 1 all of them. */
       const render = (p: number) => {
         const stop = Math.round(p);
         for (const w of wins) w.style.visibility = 'hidden';
         num.style.visibility = 'hidden';
+        const near = 1 - part(p, 0.015, 0.12);
+        lens.style.opacity = String(near); lens.style.visibility = near > 0 ? '' : 'hidden';
+        text.style.opacity = String(1 - part(p, 0.04, 0.3));
+        if (gone !== near < 1) { gone = !gone; setOff(gone); }
+        const rest = Math.abs(p - stop) < 0.004 && stop > 0 && stop <= n ? stop : 0;
+        if (rest !== rests) { rests = rest; setStay(rest); }
         if (p <= 1) {
-          const t = smooth(p);
-          place(wins[0], (from.x - R.x) * (1 - t), (from.y - R.y) * (1 - t), mix(from.s, 1, t), 1);
+          // pulling back: the whole window, at first exactly as large as the close-up and cut to its frame
+          const t = smooth(p), z = from.z ** (1 - t), s = spot(0), x = mix(from.x, s.x, t) - files[0].at.x * R.w * z, y = mix(from.y, s.y, t) - files[0].at.y * R.h * z;
+          place(wins[0], x - R.x, y - R.y, z, p > 0 ? 1 : 0);
+          const shut = 1 - smooth(part(p, 0.12, 0.62));
+          wins[0].style.clipPath = shut > 0 ? `inset(${(Math.max(0, from.top - y) / z) * shut}px 0 0 ${(Math.max(0, from.left - x) / z) * shut}px round ${16 / z}px)` : '';
         } else if (p < n) {
           const i = Math.floor(p) - 1, t = p - Math.floor(p);
           if (t <= 0.5) dive(i, smooth(part(t, 0, DIVE)), i, t); else dive(i + 1, smooth(part(1 - t, 0, DIVE)), i, t);
@@ -127,14 +151,13 @@ export function Follow({ block }: BlockProps<'follow'>) {
           });
         }
         caps.forEach((c, i) => {
-          const d = p - (i + 1), o = 1 - part(Math.abs(d), 0.01, 0.075);
-          c.style.opacity = String(o); c.style.visibility = o ? 'visible' : 'hidden';
-          c.style.transform = `translateY(${d * -90}px)`;
+          // a headline's words come up one after another, and go the same way
+          const d = p - (i + 1), far = Math.abs(d);
+          c.style.visibility = far < 0.2 ? 'visible' : 'hidden';
+          if (far < 0.24) says[i].forEach((w, k) => { const late = k * 0.012, o = 1 - part(far, 0.008 + late, 0.08 + late); w.style.opacity = String(o); w.style.transform = `translateY(${(1 - o) * (d < 0 ? 0.7 : -0.5)}em)`; });
         });
-        ask.style.opacity = String(1 - part(p, 0.12, 0.45)); ask.style.visibility = p < 0.45 ? 'visible' : 'hidden';
         nav.style.opacity = String(part(p, 0.7, 0.95)); nav.style.visibility = p > 0.7 ? 'visible' : 'hidden';
         glow.style.opacity = String(p <= 1 || p >= n ? 1 : 1 - part(Math.min(p % 1, 1 - (p % 1)), 0, DIVE) * 0.7);
-        box.toggleAttribute('data-small', p < 0.2);
         if (left !== p > 1.004) { left = !left; setAway(left); }
         if (stop !== shown) {
           shown = stop;
@@ -164,19 +187,75 @@ export function Follow({ block }: BlockProps<'follow'>) {
       ScrollTrigger.addEventListener('scrollEnd', land);
       jump.current = stop => scrollToY(trig.start + ((trig.end - trig.start) * stop) / (n + 1), true, land);
 
-      // the hero's window comes up with the words beside it
-      const up = gsap.from([q('.fl-files'), ask], { y: 36, autoAlpha: 0, duration: 0.7, ease: 'expo.out', stagger: 0.12, paused: true, clearProps: 'transform' });
-      const cancel = onReveal(() => { if (window.scrollY > 4) up.progress(1); else up.delay(0.25).restart(true); });
+      // the close-up comes up with the words beside it
+      const up = gsap.from(q('.ln-win'), { yPercent: 14, opacity: 0, duration: 0.9, ease: 'expo.out', paused: true, clearProps: 'transform,opacity' });
+      const cancel = onReveal(() => { if (window.scrollY > 4) up.progress(1); else up.delay(0.2).restart(true); });
       return () => {
         cancel(); up.progress(1).kill(); stops.kill(); trig.kill(); ScrollTrigger.removeEventListener('scrollEnd', land);
-        delete box.dataset.live; box.removeAttribute('data-end'); box.removeAttribute('data-small');
-        for (const el of [stage, ...wins, ...caps, ...words, num, sans, mono, ask, nav, glow]) el.removeAttribute('style');
+        delete box.dataset.live; box.removeAttribute('data-end'); setLive(false);
+        for (const el of [stage, lens, text, ...wins, ...caps, ...says.flat(), ...words, num, sans, mono, nav, glow]) el.removeAttribute('style');
         items.forEach(it => { it.inert = false; });
-        setAt(0); setAway(false);
+        setAt(0); setAway(false); setOff(false); setStay(0);
       };
     });
     return () => mm.revert();
   }, { scope: root });
+
+  // While the camera rests at a file, the drawn pointer uses it: what the headline says, done in the real window. The
+  // window's inside comes nearer for the press, and back for what the press did. (An effect, not useGSAP: leaving, the
+  // inside goes back in a moment instead of at once.)
+  useEffect(() => {
+    const stage = root.current?.querySelector<HTMLElement>('.fl-stage'), arrow = stage?.querySelector<HTMLElement>(':scope > [data-hand]'), win = stage?.querySelectorAll<HTMLElement>('.fl-win')[stay - 1];
+    if (!stay || paused || mine || !stage || !arrow || !win) return;
+    const acts = files[stay - 1].acts ?? [], keys: [number, number][] = [[0.744, 0.496], [0.813, 0.496]], inside = [...win.children];
+    let [ox, oy, near] = [0.5, 0.5, 1];
+    // the places it goes to, by name: a and b of an act, or the plan's two keys (k0 is Keep)
+    const at = (name: string) => {
+      const i = Number(name.slice(1)), [x, y] = name[0] === 'k' ? keys[i] : name[0] === 'b' ? acts[i].to ?? acts[i].press : acts[i].press;
+      return { x: win.offsetLeft + (ox + (x - ox) * near) * win.offsetWidth, y: win.offsetTop + (oy + (y - oy) * near) * win.offsetHeight };
+    };
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.5, delay: 0.3 });
+    const hand = pointer(tl, { hand: arrow, win: stage, cam: stage, amp: 1, at });
+    const lens = { s: 1 };
+    const closer = (to: [number, number], s: number, t: number) => {
+      if (s > 1) tl.call(() => { [ox, oy] = to; near = s; gsap.set(inside, { transformOrigin: `${to[0] * 100}% ${to[1] * 100}%` }); }, undefined, t);
+      tl.to(inside, { scale: s, duration: 0.7, ease: 'power2.inOut' }, t + 0.01);
+      if (s === 1) tl.call(() => { near = 1; }, undefined, t + 0.7);
+    };
+    if (stay === 1) {
+      closer(keys[0], 1.45, 0.1); hand.enter('k0', 0.15); hand.press('k0', 1.1, () => setPlan('kept'), 0.8); hand.leave(1.9); closer(keys[0], 1, 2.3);
+      tl.call(() => setPlan('changed'), undefined, 4);
+      closer(keys[1], 1.45, 5.3); hand.enter('k1', 5.4); hand.press('k1', 6.3, () => setPlan('undone'), 0.8); hand.leave(7.1); closer(keys[1], 1, 7.5);
+      tl.call(() => setPlan('changed'), undefined, 9.1).to(lens, { s: 1, duration: 1 }, 9.4);
+    } else {
+      let t = 0;
+      acts.forEach((a, i) => {
+        // a drag stays as it is: its two ends would not both fit closer
+        const s = a.to ? 1 : a.near ?? 1.35;
+        if (s > 1) closer(a.press, s, t);
+        hand.enter(`a${i}`, t + 0.05);
+        t += 1;
+        hand.press(`a${i}`, t, () => { if (!a.to) setShot(i); }, 0.8);
+        if (s > 1) { hand.leave(t + 0.45); closer(a.press, 1, t + 0.4); }
+        else {
+          // held down to its end
+          tl.to(arrow, { scale: 0.86, duration: 0.1 }, t + 0.18);
+          hand.move(`b${i}`, t + 0.2, 0.7);
+          tl.call(() => setShot(i), undefined, t + 0.74).to(arrow, { scale: 1, duration: 0.15 }, t + 1);
+          hand.leave(t + 1.6); t += 0.7;
+        }
+        t += 2.7;
+        if (acts[i + 1]?.to) tl.call(() => setShot(null), undefined, t - 0.4);
+      });
+      tl.call(() => setShot(null), undefined, t).to(lens, { s: 1, duration: 1 }, t);
+    }
+    return () => { tl.kill(); gsap.killTweensOf(inside); gsap.set(arrow, { autoAlpha: 0, scale: 1 }); gsap.to(inside, { scale: 1, duration: 0.16, overwrite: true }); setShot(null); if (stay === 1) setPlan('changed'); };
+  }, [stay, paused, mine, files]);
+  useEffect(() => {
+    if (!mine) return;
+    const t = window.setTimeout(() => { setMine(0); setPlan('changed'); }, 8000);
+    return () => clearTimeout(t);
+  }, [mine]);
 
   return (
     <section className="dt-block fl" ref={root} aria-labelledby={id} style={{ '--stops': n + 1, '--unit': UNIT } as CSSProperties}>
@@ -184,26 +263,22 @@ export function Follow({ block }: BlockProps<'follow'>) {
         <div className="fl-title pp-wrap"><Label id={id}>{block.label}</Label></div>
         <span className="fl-glow" aria-hidden="true" />
         <span className="fl-slot" aria-hidden="true" />
-        <p className="fl-ask"><b>You</b>{block.ask}</p>
+        <FollowLens near={block.near} ask={block.ask} off={off} />
         <ol className="fl-files pp-wrap">
           {files.map((f, i) => (
             <li className="fl-file" key={f.file} style={{ '--x': f.at.x, '--y': f.at.y } as CSSProperties}>
               {/* the row of files (fl-nav) is the keyboard's way to the same places */}
               {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
               <figure className="fl-win" onClick={at > n ? () => jump.current(i + 1) : undefined}>
-                {i === 0 ? <FollowPlan src={f.src} alt={f.alt} away={away} /> : <img src={f.src} alt={f.alt} width={1920} height={1200} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
+                {i === 0 ? <FollowPlan src={f.src} alt={f.alt} is={away ? 'changed' : plan} onPick={(to) => { setMine(m => m + 1); setPlan(to); }} /> : <img src={f.src} alt={f.alt} width={1920} height={1200} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
+                {live && Math.abs(at - i - 1) < 2 && f.acts?.map((a, k) => <img key={a.src} className="fl-act" data-on={(at === i + 1 && shot === k) || undefined} src={a.src} alt="" width={1920} height={1200} decoding="async" />)}
               </figure>
-              <div className="fl-cap">
-                <p className="fl-name pp-meta"><FileTile kind={f.kind} />{f.file}</p>
-                <h3 className="fl-head pp-lede"><Coded text={f.head} /></h3>
-                <p className="fl-body"><Coded text={f.body} /></p>
-              </div>
+              <div className="fl-cap"><Head text={f.head} /></div>
             </li>
           ))}
         </ol>
         <div className="fl-cap fl-end">
-          <h3 className="fl-head pp-lede">{end.head}</h3>
-          <p className="fl-body">{end.body}</p>
+          <Head text={end} />
         </div>
         <span className="fl-num" aria-hidden="true"><span className="fl-roll"><b>{block.mark}</b><i>{block.mark}</i></span>
           {files.map(f => (
@@ -214,11 +289,17 @@ export function Follow({ block }: BlockProps<'follow'>) {
         </span>
         {/* the files as one row: where you are, and a way to any of them */}
         <nav className="fl-nav" aria-label={block.label}>
+          <Slide />
           {files.map((f, i) => (
             <button key={f.file} type="button" aria-current={at === i + 1 || undefined} aria-label={f.file} data-tip={f.file} onClick={() => jump.current(i + 1)}><FileTile kind={f.kind} /></button>
           ))}
         </nav>
+        <ShowPause show={{ live: live && at > 0 && at <= n, paused, toggle: () => setPaused(p => !p) }} />
+        <ShowHand />
       </div>
     </section>
   );
 }
+
+/** A headline whose words move one by one. */
+const Head = ({ text }: { text: string }) => <h3 className="fl-head pp-lede">{bare(text).split(' ').map((w, i, all) => <span key={all.slice(0, i + 1).join(' ')}><span className="fl-word">{w}</span>{i < all.length - 1 ? ' ' : ''}</span>)}</h3>;

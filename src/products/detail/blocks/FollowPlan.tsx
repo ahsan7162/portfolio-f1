@@ -2,7 +2,6 @@
 // the same window (before, changed, kept); the changed one is cut into four strips, so the old line folds away and the
 // rest closes up behind it, as it does in the plugin. With reduced motion the pictures simply trade places.
 import { useRef, useState } from 'react';
-import { onReveal } from '../../arrive';
 import { gsap, reducedMotion, useGSAP } from '../../motion';
 
 /** The changed photograph's strips, as shares of its height: above the change, the old line, the new one, the rest. */
@@ -11,17 +10,16 @@ const STRIPS = [['top', 0, 0.475], ['old', 0.475, 0.622], ['new', 0.622, 0.745],
 const RISE = { old: -3.4, new: -13.78, low: -13.55 };
 const SAYS = { kept: 'Kept. The marks are gone, and the plan says March 21.', undone: 'Undone. March 14 is back in the file.' };
 
-type State = 'changed' | 'kept' | 'undone';
+export type PlanState = 'changed' | 'kept' | 'undone';
 
-/** `away`: the camera is leaving through the new date, so the change is shown again whatever was decided; the decision comes back with it. */
-export function FollowPlan({ src, alt, away }: { src: string; alt: string; away: boolean }) {
+/** `is` is what the window shows (Follow.tsx plays it); `onPick` is the visitor's own press. */
+export function FollowPlan({ src, alt, is: show, onPick }: { src: string; alt: string; is: PlanState; onPick: (to: PlanState) => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const was = useRef<State>('changed');
-  const [is, setIs] = useState<State>('changed');
-  const show = away ? 'changed' : is;
+  const was = useRef<PlanState>('changed');
+  const [pressed, setPressed] = useState(false); // only a press of the visitor's own is read out
   const base = src.replace(/\.avif$/, '');
 
-  useGSAP((_, contextSafe) => {
+  useGSAP(() => {
     const q = (s: string) => root.current?.querySelector<HTMLElement>(s) ?? null;
     const old = q('[data-strip="old"]'), fresh = q('[data-strip="new"]'), low = q('[data-strip="low"]'), kept = q('[data-shot="kept"]'), undone = q('[data-shot="undone"]');
     const keys = root.current?.querySelectorAll('button.fl-keep, button.fl-undo') ?? [];
@@ -34,19 +32,10 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
       .fromTo(low, { yPercent: RISE.low }, { yPercent: 0, duration: 0.7 * d, ease: 'expo.out' }, 0)
       .fromTo(fresh, { yPercent: RISE.new * 0.4, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7 * d, ease: 'expo.out' }, 0.12 * d)
       // the two keys come with the change: before it there is nothing to decide
-      .fromTo(keys, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 * d, clearProps: 'opacity,visibility' }, 0.5 * d)
-      .fromTo(q('.fl-keep'), { '--nudge': 0 }, { '--nudge': d, duration: 0.5, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 0.9 * d);
+      .fromTo(keys, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 * d, clearProps: 'opacity,visibility' }, 0.5 * d);
     const before = was.current;
     was.current = show;
-    if (before === show) {
-      // the first time: it opens as the plan was, and the agent's change comes in while you look
-      if (!d || !contextSafe || window.scrollY > 4) return;
-      gsap.set(undone, { opacity: 1 });
-      gsap.set(keys, { autoAlpha: 0 });
-      let later: gsap.core.Tween | null = null;
-      const cancel = onReveal(contextSafe(() => { later = gsap.delayedCall(1.7, () => arrive(undone)); }));
-      return () => { cancel(); later?.kill(); };
-    }
+    if (before === show) return;
     if (show === 'changed') { arrive(before === 'kept' ? kept : undone); return; }
     const keep = show === 'kept', stays = keep ? fresh : old;
     gsap.timeline()
@@ -64,9 +53,9 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
         <img data-shot="kept" src={`${base}-kept.avif`} alt="" width={1920} height={1200} decoding="async" />
         <img data-shot="undone" src={`${base}-undone.avif`} alt="" width={1920} height={1200} decoding="async" />
       </div>
-      <button type="button" className="fl-keep" aria-label="Keep the agent’s change" disabled={show !== 'changed'} onClick={() => setIs('kept')} />
-      <button type="button" className="fl-undo" aria-label="Undo the agent’s change" disabled={show !== 'changed'} onClick={() => setIs('undone')} />
-      <p className="fl-says" role="status">{show !== 'changed' && <><span>{SAYS[show]}</span> <button type="button" onClick={() => setIs('changed')}>Once more</button></>}</p>
+      <button type="button" className="fl-keep" aria-label="Keep the agent’s change" disabled={show !== 'changed'} onClick={() => { setPressed(true); onPick('kept'); }} />
+      <button type="button" className="fl-undo" aria-label="Undo the agent’s change" disabled={show !== 'changed'} onClick={() => { setPressed(true); onPick('undone'); }} />
+      <p className="pp-sr" role="status">{pressed && show !== 'changed' ? SAYS[show] : ''}</p>
     </div>
   );
 }

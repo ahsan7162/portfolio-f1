@@ -5,10 +5,8 @@
 }
 .fl-files { list-style: none; margin: var(--flow-label) 0 0; padding-block: 0; display: grid; gap: clamp(56px, 10vw, 96px); }
 .fl-file { display: grid; gap: var(--sp-24); }
-.fl-name { display: flex; align-items: center; gap: var(--sp-10); color: var(--dim); }
-.fl-head { margin-top: var(--sp-18); font-size: var(--pp-head); text-wrap: balance; max-width: 16ch; }
-.fl-body { margin-top: var(--sp-14); color: var(--dim); line-height: var(--lh-read); max-width: 44ch; text-wrap: pretty; }
-.fl-body code { color: var(--ink); }
+.fl-head { font-size: var(--pp-head); text-wrap: balance; max-width: 14ch; }
+.fl-word { display: inline-block; }
 
 /* a window: the photograph, a thin light along its top edge, and black around it */
 .fl-win { position: relative; margin: 0; aspect-ratio: 1.6; overflow: hidden; border-radius: var(--r-12); background: var(--ground); box-shadow: 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 13%, transparent), 0 40px 90px -30px var(--shadow-deep); }
@@ -17,6 +15,9 @@
 .fl-held, .fl-plan { position: absolute; inset: 0; }
 .fl-plan img { position: absolute; inset: 0; }
 .fl-plan [data-shot] { opacity: 0; }
+/* what the window becomes as the drawn pointer uses it */
+.fl-win > img.fl-act { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity var(--t-200), visibility 0s var(--t-200); }
+.fl-win > img.fl-act[data-on] { opacity: 1; visibility: visible; transition: opacity var(--t-200); }
 
 /* the plugin's own Keep and Undo, in the photograph: the buttons lie over them, a little larger than they look */
 .fl-keep, .fl-undo { position: absolute; top: 47%; height: 5.2%; border-radius: var(--r-6); cursor: pointer; transition: background-color var(--t-180), box-shadow var(--t-180), scale var(--t-160) var(--ease); }
@@ -24,21 +25,10 @@
 .fl-keep::before, .fl-undo::before { content: ''; position: absolute; inset: -10px -2px; }
 .fl-keep:hover { background: color-mix(in srgb, var(--keep) 22%, transparent); box-shadow: 0 0 0 var(--stroke-2) var(--keep), 0 0 26px color-mix(in srgb, var(--keep) 34%, transparent); }
 .fl-undo:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 0 0 var(--stroke-2) var(--ink); }
-/* once, as the change lands: this is the thing to press */
-.fl-keep { box-shadow: 0 0 calc(var(--nudge, 0) * 34px) calc(var(--nudge, 0) * 5px) color-mix(in srgb, var(--keep) calc(var(--nudge, 0) * 60%), transparent); }
 .fl-keep:active, .fl-undo:active { scale: 0.95; }
 .fl-keep:disabled, .fl-undo:disabled { visibility: hidden; }
-.fl-says { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; display: flex; align-items: center; gap: var(--sp-14); white-space: nowrap; font-size: var(--fs-14); }
-.fl-says:empty { display: none; }
-.fl-says { padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16); border-radius: var(--r-pill); background: var(--raise-2); box-shadow: 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 18%, transparent), 0 14px 40px var(--shadow-deep); animation: fl-in var(--t-450) var(--ease); }
-.fl-says button { min-height: 32px; padding-inline: var(--sp-14); border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 12%, transparent); font-weight: var(--w-semibold); cursor: pointer; }
-.fl-says button:hover { background: color-mix(in srgb, var(--ink) 22%, transparent); }
-@keyframes fl-in { from { opacity: 0; transform: translateY(10px); } }
 
 .fl-end { margin: clamp(56px, 10vw, 96px) var(--pad) 0; }
-.fl-ask { width: fit-content; margin: var(--flow-label) var(--pad) 0 auto; padding: var(--sp-12) var(--sp-18); border-radius: var(--r-20) var(--r-20) var(--r-4) var(--r-20); background: color-mix(in srgb, var(--acc) 24%, var(--ground)); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--acc) 46%, transparent); font-weight: var(--w-medium); line-height: var(--lh-snug); }
-.fl-ask + .fl-files { margin-top: var(--sp-20); }
-.fl-ask b { font-weight: var(--w-semibold); color: var(--dim); margin-right: var(--sp-10); }
 .fl-slot, .fl-num, .fl-nav, .fl-glow { display: none; }
 
 /* On a phone a window is cropped, not shrunk: it keeps a size that reads, moved so the date is in view. */
@@ -53,48 +43,49 @@
   .fl-keep::before, .fl-undo::before { content: none; }
   .fl-keep { left: var(--sp-14); background: var(--keep); color: var(--ground); } .fl-undo { left: 154px; background: var(--raise-2); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 26%, transparent); }
   .fl-keep::after { content: 'Keep'; } .fl-undo::after { content: 'Undo'; }
-  .fl-says { left: var(--sp-10); right: var(--sp-10); bottom: var(--sp-10); translate: none; white-space: normal; justify-content: space-between; border-radius: var(--r-16); line-height: var(--lh-snug); }
-  .fl-says button { flex: none; }
 }
 @media (min-width: 900px) {
   .fl-file { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); align-items: center; }
   .fl-file .fl-win { order: 2; }
 }
 
-/* ---- the camera ---- */
-.dt-peek { display: none; }
-.dt-peek img { display: block; width: 100%; height: auto; border-radius: var(--r-12); box-shadow: 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 13%, transparent); }
-@media (min-width: 900px) { .dt-peek { display: block; } }
-@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .dt-hero[data-follow] { height: calc(100svh - var(--dt-bar)); padding-top: clamp(20px, 3.4svh, 40px); display: flex; flex-direction: column; }
-  .dt-hero[data-follow] .dt-row { flex: 1; min-height: 0; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: var(--gap-cols); margin-top: clamp(16px, 3svh, 40px); }
-  .dt-hero[data-follow] .dt-pitch { font-size: clamp(26px, min(3.1vw, 5.6svh), 50px); max-width: 18ch; text-wrap: balance; }
+/* ---- the first screen: the pitch at the left, the close-up under the name and off the right ---- */
+@media (min-width: 900px) {
+  .dt-hero[data-follow] { box-sizing: border-box; height: calc(100svh - var(--dt-bar)); padding-top: clamp(20px, 3.4svh, 40px); display: flex; flex-direction: column; }
+  .dt-hero[data-follow] .dt-row { flex: 1; min-height: 0; display: block; width: calc(37.5vw - var(--pad) - var(--sp-28)); margin-top: 0; align-content: end; padding-bottom: clamp(20px, 5svh, 56px); }
+  .dt-hero[data-follow] .dt-pitch { font-size: clamp(25px, min(3.1vw, 6svh), 54px); max-width: none; text-wrap: balance; }
   .dt-hero[data-follow] .dt-cta { margin-top: clamp(16px, 3svh, 32px); }
-  @media (max-height: 640px) { .dt-hero[data-follow] .dt-sub { display: none; } }
-  .dt-peek img { visibility: hidden; }
-  .dt-peek { aspect-ratio: 1.6; justify-self: end; align-self: start; width: min(100%, calc((100svh - var(--dt-bar) - 22vw - 60px) * 1.6)); min-width: min(100%, 440px); margin-top: var(--sp-56); }
+  .dt-hero[data-follow] .dt-link { color: var(--ink); }
+  .dt-hero[data-follow] + .dt-blocks > .fl:first-child { padding-top: 0; margin-top: 0; }
+  .dt-hero[data-follow] + .dt-blocks > .fl:first-child {
+    .ln { --u: min(0.213vw, 0.35svh); --ln-h: calc(88svh - var(--dt-bar) - 15.4vw); height: var(--ln-h); margin: calc(-1 * var(--ln-h)) 0 0 37.5vw; }
+    .ln-win { border-radius: var(--r-16) 0 0 0; }
+    .ln-ask { right: var(--pad); } .ln-keys { right: var(--pad); bottom: clamp(15px, 5svh, 52px); }
+    @media (max-height: 640px) { .ln-keys { bottom: var(--sp-14); } .ln-keys button { min-height: 44px; } }
+  }
+}
+@media (max-width: 899px) { .dt-hero[data-follow] .dt-link { color: var(--ink); } }
 
+/* ---- the camera ---- */
+@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* only right under the hero that holds its first window (Detail.tsx): anywhere else the block is the plain list */
   .dt-hero[data-follow] + .dt-blocks > .fl:first-child {
     & { padding-top: 0; margin-top: calc(var(--dt-bar) - 100svh); height: calc((100svh - var(--dt-bar)) + var(--stops) * var(--unit) * 100svh); pointer-events: none; }
-    .fl-stage { position: sticky; top: var(--dt-bar); height: calc(100svh - var(--dt-bar)); overflow: clip; contain: layout paint; transition: opacity var(--t-200); }
+    .fl-stage { --slot: min(64vw, (100svh - var(--dt-bar) - 72px) * 1.6); position: sticky; top: var(--dt-bar); height: calc(100svh - var(--dt-bar)); overflow: clip; contain: layout paint; transition: opacity var(--t-200); }
     .fl-title { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
     .fl-files { display: block; margin: 0; padding: 0; }
     .fl-file { display: contents; }
     .fl-win { position: absolute; aspect-ratio: auto; transform-origin: 0 0; z-index: 1; will-change: transform, opacity; pointer-events: auto; }
+    /* the close-up: under the name, off the right and the bottom of the screen */
+    .ln { position: absolute; z-index: 2; left: 37.5vw; right: 0; top: calc(var(--top, 21vw) + clamp(28px, 4.6svh, 46px)); bottom: 0; height: auto; margin: 0; pointer-events: auto; }
     /* where every file is shown: as large as the stage lets it be, at the right */
-    .fl-slot { display: block; position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; aspect-ratio: 1.6; width: min(64vw, calc((100svh - var(--dt-bar) - 72px) * 1.6)); }
+    .fl-slot { display: block; position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; aspect-ratio: 1.6; width: var(--slot); }
     /* all of them, one behind another: pick a bar to go to its file */
     &[data-end] .fl-win { cursor: pointer; transition: translate var(--t-350) var(--ease); }
     &[data-end] .fl-win:hover { translate: 0 -12px; }
-    /* in the hero the window is small: its two buttons are drawn over the photograph's, at a size to press */
     .fl-held { container-type: size; }
-    &[data-small] :is(.fl-keep, .fl-undo) { top: 42%; height: 9%; font: var(--w-semibold) 2.5cqw/1 var(--text); display: grid; place-items: center; border-radius: var(--r-pill); }
-    &[data-small] .fl-keep { left: 57.5%; width: 13.5%; background: var(--keep); color: var(--ground); } &[data-small] .fl-undo { left: 71.6%; width: 13.5%; background: var(--raise-2); color: var(--ink); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 34%, transparent); }
-    &[data-small] .fl-keep::after { content: 'Keep'; } &[data-small] .fl-undo::after { content: 'Undo'; }
-    .fl-cap { position: absolute; left: var(--pad); width: calc(100vw - 2 * var(--pad) - min(64vw, (100svh - var(--dt-bar) - 72px) * 1.6) - var(--gap-cols)); max-width: 520px; pointer-events: auto; will-change: transform, opacity; }
-    .fl-cap { bottom: auto; top: 22%; margin: 0; }
-    .fl-head { font-size: clamp(27px, min(3.3vw, 6.4svh), 56px); }
+    .fl-cap { position: absolute; left: var(--pad); width: calc(100vw - 2 * var(--pad) - var(--slot) - var(--gap-cols)); top: 16%; margin: 0; pointer-events: auto; }
+    .fl-head { font-size: clamp(28px, min(4.1vw, 8svh), 72px); }
     .fl-num { display: block; position: absolute; z-index: 2; left: 0; top: 0; line-height: var(--lh-none); color: var(--ink); will-change: transform, opacity; }
     .fl-roll { display: block; position: relative; overflow-x: visible; overflow-y: clip; }
     .fl-roll b, .fl-roll i { display: block; font-style: normal; font-weight: var(--w-bold); letter-spacing: var(--tr-display); font-family: var(--display); }
@@ -105,11 +96,12 @@
     .fl-words > :first-child { right: 100%; } .fl-words > :last-child { left: 100%; }
     .fl-words[data-mono] { inset: 0 -0.05em; font-family: var(--mono); font-weight: var(--w-medium); letter-spacing: 0; }
     .fl-glow { display: block; position: absolute; right: -8vw; top: 50%; width: 78vw; height: 110%; translate: 0 -50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 15%, transparent), transparent); pointer-events: none; }
-    .fl-ask { position: absolute; z-index: 2; width: auto; margin: 0; padding: var(--sp-12) var(--sp-20); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--acc) 46%, transparent), 0 18px 50px var(--shadow-deep); white-space: nowrap; }
-    .fl-nav { display: flex; gap: var(--sp-2); position: absolute; left: calc(var(--pad) - 5px); bottom: clamp(20px, 6svh, 56px); pointer-events: auto; }
-    .fl-nav button { padding: 5px; border-radius: var(--r-10); cursor: pointer; opacity: 0.42; transition: opacity var(--t-200), background-color var(--t-200), scale var(--t-160) var(--ease); }
+    .fl-nav .pp-slide { background: color-mix(in srgb, var(--ink) 13%, transparent); border-radius: var(--r-10); }
+    .fl-nav { display: flex; align-items: center; gap: var(--sp-2); position: absolute; left: calc(var(--pad) - 5px); bottom: clamp(20px, 6svh, 56px); pointer-events: auto; }
+    .fl-nav button { padding: 5px; border-radius: var(--r-10); cursor: pointer; opacity: 0.62; transition: opacity var(--t-200), background-color var(--t-200), scale var(--t-160) var(--ease); }
     .fl-nav button:hover { opacity: 1; }
     .fl-nav button:active { scale: 0.94; }
-    .fl-nav button[aria-current] { opacity: 1; background: color-mix(in srgb, var(--ink) 11%, transparent); }
+    .fl-nav button[aria-current] { opacity: 1; }
+    .fl-stage > .sh-pause { position: absolute; z-index: 6; right: calc(var(--pad) + var(--sp-12)); bottom: calc(50% - var(--slot) / 3.2 + var(--sp-12)); background: var(--raise-2); pointer-events: auto; }
   }
 }

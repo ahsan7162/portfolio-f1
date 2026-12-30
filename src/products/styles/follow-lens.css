@@ -1,0 +1,55 @@
+/* The first screen of a follow block (FollowLens.tsx): the date close up, in the plugin's own window. Prefix ln-.
+   --u is one pixel of the photographs on this screen; every place in a picture is a number of those. */
+.ln { --keep: #4ade80; --slide: #4536c8; --u: max(1.7px, 0.213vw); position: relative; height: clamp(330px, 96vw, 520px); margin-inline: var(--pad); }
+.ln-win { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-16); background: var(--ground); box-shadow: 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 20%, transparent); }
+.ln-win::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 34%, transparent); }
+.ln-bar { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--sp-18); height: 54px; padding-inline: var(--sp-18); border-bottom: var(--stroke) solid var(--line); background: var(--raise); font-weight: var(--w-semibold); font-size: var(--fs-16); }
+.ln-roll { height: 32px; overflow: hidden; }
+.ln-names { height: 100%; translate: 0 calc(-100% * var(--rest)); } .ln-names p { display: flex; align-items: center; gap: var(--sp-10); height: 100%; white-space: nowrap; }
+.ln-saved { display: inline-flex; align-items: center; gap: var(--sp-6); font-weight: var(--w-medium); font-size: var(--fs-15); }
+.ln-saved svg, .ln-keys svg { width: 16px; height: 16px; fill: none; stroke: var(--keep); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* one picture under another; the reel stops where the next one's date is where the last one's was */
+.ln-view { position: absolute; inset: 54px 0 0; overflow: hidden; container-type: size; --ax: 52%; --ay: 46%; }
+.ln-reel { height: 100%; will-change: transform; translate: 0 calc(-100% * var(--rest)); }
+.ln-cell { --k: var(--u); position: relative; height: 100%; overflow: hidden; }
+.ln-cell:last-child { --ay: max(44%, 67 * var(--u)); } /* both lines are in it, the old one over the new */
+/* a slide shown full screen: as wide as its words and the frame's far side allow */
+.ln-cell[data-kind='slides'] { --k: max(0.0675cqw, 0.1226cqh); background: var(--slide); }
+.ln-cell:not([data-kind='slides']) { mask-image: linear-gradient(90deg, transparent, #000 var(--fade, 15%)); }
+.ln-cell[data-kind='sheet'] { --fade: 0%; }
+.ln-cell > img { position: absolute; max-width: none; width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); left: calc(var(--ax) - var(--x) * var(--k)); top: calc(var(--ay) - var(--y) * var(--k)); }
+.ln-cell > [data-shot] { opacity: 0; }
+.ln-dig { position: absolute; overflow: hidden; width: calc((var(--dw) + 3) * var(--k)); height: calc(var(--dh) * var(--k)); left: calc(var(--ax) - (var(--dw) / 2 + 1.5) * var(--k)); top: calc(var(--ay) - var(--dh) / 2 * var(--k)); }
+.ln-dig > i { position: absolute; inset: 0; background-size: calc(var(--w) * var(--k)) calc(var(--h) * var(--k)); background-position: calc((var(--dw) / 2 + 1.5 - var(--x)) * var(--k)) calc((var(--dh) / 2 - var(--y)) * var(--k)); }
+/* a light under the pointer, in the product's colour */
+.ln-view::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--t-500); background: radial-gradient(circle 260px at var(--mx, 50%) calc(var(--my, 50%) - 54px), color-mix(in srgb, var(--acc) 17%, transparent), transparent); mix-blend-mode: screen; }
+.ln:hover .ln-view::after { opacity: 1; }
+
+/* the agent's hand on the date: its caret and its name, as in a shared document */
+.ln-flag { --hold: calc(var(--dh) * var(--k) + 0.5 * var(--u)); position: absolute; left: calc(var(--ax) + var(--dw) / 2 * var(--k) + 1.6 * var(--u)); top: calc(var(--ay) - var(--hold) / 2); width: max(3px, 0.9 * var(--u)); height: var(--hold); border-radius: var(--r-2); background: var(--keep); transform-origin: 0 100%; visibility: hidden; }
+.ln-flag b { position: absolute; left: 0; bottom: 100%; padding: 0.5em 0.8em; border-radius: var(--r-8) var(--r-8) var(--r-8) 0; background: var(--keep); color: var(--ground); font: var(--w-semibold) clamp(0.875rem, 1.3vw, 1.125rem)/1 var(--text); letter-spacing: 0; white-space: nowrap; }
+
+/* what you asked for, over the window's top edge */
+.ln-ask { position: absolute; z-index: 3; right: var(--sp-14); top: -22px; padding: var(--sp-12) var(--sp-20); border-radius: var(--r-20) var(--r-20) var(--r-4) var(--r-20); background: var(--acc); color: var(--on-acc); font-weight: var(--w-semibold); font-size: clamp(0.875rem, 1.25vw, 1.125rem); line-height: var(--lh-snug); white-space: nowrap; transform-origin: 100% 100%; box-shadow: 0 16px 44px var(--shadow-deep); }
+.ln-ask i { font-style: normal; white-space: pre; }
+
+/* yours to press; the pointer stops at Keep's near end, with its tag beside the key */
+.ln .sh-hand b { left: auto; right: 6px; top: -10px; border-radius: var(--r-14) var(--r-4) var(--r-14) var(--r-14); }
+.ln-aim { position: absolute; left: 12%; top: 58%; width: 1px; height: 1px; }
+.ln-keys { position: absolute; z-index: 3; right: var(--sp-20); bottom: var(--sp-20); display: flex; gap: var(--sp-12); }
+.ln-keys button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-8); min-width: 112px; min-height: 54px; padding: 0 var(--sp-26); border-radius: var(--r-pill); font: var(--w-bold) clamp(1.0625rem, 1.5vw, 1.375rem)/1 var(--text); letter-spacing: 0; cursor: pointer; transition: background-color var(--t-180), box-shadow var(--t-180), scale var(--t-160) var(--ease), opacity var(--t-300); box-shadow: 0 14px 40px var(--shadow-deep); }
+.ln-keep { background: var(--keep); color: var(--ground); } .ln-keep svg { stroke: var(--ground); }
+.ln-undo { background: var(--raise-2); color: var(--ink); box-shadow: inset 0 0 0 var(--stroke-2) color-mix(in srgb, var(--ink) 40%, transparent), 0 14px 40px var(--shadow-deep); }
+.ln-keep:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--keep) 26%, transparent), 0 14px 50px color-mix(in srgb, var(--keep) 40%, transparent); }
+.ln-undo:hover { background: color-mix(in srgb, var(--ink) 22%, var(--ground)); }
+.ln-keys button:active { scale: 0.94; }
+.ln-keys button:disabled { cursor: default; }
+.ln-keys[data-said='keep'] .ln-undo, .ln-keys[data-said='undo'] .ln-keep { opacity: 0.25; }
+.ln > .ln-pause { position: absolute; z-index: 3; left: var(--sp-14); bottom: var(--sp-14); background: var(--raise-2); }
+
+@media (max-width: 899px) {
+  .ln-view { --ax: 60%; --ay: 38%; }
+  .ln { margin-top: var(--sp-48); } .ln-ask { top: -36px; right: 0; padding-inline: var(--sp-14); }
+}
+@media (max-width: 1239px) { .ln-saved { display: none; } }

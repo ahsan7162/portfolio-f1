@@ -17,7 +17,7 @@ import { heroPieces } from './heroPieces';
 import { PieceSvg } from '../pieces/draw';
 import { useFit } from './fit';
 import { NameLines } from './letters';
-import { useSpringNext } from './nextName';
+import { useSpringName, useSpringNext } from './nextName';
 import { GameHero } from './Game';
 import '../styles/detail.css';
 import { Stop } from '../stop';
@@ -94,6 +94,8 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   const film = findBlock(product, 'film');
   const [first] = product.blocks, follow = first?.type === 'follow' ? first : null;
 
+  useSpringName(nameRef, !!follow);
+
   // The page's own outline: its labelled blocks in order, so the arrangement is visible (and reachable) from anywhere on the page.
   // A block with no label has no number on the page either, so it is left out; `place` is where it sits among all the blocks.
   const outline = listed(product.blocks).map((it, place) => ({ key: it.key, label: it.label, place })).filter(it => it.label);
@@ -168,7 +170,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
       <main>
       <header className="dt-hero pp-wrap" data-game={product.game || undefined} data-follow={follow ? '' : undefined}>
         {/* only what the facts grid below doesn't say: no kind, year or licence twice, no list number (the top bar has it) */}
-        {(strip.length > 0 || product.sample) && (
+        {!follow && (strip.length > 0 || product.sample) && (
           <p className="dt-meta pp-mono pp-dots" data-in>
             {strip.map(f => <span className="pp-dot" key={f}>{f}</span>)}
             {product.sample && <span className="pp-sample">Sample</span>}
@@ -203,8 +205,6 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
             )}
             <CopyStatus copied={copied} />
           </div>
-          {/* the follow block's window starts here, beside the pitch (Follow.tsx) */}
-          {follow && <div className="dt-peek" aria-hidden="true"><img src={follow.files[0].src} alt="" width={1920} height={1200} /></div>}
           {!product.game && !follow && (
             <dl className="dt-facts" data-in>
               <div><dt className="pp-mono">Kind</dt><dd>{kind.label}</dd></div>

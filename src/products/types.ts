@@ -73,14 +73,19 @@ export type Block =
   | { type: 'stage' }
   /**
    * One thing (`mark`, a few characters) followed through several files. It opens in the hero, beside the pitch, so it goes
-   * first: `ask` is what was asked for, and each file is a photograph (1920 x 1200) with the mark at `at` (its middle, as
-   * shares of the picture, and its type size where the picture is 960 wide). `look` is the mark's type there, and
-   * `around` what that file writes before and after it.
+   * first: `ask` is what was asked for. `near` is what the hero plays: close-ups of the mark, before and after, in a few of
+   * the files (`w` by `h` in the picture's own pixels, the mark's middle at `x`, `y` and `digits` its size), then `marks`,
+   * the first file again with the old line and the new one. Then the scroll takes over: each of `files` is a photograph
+   * (1920 x 1200) with the mark at `at` (its middle, as shares of the picture, and its type size where the picture is 960
+   * wide). `look` is the mark's type there, and `around` what that file writes before and after it. `acts` is what the
+   * drawn pointer does in the window while it stands: it presses `press` (or drags on to `to`), both shares of the
+   * picture, and the window becomes `src`; `near` is how much closer the camera comes for it.
    */
   | {
       type: 'follow'; label: string; ask: string; mark: string;
-      files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; body: string }[];
-      end: { head: string; body: string };
+      near: { files: { file: string; kind: FileKind; src: [string, string]; w: number; h: number; x: number; y: number; digits: [number, number] }[]; marks: { src: string; alt: string } };
+      files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; acts?: { press: [number, number]; to?: [number, number]; near?: number; src: string }[] }[];
+      end: string;
     }
   /** One document, two hands: the visitor's line (to type in) and an agent's, then one line both changed (`both`), to keep yours or use theirs. */
   | { type: 'duet'; label: string; head: string; body: string; mine: string; theirs: string; both: { mine: string; theirs: string; why: string } }

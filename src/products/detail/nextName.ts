@@ -1,7 +1,33 @@
-// The next product's name at the end of a page with `game`: its letters give under the pointer, on the springs of letters.tsx.
+// Names whose letters give under the pointer, on the springs of letters.tsx: the next product's at the end of a page with
+// `game`, and the page's own in a hero with a follow block.
 import type { RefObject } from 'react';
 import { gsap, ScrollTrigger, useGSAP } from '../motion';
 import { awake, springLetters } from './letters';
+
+/** The page's own name, on such a page: its letters give under the pointer too, and a press sends a knock along them. Only while it is the hero's: in the bar it is a title. */
+export function useSpringName(name: RefObject<HTMLElement | null>, on: boolean) {
+  useGSAP(() => {
+    const fit = name.current?.querySelector<HTMLElement>('.dt-fit');
+    if (!on || !fit) return;
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+      const names = springLetters(fit), { wake, stop } = awake(names.step);
+      const move = (e: PointerEvent) => {
+        if (window.scrollY > 4 || !names.all.length) return;
+        const b = fit.getBoundingClientRect(), { top, low } = names.all[0];
+        names.stand(e.clientX - b.left, top, (low - top) * 0.42);
+        wake();
+      };
+      const leave = () => { names.stand(null); wake(); };
+      const press = (e: PointerEvent) => { if (window.scrollY > 4 || !names.all.length) return; names.knock(e.clientX - fit.getBoundingClientRect().left, names.all[0].top, 9); wake(); };
+      // measured as the pointer arrives: the fonts are in and the entrance is over
+      const enter = () => names.measure();
+      fit.addEventListener('pointerenter', enter); fit.addEventListener('pointermove', move); fit.addEventListener('pointerleave', leave); fit.addEventListener('pointerdown', press);
+      return () => { fit.removeEventListener('pointerenter', enter); fit.removeEventListener('pointermove', move); fit.removeEventListener('pointerleave', leave); fit.removeEventListener('pointerdown', press); stop(); names.still(); };
+    });
+    return () => mm.revert();
+  }, { dependencies: [on] });
+}
 
 /** The next product's band on such a page: its letters sink under the pointer, wherever in the band it is, and its picture rises with the scroll and leans to the pointer. */
 export function useSpringNext(name: RefObject<HTMLElement | null>, on: boolean | undefined) {

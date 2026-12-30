@@ -173,7 +173,7 @@ export const SwapLabel = ({ on, off, onText }: { on: boolean; off: string; onTex
 
 /**
  * The picked option's fill, sliding to the next pick instead of jumping. It goes first inside the group, beside the
- * options (buttons with aria-pressed, aria-checked or aria-selected), and follows whichever is on; the first placing does not slide.
+ * options (buttons with aria-pressed, aria-checked, aria-selected or aria-current), and follows whichever is on; the first placing does not slide.
  * The group must be positioned. With Reduce Motion it simply sits under the pick.
  */
 export function Slide() {
@@ -182,7 +182,7 @@ export function Slide() {
     const m = ref.current, group = m?.parentElement;
     if (!m || !group) return;
     const place = () => {
-      const on = group.querySelector<HTMLElement>(':scope > [aria-pressed="true"], :scope > [aria-checked="true"], :scope > [aria-selected="true"]');
+      const on = group.querySelector<HTMLElement>(':scope > [aria-pressed="true"], :scope > [aria-checked="true"], :scope > [aria-selected="true"], :scope > [aria-current="true"]');
       m.hidden = !on?.offsetWidth;
       if (!on || m.hidden) return;
       m.style.cssText = `width: ${on.offsetWidth}px; height: ${on.offsetHeight}px; transform: translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
@@ -191,7 +191,7 @@ export function Slide() {
     place();
     // a new pick, or the group changing size without one (it wraps, or shows only on a wide screen)
     const mo = new MutationObserver(place);
-    mo.observe(group, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'aria-checked', 'aria-selected'] });
+    mo.observe(group, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-current'] });
     const ro = new ResizeObserver(place);
     ro.observe(group);
     return () => { mo.disconnect(); ro.disconnect(); };
