@@ -11,6 +11,7 @@ import { IconClose } from './icons';
 import { Label, Slide, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-visual.css';
 import { bare } from '../../stop';
+import { ShowHand, ShowPause, useShow } from './show';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -78,7 +79,7 @@ export function Deck({ block, product }: BlockProps<'deck'>) {
   return (
     <section className="dt-block dt-sec pp-wrap bv-deck" ref={root} aria-labelledby={id}>
       <Label id={id}>{block.label}</Label>
-      {block.head && <p className="bv-deck-head pp-lede">{bare(block.head)}</p>}
+      {block.head && (product.plain ? <DeckHead head={block.head} count={count} /> : <p className="bv-deck-head pp-lede">{bare(block.head)}</p>)}
       {block.note && <p className="bv-rot-note">{block.note}</p>}
       <ul className="bv-deck-hand" style={{ '--n': count } as Vars}>
         {block.cards.map((c, i) => (
@@ -122,4 +123,35 @@ export function Deck({ block, product }: BlockProps<'deck'>) {
       </dialog>
     </section>
   );
+}
+
+/** On a page of headlines and scenes, the drawn pointer runs along the hand, lifting each card, and waits on one to be opened. */
+function DeckHead({ head, count }: { head: string; count: number }) {
+  // the section's own ref is not set yet when this runs: a child's effects come before its parent's ref
+  const own = useRef<HTMLElement>(null);
+  const show = useShow(own, (tl, hand, el) => {
+    const at = (i: number) => `.bv-deck-card[data-i="${i}"] .bv-deck-face`, lift = (i: number | null) => { for (const c of el.querySelectorAll<HTMLElement>('.bv-deck-card')) c.toggleAttribute('data-lift', i !== null && c.dataset.i === String(i)); };
+    const row = el.querySelector<HTMLElement>('.bv-deck-hand');
+    // on a phone the cards are a row to swipe: it moves along by itself, a card at a time, and stops on one
+    if (row && row.scrollWidth > row.clientWidth + 40) {
+      const stops = 4, x = (k: number) => () => (row.querySelectorAll<HTMLElement>('.bv-deck-slot')[k]?.offsetLeft ?? 0) - (row.querySelector<HTMLElement>('.bv-deck-slot')?.offsetLeft ?? 0);
+      tl.set(row, { scrollSnapType: 'none' }, 0.6);
+      for (let k = 1; k <= stops; k++) tl.to(row, { scrollLeft: x(k), duration: 0.8, ease: 'power3.inOut' }, k * 1.5 - 0.7);
+      const t = stops * 1.5 + 0.8;
+      hand.enter(at(stops), t); hand.move(at(stops), t + 0.05, 0.7); hand.offer(at(stops), t + 0.8, 5.6); hand.leave(t + 6.4);
+      tl.to(row, { scrollLeft: 0, duration: 1.2, ease: 'power3.inOut' }, t + 6.8).set(row, { clearProps: 'scrollSnapType' }).to({}, { duration: 1 });
+      return () => { row.style.scrollSnapType = ''; };
+    }
+    const from = Math.round(count * 0.12), to = Math.round(count * 0.88), rest = Math.round(count * 0.62);
+    const run = Array.from({ length: to - from + 1 }, (_, k) => from + k), each = 0.32;
+    hand.enter(at(from), 0.6); hand.move(at(from), 0.65, 0.5); hand.glide(run.slice(1).map(at), 1.2, each);
+    run.forEach((i, k) => tl.call(() => lift(i), undefined, 1 + k * each));
+    const t = 1.2 + run.length * each;
+    hand.move(at(rest), t, 0.9);
+    tl.call(() => lift(rest), undefined, t + 0.6);
+    hand.offer(at(rest), t + 1.1, 5.8); hand.leave(t + 6.9);
+    tl.call(() => lift(null), undefined, t + 7.2).to({}, { duration: 1.4 }, t + 7.3);
+    return () => lift(null);
+  }, { area: '.bv-deck-hand', drawn: true, take: () => { for (const c of own.current?.querySelectorAll('.bv-deck-card') ?? []) c.removeAttribute('data-lift'); own.current?.querySelector<HTMLElement>('.bv-deck-hand')?.style.removeProperty('scroll-snap-type'); } });
+  return <><div className="tg-top"><h3 className="bv-deck-head pp-lede" ref={n => { own.current = n?.closest('section') ?? null; }}>{bare(head)}</h3><ShowPause show={show} /></div><ShowHand turn="Your turn: open one" /></>;
 }

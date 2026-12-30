@@ -165,6 +165,7 @@ export function Scenes({ block, product }: BlockProps<'scenes'>) {
       {/* the controls sit right under the screen they drive; the words about it come after */}
       <div className="bv-rot-bar">
         <RotTabs tabs={all.map(s => s.tab)} r={r} id={id} keep controls={`${id}-stage`} />
+        {product.plain && r.rotating && <button type="button" className="bv-scenes-own" onClick={takeOver}>Try it yourself</button>}
         {/* One slot for both, so the row never changes size when the reader takes over. */}
         <div className="bv-rot-slot">
           <PauseButton r={r} />
@@ -174,11 +175,11 @@ export function Scenes({ block, product }: BlockProps<'scenes'>) {
       <div className="bv-rot-stack bv-scenes-caps">
         {items((s) => s.caption && <p className="bv-rot-cap pp-cap"><Coded text={s.caption} /></p>)}
       </div>
-      <p className="dt-hint pp-cap">
+      {!product.plain && <p className="dt-hint pp-cap">
         <span className="dt-live" aria-hidden="true" />
         {product.hint}
         {tally !== null && tallyWords(product.stage, tally) && <span className="dt-tally" aria-live="polite">{tally} {tallyWords(product.stage, tally)?.join(' ')}</span>}
-      </p>
+      </p>}
     </RotRoot>
   );
 }

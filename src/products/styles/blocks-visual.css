@@ -230,6 +230,10 @@
 .bv-rot-btn[data-off] { visibility: hidden; }
 /* two buttons that take turns share the room of the wider */
 .bv-rot-slot { display: grid; }
+/* a short, wide window: the headline and the gaps give their room to the screen */
+@media (min-width: 900px) and (max-height: 640px) { .dt[data-plain] { .bv-scenes-head { font-size: min(7.2vw, 9.4svh); } .bv-scenes-top { margin-top: 0; } .bv-scenes-stage { margin-top: var(--sp-6); padding-bottom: var(--sp-16); } .bv-scenes-caps { display: none; } } }
+.bv-scenes-own { flex: none; min-height: 40px; padding: 0 var(--sp-20); border-radius: var(--r-pill); background: var(--acc); color: var(--on-acc); font-weight: var(--w-semibold); cursor: pointer; transition: scale var(--t-160) var(--ease), filter var(--t-180); }
+.bv-scenes-own:hover { filter: brightness(1.15); } .bv-scenes-own:active { scale: 0.96; }
 .bv-rot-slot > * { grid-area: 1 / 1; }
 
 .bv-cases-stage { max-width: 1100px; margin-inline: auto; grid-template-rows: auto auto auto; }
@@ -342,17 +346,19 @@
 @media (min-width: 900px) { .bv-deck-slot { pointer-events: none; } .bv-deck-card { pointer-events: auto; } }
 .bv-deck-slot { --k: 0; }
 .bv-deck-slot .bv-deck-card { --k: inherit; }
-.bv-deck-card:is(:hover, :focus-visible) {
+.bv-deck-card:is(:hover, :focus-visible, [data-lift]) {
   z-index: 2; transform: translateX(calc(-50% + var(--k) * var(--spread))) translateY(-34px) rotate(0deg) scale(1.06);
 }
-.bv-deck-slot:has(.bv-deck-card:is(:hover, :focus-visible)) { z-index: 2; }
+.bv-deck-slot:has(.bv-deck-card:is(:hover, :focus-visible, [data-lift])) { z-index: 2; }
+/* what a lifted card says is read over its neighbours, not through them */
+@media (min-width: 900px) { .bv-deck-card:is(:hover, :focus-visible, [data-lift])::before { content: ''; position: absolute; inset: 60% -10px -12px; z-index: -1; border-radius: var(--r-12); background: var(--ground); } }
 /* the cards the headline is about */
 .bv-deck-card[data-mark] { translate: 0 -14px; }
 .bv-deck-card[data-mark] .bv-deck-face { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
 .bv-deck-card[data-mark] .bv-deck-tag { background: var(--acc); color: var(--on-acc); }
 .bv-deck-face { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-12); border: var(--stroke) solid var(--line); background: var(--raise); box-shadow: 0 24px 50px -24px var(--shadow-deep); }
 .bv-deck-face .frm-shot { width: 100%; height: 100%; object-fit: cover; }
-.bv-deck-card:is(:hover, :focus-visible) .bv-deck-face { border-color: var(--acc); box-shadow: 0 30px 60px -20px var(--shadow-deep), 0 0 0 var(--stroke) var(--acc); }
+.bv-deck-card:is(:hover, :focus-visible, [data-lift]) .bv-deck-face { border-color: var(--acc); box-shadow: 0 30px 60px -20px var(--shadow-deep), 0 0 0 var(--stroke) var(--acc); }
 .bv-deck-tag {
   position: absolute; left: var(--sp-8); right: var(--sp-8); bottom: var(--sp-8); z-index: 1; padding: 7px 9px; border-radius: var(--r-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: color-mix(in srgb, var(--raise-2) 94%, transparent); box-shadow: 0 0 0 var(--stroke) var(--line); color: var(--ink); font-size: var(--fs-11); letter-spacing: var(--tr-caps);
@@ -362,13 +368,13 @@
 /* in the fan the face's tag names each card; the lifted card also shows its name and what it holds */
 @media (min-width: 900px) {
   .bv-deck-title, .bv-deck-body { opacity: 0; transition: opacity var(--t-250); }
-  .bv-deck-card:is(:hover, :focus-visible) :is(.bv-deck-title, .bv-deck-body) { opacity: 1; }
+  .bv-deck-card:is(:hover, :focus-visible, [data-lift]) :is(.bv-deck-title, .bv-deck-body) { opacity: 1; }
 }
 @media (max-width: 899px) {
   .bv-deck-tag { display: none; }
   .bv-deck-hand { display: flex; gap: var(--sp-14); height: auto; margin-inline: calc(-1 * var(--pad)); padding: var(--sp-8) var(--pad) var(--sp-18); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; }
   .bv-deck-slot { position: static; flex: none; width: 62vw; max-width: 260px; scroll-snap-align: start; }
-  .bv-deck-card, .bv-deck-card:is(:hover, :focus-visible) { transform: none; }
+  .bv-deck-card, .bv-deck-card:is(:hover, :focus-visible, [data-lift]) { transform: none; }
 }
 
 /* the open card */

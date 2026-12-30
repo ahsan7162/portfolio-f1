@@ -46,7 +46,7 @@ export function useShowcaseFit(root: RefObject<HTMLElement | null>, { stage, top
     let last = '';
     const fit = (force = false) => {
       const el = box.querySelector<HTMLElement>(stage), a = box.querySelector(top), b = box.querySelector(end);
-      const room = probe.offsetHeight - 32, key = `${innerWidth} ${room}`;
+      const room = probe.offsetHeight - (box.closest('[data-plain]') ? 72 : 32), key = `${innerWidth} ${room}`;
       if (!el || !a || !b || (key === last && !force)) return;
       last = key;
       const before = el.style.maxWidth;
