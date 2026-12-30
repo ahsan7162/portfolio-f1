@@ -79,7 +79,6 @@
 
 .dt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 520px); gap: var(--gap-split); margin-top: clamp(28px, 4vw, 48px); align-items: start; }
 .dt-pitch { font-size: clamp(26px, 3.2vw, 46px); max-width: 22ch; }
-.dt-sub { margin-top: var(--sp-16); max-width: 40ch; color: var(--dim); text-wrap: pretty; }
 /* the install in the top bar: in with the scroll, past the hero */
 .dt-top-get { display: inline-flex; align-items: center; gap: var(--sp-8); min-height: 34px; margin-right: var(--sp-12); padding: 0 var(--sp-16); border-radius: var(--r-pill); background: var(--ink); color: var(--ground); font: var(--w-semibold) var(--fs-14)/1 var(--text); letter-spacing: 0; text-transform: none; cursor: pointer; transition: scale var(--t-160) var(--ease); }
 .dt-top-get:active { scale: 0.96; }
@@ -469,6 +468,25 @@ b:has(+ .dt-send) > s { text-decoration: none; visibility: hidden; }
 @keyframes dt-fade-in { from { opacity: 0; } }
 
 /* a second way in, for visitors without the app the product runs in */
+/* install in three steps (Get.tsx): the first is the command, across; its number turns into a tick once it is copied */
+.dt-steps { list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; display: grid; gap: clamp(28px, 3.4vw, 48px) var(--gap-cols); }
+.dt-step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-10) var(--sp-20); }
+.dt-step > b { position: relative; min-width: 0.6em; font-size: clamp(3rem, 5vw, 4.75rem); line-height: var(--lh-crush); color: var(--acc); }
+.dt-step > b > span { display: block; transition: scale var(--t-300) var(--ease), opacity var(--t-200); }
+.dt-step > b svg { position: absolute; left: -0.1em; top: 50%; width: 0.86em; height: 0.86em; translate: 0 -50%; fill: none; stroke: var(--acc); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; visibility: hidden; transition: stroke-dashoffset var(--t-400) var(--ease), visibility 0s var(--t-400); }
+.dt-step[data-done] > b > span { scale: 0.4; opacity: 0; }
+.dt-step[data-done] > b svg { stroke-dashoffset: 0; visibility: visible; transition: stroke-dashoffset var(--t-400) var(--ease) var(--t-100), visibility 0s; }
+.dt-step > p { font-family: var(--display); font-weight: var(--w-semibold); font-size: clamp(1.125rem, 1.7vw, 1.5rem); font-variation-settings: 'wdth' var(--wd-104); line-height: 1.25; text-wrap: balance; }
+.dt-step > .dt-get-main { grid-column: 1 / -1; margin-top: var(--sp-8); min-width: 0; }
+@media (min-width: 760px) { .dt-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dt-step:first-child { grid-column: 1 / -1; } }
+/* a short window still shows all three */
+@media (min-width: 760px) and (max-height: 640px) { .dt-steps { margin-top: var(--sp-20); row-gap: var(--sp-20); } .dt-step > .dt-get-main { margin-top: 0; } .dt[data-plain] .dt-get { padding-top: var(--sp-20); } .dt[data-plain] .dt-poster-hook { margin-top: var(--sp-14); } .dt[data-plain] .dt-get-host { margin-top: var(--sp-20); padding-top: var(--sp-18); } }
+
+/* a page of headlines and scenes (`plain`): the labels are for the rail and for screen readers, and nothing is said in grey */
+.dt[data-plain] .dt-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dt[data-plain] { --flow-label: 0px; }
+.dt[data-plain] :is(.bc-faq-a p, .bc-faq-more > summary, .bv-deck-body, .dt-get-host) { color: var(--ink); }
+
 .dt-get-host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10) var(--sp-18); margin-top: var(--sp-36); padding-top: var(--sp-28); border-top: var(--stroke) solid var(--line); color: var(--dim); }
 .dt-get-host b { color: var(--ink); font-family: var(--display); font-size: var(--fs-22); font-weight: var(--w-semibold); font-variation-settings: 'wdth' var(--wd-108); }
 .dt-get-host span { flex: 1 1 34ch; max-width: 62ch; }

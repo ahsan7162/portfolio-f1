@@ -87,14 +87,14 @@ export type Block =
       files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; acts?: { press: [number, number]; to?: [number, number]; near?: number; src: string }[] }[];
       end: string;
     }
-  /** One document, two hands: the visitor's line (to type in) and an agent's, then one line both changed (`both`), to keep yours or use theirs. */
-  | { type: 'duet'; label: string; head: string; body: string; mine: string; theirs: string; both: { mine: string; theirs: string; why: string } }
-  /** A small sheet to drag over and ask about: `rows` is its text, the first the header; `start` is what is picked first (row, column, row, column, from 0). `before` is what was said in the chat already (you, then the agent), and `empty` the chat box before anything is in it. */
-  | { type: 'ask'; label: string; head: string; body: string; file: string; sheet: string; rows: string[][]; start: [number, number, number, number]; question: string; before: [string, string]; empty: string }
+  /** One document, two hands, typing by themselves: in each of the `rounds` a line of yours (it can be typed in) and one of the agent's, then a line both changed (`both`: how it `was`, and the two new ones), to keep yours or use theirs. */
+  | { type: 'duet'; label: string; head: string; file: string; rounds: { mine: string; theirs: string; both: { was: string; mine: string; theirs: string } }[] }
+  /** A small sheet to drag over and ask about: `rows` is its text, the first the header, the third and fourth columns typed numbers and the last two formulas over them (sheet.ts). `start` is what the drawn pointer picks (row, column, row, column, from 0), `question` what is asked of any pick, and `before` what was said in the chat already (you, then the agent). */
+  | { type: 'ask'; label: string; head: string; file: string; sheet: string; rows: string[][]; start: [number, number, number, number]; question: string; before: [string, string] }
   /** A plan whose open tasks go to an agent by a paper plane, one after another; `reply` is what it says when a task is done. */
-  | { type: 'tasks'; label: string; head: string; body: string; file: string; items: { text: string; done?: boolean; reply?: string }[]; empty: string }
+  | { type: 'tasks'; label: string; head: string; file: string; items: { text: string; done?: boolean; reply?: string }[] }
   /** One edit, and what each way of saving it does to the file: a huge count of changed lines beside the file as git sees it. The first way is the product's. */
-  | { type: 'saves'; label: string; head: string; body: string; file: string; before: string; ways: { name: string; after: string }[]; note?: string }
+  | { type: 'saves'; label: string; head: string; file: string; before: string; ways: { name: string; after: string }[] }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /**
@@ -153,7 +153,7 @@ export type Block =
   /** Questions that open and close. */
   /** With no `label` it sits under the block before it (the requirements) as that block's questions. `show`: how many are
    *  listed before a "More questions" opens the rest (all are on the page either way). */
-  | { type: 'faq'; label?: string; show?: number; items: { q: string; a: string }[] }
+  | { type: 'faq'; label?: string; head?: string; show?: number; items: { q: string; a: string }[] }
   /** One large pull quote. */
   | { type: 'quote'; text: string; by?: string; role?: string }
   /** The product's own colours and typefaces. */
@@ -324,7 +324,7 @@ export type Block =
       shapes?: { name: string; shape: ShapeName }[];
       tiles: { name: string; body?: string; wide?: boolean; big?: boolean; tone?: 'ink'; draw: Diagram }[];
     }
-  | { type: 'get'; label: string; note: string; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string }; host?: { ask: string; say: string; label: string; href: string } }
+  | { type: 'get'; label: string; note?: string; steps?: [string, string, string]; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string }; host?: { ask: string; say: string; label: string; href: string } }
   /**
    * A block written in the playground: `name` is its component in detail/blocks/saved/ (saved there by the
    * playground's Save, or still being written in the playground), `props` its data, read only by that component.
@@ -374,8 +374,6 @@ export interface Product {
   facts: string[];
   /** One sentence on what it does. */
   line: string;
-  /** A sentence or two under that one in the page's hero, where one line cannot say it all. */
-  sub?: string;
   /** The short hook under the name on the featured stage (a question or a claim). */
   hook: string;
   /** How to use the stage, e.g. "Click a blocker to clear it." */
@@ -390,6 +388,8 @@ export interface Product {
   icon?: PluginIconName;
   /** The name arrives as a chart whose columns become its letters (detail/heroPieces.ts). For a name of twelve letters, each with an outline in pieces/glyphs.gen.ts. */
   pieces?: boolean;
+  /** Its page is headlines and scenes only: the blocks' labels are for the rail and screen readers, and the shared blocks leave out their hints and side notes. */
+  plain?: boolean;
   /** PR Dashboard: its hero and the end of its page are a board game its pull requests move across (detail/Game.tsx). */
   game?: boolean;
   /** Which of the sample-screen variants a dummy product shows (0, 1 or 2). */

@@ -134,7 +134,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   }, { scope: root, dependencies: [product.slug, whole] });
 
   return (
-    <div className="dt pp-branded" ref={root} style={brandVars(product.brand)}>
+    <div className="dt pp-branded" ref={root} style={brandVars(product.brand)} data-plain={product.plain || undefined}>
       <nav className="dt-top pp-wrap pp-mono" aria-label="Products" data-sticky>
         <Link to={HOME} className="dt-top-link dt-back"><IconBack /> All products</Link>
         {prev && next && (
@@ -186,7 +186,6 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         <div className="dt-row">
           <div>
             <p className="dt-pitch pp-lede" data-in>{product.line}</p>
-            {product.sub && <p className="dt-sub" data-in>{product.sub}</p>}
             <div className="dt-cta" data-in>
               {via?.kind === 'command' && (
                 <button type="button" className="pp-btn pp-btn--acc" onClick={() => copy(via.command)}>
@@ -250,7 +249,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         </footer>
       )}
 
-      <BackToTop key={String(whole)} from={follow ? '.dt-blocks > .fl' : '.dt-blocks'} past={!!follow} />
+      <BackToTop key={String(whole)} from={product.plain ? '.dt-blocks > .bv-deck' : '.dt-blocks'} past={product.plain} />
     </div>
   );
 }

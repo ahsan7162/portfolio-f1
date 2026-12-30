@@ -1,11 +1,14 @@
 /* Sections that play themselves (blocks/show.tsx): the drawn pointer with its name tag, the ring of a press, and Pause. */
 .sh-hand { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; visibility: hidden; transform-origin: 0 0; will-change: transform; }
+.dt-block:has(> .sh-hand) { position: relative; }
 .sh-hand svg { display: block; width: 25px; height: 34px; margin: -2px 0 0 -2px; fill: var(--acc); stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; filter: drop-shadow(0 4px 10px var(--shadow-deep)); overflow: visible; }
 .sh-hand b { position: absolute; left: 21px; top: 23px; display: grid; padding: var(--sp-6) var(--sp-12); border-radius: var(--r-4) var(--r-14) var(--r-14) var(--r-14); background: var(--acc); color: var(--on-acc); font: var(--w-semibold) var(--fs-14)/1.2 var(--text); letter-spacing: 0; white-space: nowrap; transform-origin: 0 0; box-shadow: 0 8px 24px var(--shadow-deep); }
 .sh-hand b > span { grid-area: 1 / 1; }
 .sh-hand b > :last-child, .sh-hand[data-turn] b > :first-child { display: none; }
 .sh-hand[data-turn] b > :last-child { display: block; }
 .sh-hand[data-turn] b { font-size: var(--fs-16); padding: var(--sp-8) var(--sp-16); animation: sh-turn var(--t-450) var(--ease); }
+/* what it points at has something to read on its right */
+.sh-hand:is([data-near], [data-turn][data-left], [data-turn][data-late]) b { left: auto; right: -4px; border-radius: var(--r-14) var(--r-4) var(--r-14) var(--r-14); transform-origin: 100% 0; }
 @keyframes sh-turn { from { transform: scale(0.7); } }
 .sh-ring { position: absolute; left: -28px; top: -28px; z-index: 7; width: 56px; height: 56px; border-radius: var(--r-round); border: 3px solid var(--acc); pointer-events: none; visibility: hidden; opacity: 0; }
 .sh-pause { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-round); color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; transition: background-color var(--t-180), scale var(--t-160) var(--ease); }

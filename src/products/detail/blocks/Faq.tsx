@@ -3,6 +3,7 @@
 // tween the answer's height; with reduced motion no listener exists and the toggle is native.
 import { useId, useRef } from 'react';
 import { gsap, ScrollTrigger } from '../../motion';
+import { bare } from '../../stop';
 import { Label, useBlockMotion, type BlockProps } from './shared';
 import '../../styles/blocks-content.css';
 
@@ -61,6 +62,7 @@ export function Faq({ block }: BlockProps<'faq'>) {
   return (
     <section className={`dt-block dt-sec pp-wrap${block.label ? '' : ' dt-sec--tuck'}`} ref={root} aria-labelledby={id}>
       {block.label ? <Label id={id}>{block.label}</Label> : <h3 className="bc-faq-head pp-meta" id={id}>Questions</h3>}
+      {block.head && <h3 className="bc-faq-top pp-lede">{bare(block.head)}</h3>}
       <div className="bc-faq">
         {block.items.slice(0, show).map(item)}
         {/* the rest stay on the page, closed, so the FAQ data and the page always list the same questions */}

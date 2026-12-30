@@ -76,7 +76,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
         const size = Math.min(0.84, (H - 48) / (R.h * (1 + BAR * (n - 1))));
         back = { s: size, step: R.h * size * BAR, x: R.x + (R.w * (1 - size)) / 2, y: (H + R.h * size * BAR * (n - 1) - R.h * size) / 2 };
         num.style.fontSize = `${big}px`;
-        for (const w of wins) { w.style.left = `${R.x}px`; w.style.top = `${R.y}px`; w.style.width = `${R.w}px`; w.style.height = `${R.h}px`; }
+        for (const { style } of wins) { style.left = `${R.x}px`; style.top = `${R.y}px`; style.width = `${R.w}px`; style.height = `${R.h}px`; }
       };
 
       /** Where the number sits in file `i` at rest, and how far the camera goes in until it is as large as the screen's. */
@@ -210,12 +210,12 @@ export function Follow({ block }: BlockProps<'follow'>) {
     const acts = files[stay - 1].acts ?? [], keys: [number, number][] = [[0.744, 0.496], [0.813, 0.496]], inside = [...win.children];
     let [ox, oy, near] = [0.5, 0.5, 1];
     // the places it goes to, by name: a and b of an act, or the plan's two keys (k0 is Keep)
-    const at = (name: string) => {
+    const point = (name: string) => {
       const i = Number(name.slice(1)), [x, y] = name[0] === 'k' ? keys[i] : name[0] === 'b' ? acts[i].to ?? acts[i].press : acts[i].press;
       return { x: win.offsetLeft + (ox + (x - ox) * near) * win.offsetWidth, y: win.offsetTop + (oy + (y - oy) * near) * win.offsetHeight };
     };
     const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.5, delay: 0.3 });
-    const hand = pointer(tl, { hand: arrow, win: stage, cam: stage, amp: 1, at });
+    const hand = pointer(tl, { hand: arrow, win: stage, cam: stage, amp: 1, at: point });
     const lens = { s: 1 };
     const closer = (to: [number, number], s: number, t: number) => {
       if (s > 1) tl.call(() => { [ox, oy] = to; near = s; gsap.set(inside, { transformOrigin: `${to[0] * 100}% ${to[1] * 100}%` }); }, undefined, t);

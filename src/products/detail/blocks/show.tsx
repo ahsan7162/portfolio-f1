@@ -11,6 +11,8 @@ import '../../styles/show.css';
 export type Hand = ReturnType<typeof pointer> & {
   /** From `t` the pointer rests on `sel`, its tag says "Your turn" and the target pulses, for `d` seconds. */
   offer: (sel: string, t: number, d: number) => void;
+  /** From one to the next at a steady pace, `each` seconds apiece: along a row of things. */
+  glide: (sels: string[], t: number, each: number) => void;
 };
 type Build = (tl: gsap.core.Timeline, hand: Hand, root: HTMLElement) => void | (() => void);
 interface Options {
@@ -18,6 +20,8 @@ interface Options {
   area?: string;
   /** Seconds without a press before it plays again. */
   idle?: number;
+  /** Aim at things where they are drawn. Without it, where they are laid out: right for things still moving into place. */
+  drawn?: boolean;
   /** Held still from outside. */
   off?: boolean;
   /** The visitor has started: put things where they can be used. */
@@ -26,7 +30,7 @@ interface Options {
   back?: () => void;
 }
 
-export function useShow(root: RefObject<HTMLElement | null>, build: Build, { area, idle = 10, off = false, take, back }: Options = {}) {
+export function useShow(root: RefObject<HTMLElement | null>, build: Build, { area, idle = 10, drawn = false, off = false, take, back }: Options = {}) {
   const [live, setLive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [mine, setMine] = useState(false);
@@ -45,11 +49,22 @@ export function useShow(root: RefObject<HTMLElement | null>, build: Build, { are
       if (!place || !arrow) return;
       let seen = false, busy = false, ready = false;
       const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.4 });
-      const at = (sel: string) => { const to = el.querySelector(sel); return to ? mid(box(to, el)) : { x: 0, y: 0 }; };
+      const at = (sel: string) => {
+        const to = el.querySelector(sel);
+        if (!to) return { x: 0, y: 0 };
+        if (!drawn) return mid(box(to, el));
+        const a = to.getBoundingClientRect(), b = el.getBoundingClientRect();
+        return { x: a.left + a.width / 2 - b.left, y: a.top + a.height / 2 - b.top };
+      };
       const hand = pointer(tl, { hand: arrow, win: el, cam: el, amp: 1, at });
       gsap.set(arrow, { autoAlpha: 0 });
+      // near the right edge the tag hangs on the pointer's left, so it is never cut off
+      const side = (sel: string) => { const x = at(sel).x; arrow.toggleAttribute('data-near', x > el.offsetWidth - 74); arrow.toggleAttribute('data-late', x > el.offsetWidth - 230); };
       const undo = now.current.build(tl, {
         ...hand,
+        move: (sel, t, d) => { hand.move(sel, t, d); tl.call(side, [sel], t); },
+        press: (sel, t, run, d) => { hand.press(sel, t, run, d); tl.call(side, [sel], t - (d ?? 0.5)); },
+        glide: (sels, t, each) => sels.forEach((s, i) => tl.to(arrow, { x: () => at(s).x, y: () => at(s).y, duration: each, ease: 'none' }, t + i * each)),
         offer: (sel, t, d) => {
           tl.call(() => arrow.setAttribute('data-turn', ''), undefined, t);
           for (let i = 0; i + 1.4 < d; i += 1.4) {
@@ -88,13 +103,13 @@ export function useShow(root: RefObject<HTMLElement | null>, build: Build, { are
   return { live, paused, mine, toggle: () => setPaused(p => !p) };
 }
 
-/** The drawn pointer and the ring its press leaves. One in every section that plays. */
-export const ShowHand = () => (
+/** The drawn pointer and the ring its press leaves. One in every section that plays; `turn` is what it says while it waits for the visitor, `left` hangs that on its left side. */
+export const ShowHand = ({ turn = 'Your turn', left }: { turn?: string; left?: boolean }) => (
   <>
     <i className="sh-ring" data-click="" aria-hidden="true" />
-    <span className="sh-hand" data-hand="" aria-hidden="true">
+    <span className="sh-hand" data-hand="" data-left={left || undefined} aria-hidden="true">
       <svg viewBox="0 0 14 19"><path d="M1 1v14.5l3.6-3.3 2.7 6 2.4-1.1-2.6-5.8H12z" /></svg>
-      <b><span>You</span><span>Your turn</span></b>
+      <b><span>You</span><span>{turn}</span></b>
     </span>
   </>
 );

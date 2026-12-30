@@ -1,6 +1,6 @@
 // How to get the product, as the last frame of a trailer: its name as a poster in its colour, the hook, the install as one
 // wide ticket, and a credits line, on the black page.
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { ME } from '../../home/hero/shared';
 import { gsap, ScrollTrigger } from '../../motion';
 import type { Product } from '../../types';
@@ -63,7 +63,7 @@ export function Get({ block, product }: BlockProps<'get'>) {
 
   useBlockMotion(root, ({ q, qa, enter }) => {
     const fit = q('.dt-fit'), svg = fit?.querySelector('svg'), chart = fit && svg && product.pieces && lettersOf(fit, 0);
-    const parts = qa(product.game ? '.dt-credits' : `${chart ? '' : '.dt-poster, '}.dt-poster-hook, .dt-get-main, .dt-credits`);
+    const parts = qa(product.game ? '.dt-credits' : `${chart ? '' : '.dt-poster, '}.dt-poster-hook, ${block.steps ? '.dt-step' : '.dt-get-main'}, .dt-credits`);
     if (parts.length) gsap.from(parts, { y: 28, opacity: 0, duration: 0.55, stagger: 0.06, scrollTrigger: enter(parts[0], 'top 90%') });
     if (chart) return posterChart(fit, svg);
   });
@@ -91,11 +91,11 @@ export function Get({ block, product }: BlockProps<'get'>) {
             {/* the name again, as a poster: the label above already names the section */}
             <p className="dt-poster pp-display" ref={name} aria-hidden="true"><span className="dt-fit">{product.name}{product.pieces && <PieceSvg />}</span></p>
             {product.hook && <p className="dt-poster-hook pp-lede"><Stop text={product.hook} /></p>}
-            {ticket}
+            {block.steps ? <Steps steps={block.steps} done={copied}>{ticket}</Steps> : ticket}
           </>
         )}
-        <p className="dt-credits pp-meta pp-dots">{credits(product).map(c => <span className="pp-dot" key={c}>{c}</span>)}</p>
-        <p className="dt-get-note">{block.note}</p>
+        {!product.plain && <p className="dt-credits pp-meta pp-dots">{credits(product).map(c => <span className="pp-dot" key={c}>{c}</span>)}</p>}
+        {block.note && <p className="dt-get-note">{block.note}</p>}
         {block.host && (
           <p className="dt-get-host"><b>{block.host.ask}</b> <span>{block.host.say}</span> <a className="pp-btn pp-btn--ghost" href={block.host.href} target="_blank" rel="noopener noreferrer">{block.host.label} <Out /></a></p>
         )}
@@ -104,3 +104,16 @@ export function Get({ block, product }: BlockProps<'get'>) {
     </section>
   );
 }
+
+/** How to get it as three numbered steps: the first holds the command, and its number becomes a tick once that is copied. */
+const Steps = ({ steps, done, children }: { steps: [string, string, string]; done: boolean; children: ReactNode }) => (
+  <ol className="dt-steps">
+    {steps.map((say, i) => (
+      <li className="dt-step" key={say} data-done={(i === 0 && done) || undefined}>
+        <b className="pp-display" aria-hidden="true"><span>{i + 1}</span>{i === 0 && <svg viewBox="0 0 24 24"><path pathLength={1} d="M4 12.5l5.5 5.5L20 6.5" /></svg>}</b>
+        <p>{say}</p>
+        {i === 0 && children}
+      </li>
+    ))}
+  </ol>
+);
