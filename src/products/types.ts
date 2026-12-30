@@ -82,6 +82,8 @@ export type Block =
       files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; body: string }[];
       end: { head: string; body: string };
     }
+  /** One document, two hands: the visitor's line (to type in) and an agent's, then one line both changed (`both`), to keep yours or use theirs. */
+  | { type: 'duet'; label: string; head: string; body: string; mine: string; theirs: string; both: { mine: string; theirs: string; why: string } }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /**

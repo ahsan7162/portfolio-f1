@@ -1,0 +1,36 @@
+/* Working with an agent, four blocks that share one look: large type on black, the product's own controls at a size you
+   can press, and two colours for two hands (yours is the product's, theirs is green). Prefixes tg- (shared), du- (Duet),
+   ak- (Ask), tk- (Tasks), sv- (Saves). */
+.tg { --mine: var(--acc); --theirs: #4ade80; --gone: #ff6b6b; --ak-head: #2f3e8f; --ak-low: #14583c; --ak-mid: #6b5a1c; --ak-high: #8a3040; position: relative; }
+.tg-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-16); margin-top: var(--flow-label); }
+.tg-head { font-size: var(--pp-head); text-wrap: balance; max-width: 18ch; }
+.tg-body { color: var(--dim); font-size: clamp(1.0625rem, 1.35vw, 1.25rem); line-height: var(--lh-read); max-width: 46ch; text-wrap: pretty; }
+.tg-body code { color: var(--ink); }
+.tg-note { margin-top: var(--sp-28); max-width: 80ch; }
+@media (min-width: 900px) { .tg-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: var(--gap-split); } }
+
+/* ---- two hands, one document ---- */
+.du-doc { position: relative; margin-top: clamp(36px, 6vw, 88px); display: grid; gap: clamp(14px, 1.6vw, 26px); }
+.du-line { position: relative; padding-left: clamp(16px, 2vw, 32px); font-family: var(--display); font-weight: var(--w-medium); font-variation-settings: 'wdth' 96; font-size: clamp(1.625rem, 4.3vw, 4.25rem); line-height: 1.12; letter-spacing: var(--tr-lede); text-wrap: pretty; }
+.du-line::before { content: ''; position: absolute; left: 0; top: 0.12em; bottom: 0.12em; width: clamp(3px, 0.35vw, 5px); border-radius: var(--r-pill); background: var(--who); }
+.du-line[data-who='mine'] { --who: var(--mine); } .du-line[data-who='theirs'] { --who: var(--theirs); }
+.du-mine { outline: none; cursor: text; border-radius: var(--r-4); caret-color: var(--mine); }
+.du-mine:hover { background: color-mix(in srgb, var(--mine) 13%, transparent); }
+.du-mine:focus-visible { background: color-mix(in srgb, var(--mine) 16%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--mine) 16%, transparent); }
+/* each hand's caret, with its name on it */
+.du-flag { position: relative; display: inline-block; width: clamp(2px, 0.2vw, 3px); height: 1.02em; margin-left: 0.06em; vertical-align: -0.2em; background: var(--who); pointer-events: none; }
+.du-flag::after { content: attr(data-name); position: absolute; left: 0; bottom: 100%; padding: 0.45em 0.65em; border-radius: var(--r-6) var(--r-6) var(--r-6) 0; background: var(--who); color: var(--ground); font: 600 var(--fs-13)/1 var(--text); letter-spacing: 0; white-space: nowrap; }
+.du-line:has(.du-mine:focus) .du-flag { opacity: 0; }
+.du-saved { display: flex; align-items: center; gap: var(--sp-8); color: var(--dim); margin-top: var(--sp-8); }
+.du-saved svg, .tk-box svg { width: 16px; height: 16px; fill: none; stroke: var(--theirs); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.du-both { margin-top: clamp(28px, 4vw, 60px); display: grid; gap: var(--sp-6); }
+.du-both .du-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--sp-10) var(--sp-24); padding-block: clamp(10px, 1.1vw, 18px); padding-right: clamp(10px, 1.1vw, 18px); font-size: clamp(1.25rem, 2.7vw, 2.5rem); background: linear-gradient(90deg, color-mix(in srgb, var(--who) 20%, transparent), color-mix(in srgb, var(--who) 5%, transparent)); border-radius: var(--r-4) var(--r-12) var(--r-12) var(--r-4); transition: opacity var(--t-350), background-color var(--t-350), scale var(--t-450) var(--ease), translate var(--t-450) var(--ease); }
+.du-both .du-line > span { min-width: 0; }
+.du-both button, .ak-field button { min-height: 40px; padding: 0 var(--sp-18); border-radius: var(--r-pill); font: 600 var(--fs-15)/1 var(--text); letter-spacing: 0; cursor: pointer; background: var(--who); color: var(--ground); transition: scale var(--t-160) var(--ease), opacity var(--t-200), filter var(--t-200); }
+.du-both button:hover, .ak-field button:hover { filter: brightness(1.15); }
+.du-both button:active, .ak-field button:active { scale: 0.96; }
+.du-both[data-pick] .du-line { background: none; }
+.du-both[data-pick] .du-line button { opacity: 0; visibility: hidden; }
+.du-both .du-line[data-out] { opacity: 0.2; scale: 0.98; text-decoration: line-through; text-decoration-thickness: 0.06em; }
+.du-why { padding-left: clamp(16px, 2vw, 32px); margin-top: var(--sp-6); }
+.du-why button { background: none; min-height: 32px; padding: 0 var(--sp-6); color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }
