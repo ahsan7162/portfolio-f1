@@ -96,7 +96,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
         <div className="ak-win">
           <p className="tg-file"><FileTile kind="sheet" />{file}</p>
           {/* one Tab stop, then the arrow keys, as in a sheet */}
-          <div className="ak-grid" ref={grid} style={{ '--ak-n': rows[0].length - 2 } as CSSProperties} role="grid" tabIndex={0} data-cursor="Drag" aria-label={`${file}, picked: ${place}`} onKeyDown={onKey} onClick={onTap} onPointerUp={() => { drag.current = false; }} onPointerLeave={() => { drag.current = false; }}>
+          <div className="ak-grid" ref={grid} style={{ '--ak-n': rows[0].length - 2 } as CSSProperties} role="grid" tabIndex={0} data-cursor="" aria-label={`${file}, picked: ${place}`} onKeyDown={onKey} onClick={onTap} onPointerUp={() => { drag.current = false; }} onPointerLeave={() => { drag.current = false; }}>
             <div className="ak-row ak-cols" aria-hidden="true"><i />{rows[0].map((_, c) => <i key={col(c)} data-on={(c >= b.left && c <= b.right) || undefined}>{col(c)}</i>)}</div>
             {rows.map((row, r) => (
               <div className="ak-row" role="row" key={row[0]} data-head={r === 0 || undefined}>

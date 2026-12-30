@@ -81,7 +81,7 @@ export function Tasks({ block }: BlockProps<'tasks'>) {
                 <li className="tk-item" key={it.text} data-is={is} data-task={i}>
                   <span className="tk-box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 5" /></svg></span>
                   <span className="tk-text"><span>{it.text}</span><span className="pp-sr">{is === 'done' ? ', done' : is === 'now' ? ', the agent is on it' : is === 'next' ? ', waiting for its turn' : ''}</span></span>
-                  {is === 'open' && <button type="button" aria-label={`Send “${it.text}” to the agent`} data-cursor="Send" onClick={() => send(i)}><Plane /></button>}
+                  {is === 'open' && <button type="button" aria-label={`Send “${it.text}” to the agent`} data-cursor="" onClick={() => send(i)}><Plane /></button>}
                 </li>
               );
             })}

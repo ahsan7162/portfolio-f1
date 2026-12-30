@@ -92,7 +92,7 @@ export function Deck({ block, product }: BlockProps<'deck'>) {
       <ul className="bv-deck-hand" onPointerMove={lean} style={{ '--n': count } as Vars}>
         {block.cards.map((c, i) => (
           <li key={c.title} className="bv-deck-slot" style={{ '--k': i - (count - 1) / 2 } as Vars}>
-            <button type="button" className="bv-deck-card" data-i={i} data-mark={c.mark || undefined} aria-haspopup="dialog" onClick={() => show(i)} onKeyDown={(e) => onKey(e, i)} data-cursor="Open">
+            <button type="button" className="bv-deck-card" data-i={i} data-mark={c.mark || undefined} aria-haspopup="dialog" onClick={() => show(i)} onKeyDown={(e) => onKey(e, i)} data-cursor={product.plain ? '' : 'Open'}>
               <span className="bv-deck-face"><Shot media={c.media} kind={product.kind} active={false} /><span className="bv-deck-tag pp-mono" aria-hidden="true">{c.title}</span></span>
               <span className="bv-deck-title">{c.title}</span>
               <span className="bv-deck-body pp-dim">{c.body}</span>

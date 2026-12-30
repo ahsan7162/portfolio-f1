@@ -71,7 +71,7 @@ export function Duet({ block }: BlockProps<'duet'>) {
       <div className="du-doc">
         <p className="tg-file"><FileTile kind="markdown" />{file}<span className="du-saved" data-on={saved || undefined}><Tick />Saved: 2 lines changed</span></p>
         <p className="du-line" data-who="mine">
-          <span ref={mine} className="du-mine" contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label="Your line. Type in it" data-cursor="Type" spellCheck={false}>{first.mine}</span>
+          <span ref={mine} className="du-mine" contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label="Your line. Type in it" data-cursor="" spellCheck={false}>{first.mine}</span>
           <i className="du-flag" data-name="You" aria-hidden="true" />
         </p>
         <p className="du-line" data-who="theirs"><span ref={theirs} className="du-agent">{first.theirs}</span><i className="du-flag" data-name="Your agent" aria-hidden="true" /></p>
