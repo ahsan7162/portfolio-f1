@@ -43,6 +43,7 @@ import { Scenes } from './Scenes';
 import { Screens } from './Screens';
 import type { BlockProps } from './shared';
 import { StageBlock } from './StageBlock';
+import { Follow } from './Follow';
 import { Statement } from './Statement';
 import { Stats } from './Stats';
 import { Steps } from './Steps';
@@ -60,6 +61,7 @@ import { Diagrams } from './Diagrams';
 
 const registry: { [K in Block['type']]: ComponentType<BlockProps<K>> } = {
   stage: StageBlock,
+  follow: Follow,
   statement: Statement,
   text: Text,
   features: Features,

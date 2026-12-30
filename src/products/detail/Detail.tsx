@@ -92,6 +92,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
   const strip = product.facts.slice(0, -1);
   const via = findBlock(product, 'get')?.via;
   const film = findBlock(product, 'film');
+  const follow = product.blocks[0]?.type === 'follow';
 
   // The page's own outline: its labelled blocks in order, so the arrangement is visible (and reachable) from anywhere on the page.
   // A block with no label has no number on the page either, so it is left out; `place` is where it sits among all the blocks.
@@ -161,7 +162,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
       </nav>
 
       <main>
-      <header className="dt-hero pp-wrap" data-game={product.game || undefined}>
+      <header className="dt-hero pp-wrap" data-game={product.game || undefined} data-follow={follow || undefined}>
         {/* only what the facts grid below doesn't say: no kind, year or licence twice, no list number (the top bar has it) */}
         {(strip.length > 0 || product.sample) && (
           <p className="dt-meta pp-mono pp-dots" data-in>
@@ -197,7 +198,9 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
             )}
             <CopyStatus copied={copied} />
           </div>
-          {!product.game && (
+          {/* the follow block's window starts here, beside the pitch (Follow.tsx) */}
+          {follow && <div className="dt-peek" aria-hidden="true" />}
+          {!product.game && !follow && (
             <dl className="dt-facts" data-in>
               <div><dt className="pp-mono">Kind</dt><dd>{kind.label}</dd></div>
               <div><dt className="pp-mono">Year</dt><dd>{product.year}</dd></div>

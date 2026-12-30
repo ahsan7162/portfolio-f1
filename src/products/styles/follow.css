@@ -1,0 +1,98 @@
+/* The follow block (Follow.tsx): one number through seven files. Prefix fl-. Plain list first; the camera is at the end,
+   behind the same query as LIVE_QUERY in Follow.tsx. */
+.fl {
+  --kind-markdown: #4ade80; --kind-sheet: #3fb97f; --kind-word: #6b9dff; --kind-slides: #ff8a4c; --kind-json: #b18aff; --kind-database: #2dd4bf; --kind-log: #a5a298;
+  --keep: #4ade80;
+}
+.fl-tile { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: var(--r-6); color: var(--k); background: color-mix(in srgb, var(--k) 13%, var(--ground)); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--k) 38%, transparent); }
+.fl-tile svg { width: 15px; height: 15px; }
+.fl-tile[data-kind='markdown'] { --k: var(--kind-markdown); } .fl-tile[data-kind='sheet'] { --k: var(--kind-sheet); } .fl-tile[data-kind='word'] { --k: var(--kind-word); }
+.fl-tile[data-kind='slides'] { --k: var(--kind-slides); } .fl-tile[data-kind='json'] { --k: var(--kind-json); } .fl-tile[data-kind='database'] { --k: var(--kind-database); } .fl-tile[data-kind='log'] { --k: var(--kind-log); }
+
+.fl-files { list-style: none; margin: var(--flow-label) 0 0; padding-block: 0; display: grid; gap: clamp(56px, 10vw, 96px); }
+.fl-file { display: grid; gap: var(--sp-24); }
+.fl-name { display: flex; align-items: center; gap: var(--sp-10); color: var(--dim); }
+.fl-head { margin-top: var(--sp-18); font-size: var(--pp-head); text-wrap: balance; max-width: 16ch; }
+.fl-body { margin-top: var(--sp-14); color: var(--dim); line-height: var(--lh-read); max-width: 44ch; text-wrap: pretty; }
+.fl-body code { color: var(--ink); }
+
+/* a window: the photograph, a thin light along its top edge, and black around it */
+.fl-win { position: relative; margin: 0; aspect-ratio: 1.6; overflow: hidden; border-radius: var(--r-12); background: var(--ground); box-shadow: 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 13%, transparent), 0 40px 90px -30px var(--shadow-deep); }
+.fl-win::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
+.fl-win > img, .fl-plan img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fl-plan { position: absolute; inset: 0; }
+.fl-plan img { position: absolute; inset: 0; }
+.fl-plan [data-shot] { opacity: 0; }
+
+/* the plugin's own Keep and Undo, in the photograph: the buttons lie over them, a little larger than they look */
+.fl-keep, .fl-undo { position: absolute; top: 47%; height: 5.2%; border-radius: var(--r-6); cursor: pointer; transition: background-color var(--t-180), box-shadow var(--t-180), scale var(--t-160) var(--ease); }
+.fl-keep { left: 71%; width: 6.8%; } .fl-undo { left: 77.8%; width: 7%; }
+.fl-keep::before, .fl-undo::before { content: ''; position: absolute; inset: -10px -2px; }
+.fl-keep:hover { background: color-mix(in srgb, var(--keep) 22%, transparent); box-shadow: 0 0 0 var(--stroke-2) var(--keep), 0 0 26px color-mix(in srgb, var(--keep) 34%, transparent); }
+.fl-undo:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 0 0 var(--stroke-2) var(--ink); }
+.fl-keep:active, .fl-undo:active { scale: 0.95; }
+.fl-keep:disabled, .fl-undo:disabled { visibility: hidden; }
+.fl-says { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; display: flex; align-items: center; gap: var(--sp-14); white-space: nowrap; font-size: var(--fs-14); }
+.fl-says:empty { display: none; }
+.fl-says { padding: var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-16); border-radius: var(--r-pill); background: var(--raise-2); box-shadow: 0 0 0 var(--stroke) color-mix(in srgb, var(--ink) 18%, transparent), 0 14px 40px var(--shadow-deep); animation: fl-in var(--t-450) var(--ease); }
+.fl-says button { min-height: 32px; padding-inline: var(--sp-14); border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 12%, transparent); font-weight: var(--w-semibold); cursor: pointer; }
+.fl-says button:hover { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+@keyframes fl-in { from { opacity: 0; transform: translateY(10px); } }
+
+.fl-end { margin: clamp(56px, 10vw, 96px) var(--pad) 0; }
+.fl-ask { display: none; }
+.fl-ask b { font-weight: var(--w-semibold); color: var(--dim); margin-right: var(--sp-10); }
+.fl-slot, .fl-num, .fl-nav, .fl-glow { display: none; }
+
+/* On a phone a window is cropped, not shrunk: it keeps a size that reads, moved so the date is in view. */
+@media (max-width: 899px) {
+  .fl-win { aspect-ratio: 1.05; }
+  .fl-win > img, .fl-plan { width: 190%; height: auto; max-width: none; aspect-ratio: 1.6; position: absolute; inset: auto; top: 0; left: 0; }
+  .fl-win > img, .fl-plan { translate: calc(-1 * clamp(0%, (var(--x) * 190 - 50) * 1%, 90%) / 1.9) 0; }
+  .fl-win > img { top: 50%; translate: calc(-1 * clamp(0%, (var(--x) * 190 - 50) * 1%, 90%) / 1.9) clamp(-50%, calc(var(--y) * -100%), 0%); }
+  .fl-says { position: fixed; }
+}
+@media (min-width: 900px) {
+  .fl-file { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); align-items: center; }
+  .fl-file .fl-win { order: 2; }
+}
+
+/* ---- the camera ---- */
+.dt-peek { display: none; }
+@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dt-hero[data-follow] { height: calc(100svh - var(--dt-bar)); padding-top: clamp(20px, 3.4svh, 40px); display: flex; flex-direction: column; }
+  .dt-hero[data-follow] .dt-row { flex: 1; min-height: 0; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: var(--gap-cols); margin-top: clamp(16px, 3svh, 40px); }
+  .dt-hero[data-follow] .dt-pitch { font-size: clamp(26px, min(3.1vw, 5.6svh), 50px); max-width: 16ch; }
+  .dt-hero[data-follow] .dt-cta { margin-top: clamp(16px, 3svh, 32px); }
+  .dt-peek { display: block; aspect-ratio: 1.6; justify-self: end; align-self: start; width: min(100%, calc((100svh - var(--dt-bar) - 22vw - 60px) * 1.6)); min-width: min(100%, 440px); margin-top: var(--sp-56); }
+
+  .dt-blocks > .fl:first-child { padding-top: 0; margin-top: calc(var(--dt-bar) - 100svh); height: calc((100svh - var(--dt-bar)) + var(--stops) * var(--unit) * 100svh); pointer-events: none; }
+  .fl-stage { position: sticky; top: var(--dt-bar); height: calc(100svh - var(--dt-bar)); overflow: clip; contain: layout paint; }
+  .fl-title { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  .fl-files { display: block; margin: 0; padding: 0; }
+  .fl-file { display: contents; }
+  .fl-win { position: absolute; aspect-ratio: auto; transform-origin: 0 0; z-index: 1; will-change: transform, opacity; pointer-events: auto; }
+  /* where every file is shown: as large as the stage lets it be, at the right */
+  .fl-slot { display: block; position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; aspect-ratio: 1.6; width: min(64vw, calc((100svh - var(--dt-bar) - 72px) * 1.6)); }
+  .fl-cap { position: absolute; left: var(--pad); width: calc(100vw - 2 * var(--pad) - min(64vw, (100svh - var(--dt-bar) - 72px) * 1.6) - var(--gap-cols)); max-width: 520px; pointer-events: auto; will-change: transform, opacity; }
+  .fl-cap { bottom: auto; top: 22%; margin: 0; }
+  .fl-head { font-size: clamp(27px, min(3.3vw, 6.4svh), 56px); }
+  .fl-num { display: block; position: absolute; z-index: 2; left: 0; top: 0; line-height: var(--lh-none); color: var(--ink); will-change: transform, opacity; }
+  .fl-num b, .fl-num i { font-style: normal; font-weight: var(--w-bold); letter-spacing: var(--tr-display); font-family: var(--display); }
+  .fl-num i { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--mono); font-weight: var(--w-medium); letter-spacing: 0; }
+  /* what each file writes around the number: huge, and dim, off both sides of the screen */
+  .fl-words { position: absolute; inset: 0; font-family: var(--display); letter-spacing: var(--tr-display); white-space: pre; }
+  .fl-words > span { position: absolute; top: 0; opacity: 0.2; }
+  .fl-words > :first-child { right: 100%; } .fl-words > :last-child { left: 100%; }
+  .fl-words[data-mono] { inset: 0 -0.05em; font-family: var(--mono); font-weight: var(--w-medium); letter-spacing: 0; }
+  .fl-glow { display: block; position: absolute; right: -8vw; top: 50%; width: 78vw; height: 110%; translate: 0 -50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 15%, transparent), transparent); pointer-events: none; }
+  .fl-ask {
+    display: block; position: absolute; z-index: 2; padding: var(--sp-12) var(--sp-20); border-radius: var(--r-20) var(--r-20) var(--r-4) var(--r-20);
+    background: color-mix(in srgb, var(--acc) 24%, var(--ground)); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--acc) 46%, transparent), 0 18px 50px var(--shadow-deep); font-size: var(--fs-16); font-weight: var(--w-medium); white-space: nowrap;
+  }
+  .fl-nav { display: flex; gap: var(--sp-2); position: absolute; left: calc(var(--pad) - 5px); bottom: clamp(20px, 6svh, 56px); pointer-events: auto; }
+  .fl-nav button { padding: 5px; border-radius: var(--r-10); cursor: pointer; opacity: 0.42; transition: opacity var(--t-200), background-color var(--t-200), scale var(--t-160) var(--ease); }
+  .fl-nav button:hover { opacity: 1; }
+  .fl-nav button:active { scale: 0.94; }
+  .fl-nav button[aria-current] { opacity: 1; background: color-mix(in srgb, var(--ink) 11%, transparent); }
+}

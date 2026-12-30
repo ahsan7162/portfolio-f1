@@ -59,6 +59,9 @@ export interface LiveProps {
   state?: number;
 }
 
+/** The kinds of files Markwright opens, each with its own tile (detail/blocks/fileTiles.tsx). */
+export type FileKind = 'markdown' | 'sheet' | 'word' | 'slides' | 'json' | 'database' | 'log';
+
 /**
  * A detail page is a list of blocks, shown in the order given. Each product arranges its own page:
  * use any blocks, in any order, any number of times. To add a new kind of block, add its shape here
@@ -68,6 +71,17 @@ export interface LiveProps {
 export type Block =
   /** The product itself: its live demo, or its screens in the frame its kind calls for, with the hint under it. */
   | { type: 'stage' }
+  /**
+   * One thing (`mark`, a few characters) followed through several files. It opens in the hero, beside the pitch, so it goes
+   * first: `ask` is what was asked for, and each file is a photograph (1920 x 1200) with the mark at `at` (its middle, as
+   * shares of the picture, and its type size where the picture is 960 wide). `look` is the mark's type there, and
+   * `around` what that file writes before and after it.
+   */
+  | {
+      type: 'follow'; label: string; ask: string; mark: string;
+      files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; body: string }[];
+      end: { head: string; body: string };
+    }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /**
