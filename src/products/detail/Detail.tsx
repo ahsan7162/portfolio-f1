@@ -137,6 +137,10 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         <Link to={HOME} className="dt-top-link dt-back"><IconBack /> All products</Link>
         {prev && next && (
           <span className="dt-top-right">
+            {/* a long page keeps its one action near: it comes into the bar once the hero's own button is gone */}
+            {follow && via?.kind === 'command' && (
+              <button type="button" className="dt-top-get" onClick={() => copy(via.command)} aria-label="Copy install command"><IconCopy done={copied} /><SwapLabel on={copied} off="Install" onText="Copied" /></button>
+            )}
             {/* a pager: back, where you are (it opens the list), on; the tips name the product either side */}
             <Link to={productPath(prev.slug)} className="dt-top-link pp-ib" aria-label={`Previous: ${prev.name}`} data-tip={prev.name} data-tip-under=""><IconPrev /></Link>
             <button type="button" className="dt-top-link dt-pos pp-mono" popoverTarget="dt-jump" aria-label={`Product ${at + 1} of ${total}. Jump to a product`}>
@@ -180,6 +184,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         <div className="dt-row">
           <div>
             <p className="dt-pitch pp-lede" data-in>{product.line}</p>
+            {product.sub && <p className="dt-sub" data-in>{product.sub}</p>}
             <div className="dt-cta" data-in>
               {via?.kind === 'command' && (
                 <button type="button" className="pp-btn pp-btn--acc" onClick={() => copy(via.command)}>
@@ -245,7 +250,7 @@ export function Detail({ product, blocks }: { product: Product; blocks?: ReactNo
         </footer>
       )}
 
-      <BackToTop from=".dt-blocks" />
+      <BackToTop from={follow ? '.dt-blocks > .dt-block:nth-child(2)' : '.dt-blocks'} />
     </div>
   );
 }

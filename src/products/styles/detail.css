@@ -79,6 +79,15 @@
 
 .dt-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 520px); gap: var(--gap-split); margin-top: clamp(28px, 4vw, 48px); align-items: start; }
 .dt-pitch { font-size: clamp(26px, 3.2vw, 46px); max-width: 22ch; }
+.dt-sub { margin-top: var(--sp-16); max-width: 40ch; color: var(--dim); text-wrap: pretty; }
+/* the install in the top bar: in with the scroll, past the hero */
+.dt-top-get { display: inline-flex; align-items: center; gap: var(--sp-8); min-height: 34px; margin-right: var(--sp-12); padding: 0 var(--sp-16); border-radius: var(--r-pill); background: var(--ink); color: var(--ground); font: var(--w-semibold) var(--fs-14)/1 var(--text); letter-spacing: 0; text-transform: none; cursor: pointer; transition: scale var(--t-160) var(--ease); }
+.dt-top-get:active { scale: 0.96; }
+@supports (animation-timeline: scroll()) {
+  .dt-top-get { animation: dt-top-get linear both; animation-timeline: scroll(); animation-range: 62svh 88svh; }
+  @keyframes dt-top-get { from { opacity: 0; visibility: hidden; } 1% { visibility: visible; } to { opacity: 1; visibility: visible; } }
+}
+@media (max-width: 639px) { .dt-top-get { display: none; } }
 .dt-cta { display: flex; flex-wrap: wrap; gap: var(--sp-12); margin-top: clamp(24px, 3vw, 34px); }
 .dt-links { display: flex; flex-wrap: wrap; gap: 0 var(--sp-24); margin-top: var(--sp-12); }
 .dt-link { padding-block: var(--sp-8); color: var(--dim); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.3em; transition: color var(--t-180), text-decoration-color var(--t-180), scale var(--t-160) var(--ease); }

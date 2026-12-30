@@ -1,5 +1,6 @@
 // The small coloured tile Markwright gives each kind of file, drawn as in its header.
 import type { FileKind } from '../../types';
+import '../../styles/file-tiles.css';
 
 const PATHS: { [K in FileKind]: string } = {
   markdown: 'M6 3h8l4 4v14H6zM14 3v4h4',

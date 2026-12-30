@@ -31,7 +31,8 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
       .to(from, { opacity: 0, duration: 0.25 * d, ease: 'none' }, 0)
       .fromTo(old, { yPercent: RISE.old, opacity: 1 }, { yPercent: 0, duration: 0.7 * d, ease: 'expo.out' }, 0)
       .fromTo(low, { yPercent: RISE.low }, { yPercent: 0, duration: 0.7 * d, ease: 'expo.out' }, 0)
-      .fromTo(fresh, { yPercent: RISE.new * 0.4, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7 * d, ease: 'expo.out' }, 0.12 * d);
+      .fromTo(fresh, { yPercent: RISE.new * 0.4, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7 * d, ease: 'expo.out' }, 0.12 * d)
+      .fromTo(q('.fl-keep'), { '--nudge': 0 }, { '--nudge': d, duration: 0.5, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 0.9 * d);
     const before = was.current;
     was.current = show;
     if (before === show) {
@@ -53,10 +54,12 @@ export function FollowPlan({ src, alt, away }: { src: string; alt: string; away:
   }, { scope: root, dependencies: [show] });
 
   return (
-    <div className="fl-plan" ref={root} data-is={show}>
-      {STRIPS.map(([name, a, b]) => <img key={name} data-strip={name} src={src} alt={name === 'top' ? alt : ''} width={1920} height={1200} style={{ clipPath: `inset(${a * 100}% 0 ${(1 - b) * 100}% 0)` }} decoding="async" />)}
-      <img data-shot="kept" src={`${base}-kept.avif`} alt="" width={1920} height={1200} decoding="async" />
-      <img data-shot="undone" src={`${base}-undone.avif`} alt="" width={1920} height={1200} decoding="async" />
+    <div className="fl-held" ref={root}>
+      <div className="fl-plan">
+        {STRIPS.map(([name, a, b]) => <img key={name} data-strip={name} src={src} alt={name === 'top' ? alt : ''} width={1920} height={1200} style={{ clipPath: `inset(${a * 100}% 0 ${(1 - b) * 100}% 0)` }} decoding="async" />)}
+        <img data-shot="kept" src={`${base}-kept.avif`} alt="" width={1920} height={1200} decoding="async" />
+        <img data-shot="undone" src={`${base}-undone.avif`} alt="" width={1920} height={1200} decoding="async" />
+      </div>
       <button type="button" className="fl-keep" aria-label="Keep the agent’s change" disabled={show !== 'changed'} onClick={() => setIs('kept')} />
       <button type="button" className="fl-undo" aria-label="Undo the agent’s change" disabled={show !== 'changed'} onClick={() => setIs('undone')} />
       <p className="fl-says" role="status">{show !== 'changed' && <><span>{SAYS[show]}</span> <button type="button" onClick={() => setIs('changed')}>Once more</button></>}</p>

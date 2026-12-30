@@ -1,0 +1,7 @@
+/* The coloured tile Markwright gives each kind of file (detail/blocks/fileTiles.tsx). */
+.fl-tile {
+  --kind-markdown: #4ade80; --kind-sheet: #3fb97f; --kind-word: #6b9dff; --kind-slides: #ff8a4c; --kind-json: #b18aff; --kind-database: #2dd4bf; --kind-log: #a5a298;
+  display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: var(--r-6); color: var(--k); background: color-mix(in srgb, var(--k) 13%, var(--ground)); box-shadow: inset 0 0 0 var(--stroke) color-mix(in srgb, var(--k) 38%, transparent); }
+.fl-tile svg { width: 15px; height: 15px; }
+.fl-tile[data-kind='markdown'] { --k: var(--kind-markdown); } .fl-tile[data-kind='sheet'] { --k: var(--kind-sheet); } .fl-tile[data-kind='word'] { --k: var(--kind-word); }
+.fl-tile[data-kind='slides'] { --k: var(--kind-slides); } .fl-tile[data-kind='json'] { --k: var(--kind-json); } .fl-tile[data-kind='database'] { --k: var(--kind-database); } .fl-tile[data-kind='log'] { --k: var(--kind-log); }

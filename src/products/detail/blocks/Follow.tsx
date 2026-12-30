@@ -135,6 +135,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
         if (stop !== shown) {
           shown = stop;
           setAt(stop);
+          box.toggleAttribute('data-end', stop > n);
           items.forEach((it, i) => { it.inert = i !== 0 || stop > 1; });
         }
       };
@@ -155,7 +156,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
       const cancel = onReveal(() => { if (window.scrollY > 4) up.progress(1); else up.delay(0.25).restart(true); });
       return () => {
         cancel(); up.progress(1).kill(); stops.kill(); trig.kill();
-        delete box.dataset.live;
+        delete box.dataset.live; box.removeAttribute('data-end');
         for (const el of [...wins, ...caps, ...words, num, sans, mono, ask, nav, glow]) el.removeAttribute('style');
         items.forEach(it => { it.inert = false; });
         setAt(0); setAway(false);
@@ -174,7 +175,9 @@ export function Follow({ block }: BlockProps<'follow'>) {
         <ol className="fl-files pp-wrap">
           {files.map((f, i) => (
             <li className="fl-file" key={f.file} style={{ '--x': f.at.x, '--y': f.at.y } as CSSProperties}>
-              <figure className="fl-win">
+              {/* the row of files (fl-nav) is the keyboard's way to the same places */}
+              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+              <figure className="fl-win" onClick={at > n ? () => jump.current(i + 1) : undefined}>
                 {i === 0 ? <FollowPlan src={f.src} alt={f.alt} away={away} /> : <img src={f.src} alt={f.alt} width={1920} height={1200} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
               </figure>
               <div className="fl-cap">

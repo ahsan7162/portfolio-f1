@@ -366,6 +366,8 @@ export interface Product {
   facts: string[];
   /** One sentence on what it does. */
   line: string;
+  /** A sentence or two under that one in the page's hero, where one line cannot say it all. */
+  sub?: string;
   /** The short hook under the name on the featured stage (a question or a claim). */
   hook: string;
   /** How to use the stage, e.g. "Click a blocker to clear it." */
