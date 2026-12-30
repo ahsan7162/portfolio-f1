@@ -230,8 +230,8 @@ export type Block =
    * along a wall bowed toward the viewer. For many small screens at once (components, panels, templates); 12 or more.
    */
   | { type: 'wall'; label: string; head?: string; note?: string; cards: { title: string; media: Media }[] }
-  /** A hand of cards that fans out; pick one and it opens full size. `source` is the text behind a card, shown by the second of `views`. */
-  | { type: 'deck'; label: string; head?: string; note?: string; views?: [string, string]; cards: { title: string; body: string; media: Media; source?: string }[] }
+  /** A hand of cards that fans out; pick one and it opens full size. `source` is the text behind a card, shown by the second of `views`; `mark` sets the ones the headline is about in the product's colour. */
+  | { type: 'deck'; label: string; head?: string; note?: string; views?: [string, string]; cards: { title: string; body: string; media: Media; source?: string; mark?: boolean }[] }
   /**
    * One screen or object drawn large and taken apart: its parts numbered above it. Hover previews a part, a click
    * pins it, and a pinned part plays its `states` in the drawing. A live screen marks each part with data-part="<id>"

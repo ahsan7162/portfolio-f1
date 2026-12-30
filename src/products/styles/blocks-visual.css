@@ -335,7 +335,7 @@
 .bv-deck-slot { position: absolute; left: 50%; top: 0; width: var(--w); --spread: calc(min(78vw, 1180px) / (var(--n) + 1)); }
 .bv-deck-card {
   --k: 0; display: block; width: 100%; text-align: left; cursor: pointer; padding: 0; border-radius: var(--r-14); color: var(--ink);
-  transform: translateX(calc(-50% + var(--k) * var(--spread))) translateY(calc(var(--k) * var(--k) * 0.32vw)) rotate(calc(var(--k) * 4deg));
+  transform: translateX(calc(-50% + var(--k) * var(--spread))) translateY(calc(var(--k) * var(--k) * 32vw / ((var(--n) - 1) * (var(--n) - 1)))) rotate(calc(var(--k) * 40deg / (var(--n) - 1)));
   transform-origin: 50% 120%; transition: transform var(--t-450) var(--ease), box-shadow var(--t-450) var(--ease);
 }
 .bv-deck-slot { --k: 0; }
@@ -344,6 +344,10 @@
   z-index: 2; transform: translateX(calc(-50% + var(--k) * var(--spread))) translateY(-34px) rotate(0deg) scale(1.06);
 }
 .bv-deck-slot:has(.bv-deck-card:is(:hover, :focus-visible)) { z-index: 2; }
+/* the cards the headline is about */
+.bv-deck-card[data-mark] { translate: 0 -14px; }
+.bv-deck-card[data-mark] .bv-deck-face { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+.bv-deck-card[data-mark] .bv-deck-tag { background: var(--acc); color: var(--on-acc); }
 .bv-deck-face { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-12); border: var(--stroke) solid var(--line); background: var(--raise); box-shadow: 0 24px 50px -24px var(--shadow-deep); }
 .bv-deck-face .frm-shot { width: 100%; height: 100%; object-fit: cover; }
 .bv-deck-card:is(:hover, :focus-visible) .bv-deck-face { border-color: var(--acc); box-shadow: 0 30px 60px -20px var(--shadow-deep), 0 0 0 var(--stroke) var(--acc); }
