@@ -188,7 +188,7 @@ export type Block =
     }
   /** A wall of names: what it works with, what it supports. */
   | { type: 'chips'; label: string; note?: string; items: string[] }
-  /** How to get the product: an install command, store buttons, or a link. */
+  /** How to get the product: an install command, store buttons, or a link. `host` is for visitors who don't have the app it runs in yet. */
   /** One edit, and the file each way of saving it leaves: changed lines marked and counted, the picked way in the product's colour. */
   | { type: 'diff'; label: string; head?: string; note?: string; edit: string; file: string; before: string; ways: { name: string; after: string; pick?: boolean }[] }
   /** A wall of named checks that run in turn: each passes, or is refused by design with its reason; a total lands at the end. */
@@ -324,7 +324,7 @@ export type Block =
       shapes?: { name: string; shape: ShapeName }[];
       tiles: { name: string; body?: string; wide?: boolean; big?: boolean; tone?: 'ink'; draw: Diagram }[];
     }
-  | { type: 'get'; label: string; note: string; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string } }
+  | { type: 'get'; label: string; note: string; via: { kind: 'command'; command: string } | { kind: 'stores' } | { kind: 'link'; href: string; label: string }; host?: { ask: string; say: string; label: string; href: string } }
   /**
    * A block written in the playground: `name` is its component in detail/blocks/saved/ (saved there by the
    * playground's Save, or still being written in the playground), `props` its data, read only by that component.

@@ -467,3 +467,8 @@ b:has(+ .dt-send) > s { text-decoration: none; visibility: hidden; }
 /* the film: the video fades in over the poster it replaces */
 .dt-film-video { background: var(--ground); @media (prefers-reduced-motion: no-preference) { animation: dt-fade-in var(--t-220) ease-out both; } }
 @keyframes dt-fade-in { from { opacity: 0; } }
+
+/* a second way in, for visitors without the app the product runs in */
+.dt-get-host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10) var(--sp-18); margin-top: var(--sp-36); padding-top: var(--sp-28); border-top: var(--stroke) solid var(--line); color: var(--dim); }
+.dt-get-host b { color: var(--ink); font-family: var(--display); font-size: var(--fs-22); font-weight: var(--w-semibold); font-variation-settings: 'wdth' var(--wd-108); }
+.dt-get-host span { flex: 1 1 34ch; max-width: 62ch; }

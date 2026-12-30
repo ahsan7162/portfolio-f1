@@ -96,6 +96,9 @@ export function Get({ block, product }: BlockProps<'get'>) {
         )}
         <p className="dt-credits pp-meta pp-dots">{credits(product).map(c => <span className="pp-dot" key={c}>{c}</span>)}</p>
         <p className="dt-get-note">{block.note}</p>
+        {block.host && (
+          <p className="dt-get-host"><b>{block.host.ask}</b> <span>{block.host.say}</span> <a className="pp-btn pp-btn--ghost" href={block.host.href} target="_blank" rel="noopener noreferrer">{block.host.label} <Out /></a></p>
+        )}
         <CopyStatus copied={copied} />
       </div>
     </section>
