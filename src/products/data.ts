@@ -446,7 +446,7 @@ export const products: Product[] = [
         type: 'duet',
         label: 'You and your agent',
         head: 'Type while it types.',
-        body: 'You and an agent can work in one document at the same time. Both changes stay. Where you both changed the same line, you choose.',
+        body: 'In Markdown, you and an agent can work in one document at the same time. Both changes stay. Where you both changed the same line, you choose.',
         mine: 'Orbit 2.0 works without a connection.',
         theirs: 'Edit on a train, and nothing is lost.',
         both: { mine: 'The beta starts with 200 people', theirs: 'The beta starts with 250 people', why: 'You both changed this line. Nothing is saved until you have chosen.' },
@@ -543,7 +543,7 @@ export const products: Product[] = [
         label: 'Which editor fits the job',
         rows: [
           { name: 'Check and correct', value: 'Markwright', note: 'What an agent did to your Markdown, sheets, Word files, slides or JSON.' },
-          { name: 'Simple Markdown in bb', value: 'bb’s own Docs editor', note: 'It is there already.' },
+          { name: 'Simple Markdown in bb', value: 'bb’s Docs plugin', note: 'A simple editor by the makers of bb, in the same store.' },
           { name: 'PDFs, pictures and video', value: 'Office Viewer or Doc Review', note: 'Two other plugins in bb’s store. Markwright opens none of these.' },
           { name: 'Code', value: 'bb’s code editor' },
           { name: 'Pivot tables, macros, exact pages', value: 'Excel, Word, PowerPoint', note: 'Markwright keeps them in the file, but can’t edit them.' },
