@@ -22,7 +22,7 @@ const NOT_COPY = new Set(['type', 'label', 'side', 'src', 'poster', 'hex', 'samp
     `from` and `to` are stop numbers, a morph's are its two sides in words; replay's `runs` are
     worked-out data, anatomy's and route's are copy; a replay setting's `line` is config, a specimen's
     is what it does; the ids of Your turn's goals and of anatomy's parts tie them to code, a replay setting's is its name; a statement's `chips` names its live chips' drawing, a chapters block's `scene` its product's drawing, a strike's `as` how its old way is drawn, a toy's `toy` its drawing, a journey's `stop` its quarter. */
-const NOT_COPY_IN: Partial<Record<string, string[]>> = { follow: ['at', 'look', 'around', 'mark', 'kind'], ask: ['start', 'rows', 'sheet'], saves: ['before', 'ways'], scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as', 'was'], toys: ['toy'], journey: ['stop'],
+const NOT_COPY_IN: Partial<Record<string, string[]>> = { follow: ['at', 'look', 'around', 'mark', 'kind', 'near', 'acts'], ask: ['start', 'rows', 'sheet'], saves: ['before', 'ways'], scenes: ['id'], anatomy: ['id'], route: ['from', 'to'], replay: ['runs', 'line'], custom: ['name'], statement: ['chips'], chapters: ['scene'], strike: ['as', 'was'], toys: ['toy'], journey: ['stop'],
   // places, shares and numbers that set a drawing up are not words
   fit: ['span', 'share', 'scrolls'], changes: ['was', 'now'], feeds: ['value', 'by', 'trend'], player: ['parts', 'part', 'colour'], lift: ['counts', 'days'], diagrams: ['bars', 'wide', 'big', 'tone', 'shape', 'line', 'looks'] };
 /** The other way round: a setting everywhere else, but words here (what a strike writes in the old way's place). */
