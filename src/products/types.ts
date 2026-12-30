@@ -396,6 +396,8 @@ export interface Product {
   shots?: Media[];
   /** A small screenshot for the catalogue's previews. Without one, the preview is a sample screen in the kind's frame. */
   thumb?: string;
+  /** The picture a shared link shows, 1200 x 630, with the product's claim on it. Without one it is `thumb`. */
+  share?: string;
   links: { label: string; href: string }[];
   /**
    * For search engines, on a real product. `title` is at most 60 characters and leads with what people

@@ -30,7 +30,7 @@ export function productMeta(product: Product): PageMeta {
     path: productPath(product.slug),
     title: product.seo?.title ?? `${product.name}: ${KINDS[product.kind].label} by ${ME}`,
     description: product.seo?.description ?? product.line,
-    image: product.thumb,
+    image: product.share ?? product.thumb,
     noindex: !!product.sample,
   };
 }
