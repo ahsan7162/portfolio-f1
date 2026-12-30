@@ -353,6 +353,9 @@
 .bv-deck-slot:has(.bv-deck-card:is(:hover, :focus-visible, [data-lift])) { z-index: 2; }
 /* what a lifted card says is read over its neighbours, not through them */
 @media (min-width: 900px) { .bv-deck-card:is(:hover, :focus-visible, [data-lift])::before { content: ''; position: absolute; inset: 60% -10px -12px; z-index: -1; border-radius: var(--r-12); background: var(--ground); } }
+/* on a page of headlines the lifted card says its name on its own tag, whole; what it holds is in the picture */
+.dt[data-plain] { .bv-deck-body, .bv-deck-side .pp-dim { display: none; } .bv-deck-top { justify-content: flex-end; } }
+@media (min-width: 900px) { .dt[data-plain] .bv-deck-card:is(:hover, :focus-visible, [data-lift]) { .bv-deck-title { opacity: 0; } .bv-deck-tag { white-space: normal; } &::before { content: none; } } }
 /* the cards the headline is about */
 .bv-deck-card[data-mark] { translate: 0 -14px; }
 .bv-deck-card[data-mark] .bv-deck-face { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }

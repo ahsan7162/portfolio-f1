@@ -2,7 +2,7 @@
 // picked, and the chat beside it. The question goes over with the address on it, and the agent does it to those cells and no
 // others: the numbers turn, and the formulas beside them follow. It plays once by itself, then holds over the sheet: your
 // turn. Whatever is dragged over is what the agent gets; the arrow keys pick too (with Shift, more than one).
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Flip, gsap, reducedMotion } from '../../motion';
 import { FileTile } from './fileTiles';
@@ -23,7 +23,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
   const [pick, setPick] = useState<Pick>(start);
   const [sent, setSent] = useState<{ place: string; pick: Pick } | null>(null);
   const [reply, setReply] = useState<{ say: string; cells: string[] } | null>(null);
-  const drag = useRef(false), grid = useRef<HTMLDivElement>(null);
+  const drag = useRef(false), touch = useRef(false), grid = useRef<HTMLDivElement>(null);
 
   const b = span(pick), place = `${sheet}!${placeOf(pick)}`;
   const cells = cellsOf(rows, pick), numbers = cells.filter(v => /^-?\$/.test(v)).map(v => Number(v.replace(/[$,]/g, '')));
@@ -37,6 +37,12 @@ export function Ask({ block }: BlockProps<'ask'>) {
     e.preventDefault();
     const r = Math.min(rows.length - 1, Math.max(1, pick[2] + by[0])), c = Math.min(rows[0].length - 1, Math.max(0, pick[3] + by[1]));
     choose(e.shiftKey ? [pick[0], pick[1], r, c] : [r, c, r, c]);
+  };
+
+  // with touch a cell is picked by a tap: a finger that comes down on the sheet may be scrolling the page
+  const onTap = (e: MouseEvent) => {
+    const at = touch.current ? (e.target as Element).closest<HTMLElement>('[data-cell]')?.dataset.cell?.split('-').map(Number) : null;
+    if (at && at[0] > 0) choose([at[0], at[1], at[0], at[1]]);
   };
 
   /** The address leaves the bar and lands in the chat, with the question. */
@@ -57,23 +63,25 @@ export function Ask({ block }: BlockProps<'ask'>) {
     return () => clearTimeout(t);
   }, [sent, reply, block.rows]);
 
+  /** The question written out, or not yet. */
+  const letters = (on: boolean) => { gsap.set(root.current?.querySelectorAll('.ak-said i') ?? [], { opacity: on ? 1 : 0 }); };
   const last = useRef({ send, fresh });
   useEffect(() => { last.current = { send, fresh }; });
 
   const show = useShow(root, (tl, hand, el) => {
     const [r, c, r2, c2] = start, cell = (y: number, x: number) => `[data-cell="${y}-${x}"]`;
-    tl.call(() => { last.current.fresh(); setPick([r, c, r, c]); }, undefined, 0.01);
+    tl.call(() => { last.current.fresh(); setPick([r, c, r, c]); letters(false); }, undefined, 0.01);
     hand.enter(cell(r, c), 0.4); hand.press(cell(r, c), 1.3, () => {}, 0.7);
     hand.move(cell(r2, c2), 1.5, 0.9);
     for (let k = r + 1; k <= r2; k++) tl.call(() => setPick([r, c, k, c2]), undefined, 1.5 + ((k - r) / (r2 - r)) * 0.66);
-    tl.fromTo(el.querySelectorAll('.ak-said i'), { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.03 }, 2.7);
+    tl.fromTo(el.querySelectorAll('.ak-said i'), { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.03, immediateRender: false }, 2.7);
     const typed = 2.7 + block.question.length * 0.03;
     hand.press('.ak-field button', typed + 0.7, () => last.current.send(), 0.7);
     // now it is yours: the pointer drags in the air over other cells
     const free = typed + 0.7 + WORK + 2.4;
     hand.move(cell(3, 0), free, 0.8); hand.offer(cell(3, 0), free + 0.8, 6.4); hand.leave(free + 7.4);
     tl.to({}, { duration: 0.6 }, free + 7.6);
-  }, { area: '.ak-stage', idle: 14, back: () => last.current.fresh() });
+  }, { area: '.ak-stage', idle: 14, take: () => letters(true), back: () => last.current.fresh() });
 
   useBlockMotion(root, ({ qa, q, enter }) => {
     const box = q('.ak-win');
@@ -88,7 +96,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
         <div className="ak-win">
           <p className="tg-file"><FileTile kind="sheet" />{file}</p>
           {/* one Tab stop, then the arrow keys, as in a sheet */}
-          <div className="ak-grid" ref={grid} style={{ '--ak-n': rows[0].length - 2 } as CSSProperties} role="grid" tabIndex={0} data-cursor="Drag" aria-label={`${file}, picked: ${place}`} onKeyDown={onKey} onPointerUp={() => { drag.current = false; }} onPointerLeave={() => { drag.current = false; }}>
+          <div className="ak-grid" ref={grid} style={{ '--ak-n': rows[0].length - 2 } as CSSProperties} role="grid" tabIndex={0} data-cursor="Drag" aria-label={`${file}, picked: ${place}`} onKeyDown={onKey} onClick={onTap} onPointerUp={() => { drag.current = false; }} onPointerLeave={() => { drag.current = false; }}>
             <div className="ak-row ak-cols" aria-hidden="true"><i />{rows[0].map((_, c) => <i key={col(c)} data-on={(c >= b.left && c <= b.right) || undefined}>{col(c)}</i>)}</div>
             {rows.map((row, r) => (
               <div className="ak-row" role="row" key={row[0]} data-head={r === 0 || undefined}>
@@ -98,7 +106,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
                   const used = v.endsWith('%') ? Math.min(100, parseInt(v, 10)) : undefined, was = block.rows[r][c];
                   return (
                     <span key={col(c)} role="gridcell" aria-selected={on} data-cell={`${r}-${c}`} data-edge={edge} data-num={/^-?\$|%$/.test(v) || undefined} data-new={reply?.cells.includes(`${r}-${c}`) || undefined} style={used === undefined ? undefined : { background: used < 50 ? `color-mix(in oklab, var(--ak-low), var(--ak-mid) ${used * 2}%)` : `color-mix(in oklab, var(--ak-mid), var(--ak-high) ${(used - 50) * 2}%)` }}
-                      onPointerDown={e => { if (r === 0) return; if (e.pointerType === 'mouse') drag.current = true; choose(e.shiftKey ? [pick[0], pick[1], r, c] : [r, c, r, c]); }}
+                      onPointerDown={e => { touch.current = e.pointerType === 'touch'; if (r === 0 || touch.current) return; drag.current = true; choose(e.shiftKey ? [pick[0], pick[1], r, c] : [r, c, r, c]); }}
                       onPointerEnter={() => { if (drag.current && r > 0) setPick(p => [p[0], p[1], r, c]); }}>{v === was ? v : <b key={v} className="ak-turned"><s>{was}</s><span>{v}</span></b>}</span>
                   );
                 })}
@@ -120,7 +128,7 @@ export function Ask({ block }: BlockProps<'ask'>) {
           {sent && <p className="ak-says" data-is={reply ? undefined : 'now'} role={show.mine ? 'status' : undefined}>{reply ? reply.say : 'Working on it'}</p>}
         </div>
       </div>
-      <ShowHand turn="Your turn: drag over cells" />
+      <ShowHand turn={matchMedia('(pointer: coarse)').matches ? 'Your turn: tap a cell' : 'Your turn: drag over cells'} />
     </section>
   );
 }

@@ -38,16 +38,16 @@ export function Duet({ block }: BlockProps<'duet'>) {
       write(agent, r.theirs, t + 0.35, r.theirs.length * 0.045);
       t += long + 0.6;
       tl.call(() => setSaved(true), undefined, t);
-      t += 1.1;
+      t += 0.8;
       // the same line, changed by both
       tl.call(() => setClash(true), undefined, t);
       const key = `.du-both [data-who="${i % 2 ? 'theirs' : 'mine'}"] button`;
-      hand.enter(key, t + 0.8);
-      hand.press(key, t + 1.9, () => setPick(i % 2 ? 'theirs' : 'mine'), 0.9);
-      hand.leave(t + 2.6);
-      t += 4.2;
-      // your line is offered to you before it goes on
-      if (i === rounds.length - 1) {
+      hand.enter(key, t + 0.6);
+      hand.press(key, t + 1.6, () => setPick(i % 2 ? 'theirs' : 'mine'), 0.9);
+      hand.leave(t + 2.2);
+      t += 3.1;
+      // your line is offered to you early, before it goes on
+      if (i === 0) {
         hand.enter('.du-mine', t); hand.move('.du-mine', t + 0.05, 0.6); hand.offer('.du-mine', t + 0.7, 4.4); hand.leave(t + 5.1);
         t += 5.4;
       }

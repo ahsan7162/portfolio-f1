@@ -422,7 +422,7 @@ export const products: Product[] = [
             file: 'launch-budget.xlsx', kind: 'sheet', src: `${mw6}/sheet.avif`, alt: 'A budget sheet in Markwright with the cell C7 selected: launch day, Mar 21. A bar says the file was changed, with See what changed and Undo',
             at: { x: 0.3619, y: 0.5474, size: 14.7 }, look: { wdth: 92, wght: 440, colour: '#f3f2ee' }, around: ['Mar ', ''],
             head: 'See what changed in a sheet',
-            acts: [{ press: [0.3854, 0.1134], src: `${mw6}/sheet-diff.avif` }, { press: [0.43, 0.3715], to: [0.55, 0.5548], src: `${mw6}/sheet-sum.avif` }],
+            acts: [{ press: [0.3854, 0.1134], src: `${mw6}/sheet-diff.avif`, crop: [0.26, 0.4] }, { press: [0.43, 0.3715], to: [0.55, 0.5548], src: `${mw6}/sheet-sum.avif`, crop: false }],
           },
           {
             file: 'press-release.docx', kind: 'word', src: `${mw6}/word.avif`, alt: 'A Word document in Markwright. In its first line 14 is struck out and 21 is added; beside the page both changes can be accepted or rejected',
@@ -434,7 +434,7 @@ export const products: Product[] = [
             file: 'launch-deck.pptx', kind: 'slides', src: `${mw6}/slides.avif`, alt: 'A slide in Markwright: March 21 in large white letters on purple, selected, with the other slides at the left',
             at: { x: 0.6263, y: 0.6242, size: 73.6 }, look: { wdth: 98, wght: 720, colour: '#ffffff' }, around: ['March ', ''],
             head: 'Fix a slide, then present it',
-            acts: [{ press: [0.943, 0.1866], src: `${mw6}/slides-present.avif` }],
+            acts: [{ press: [0.943, 0.1866], src: `${mw6}/slides-present.avif`, crop: [0.335, 0.5] }],
           },
           {
             file: 'orbit.config.json', kind: 'json', src: `${mw6}/json.avif`, alt: 'A JSON file in Markwright as a tree, with launch, date, 2027-03-21 picked',
@@ -446,7 +446,7 @@ export const products: Product[] = [
             file: 'orbit.sqlite', kind: 'database', src: `${mw6}/database.avif`, alt: 'A SQLite database in Markwright: the table releases, with the cell 2027-03-21 of Orbit 2.0 picked, marked read-only',
             at: { x: 0.7166, y: 0.5017, size: 12.5 }, look: { wdth: 100, wght: 430, colour: '#f3f2ee' }, around: ['2027-03-', ''],
             head: 'Look inside a SQLite database',
-            acts: [{ press: [0.7944, 0.0367], src: `${mw6}/database-structure.avif` }, { press: [0.8562, 0.0367], src: `${mw6}/database-sql.avif` }],
+            acts: [{ press: [0.7944, 0.0367], src: `${mw6}/database-structure.avif`, crop: [0.48, 0.4] }, { press: [0.8562, 0.0367], src: `${mw6}/database-sql.avif`, crop: [0.48, 0.4] }],
           },
           {
             file: 'launch-day.log', kind: 'log', src: `${mw6}/log.avif`, alt: 'A log in Markwright on launch day, 2027-03-21, with one error and one warning marked and the line Orbit 2.0 is out',

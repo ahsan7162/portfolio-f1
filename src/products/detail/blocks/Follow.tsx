@@ -6,7 +6,7 @@
 // elsewhere, and with reduced motion, it is a plain list of the files with their words.
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { onReveal } from '../../arrive';
-import { gsap, ScrollTrigger, useGSAP } from '../../motion';
+import { reducedMotion, gsap, ScrollTrigger, useGSAP } from '../../motion';
 import { isJumping, scrollToY } from '../../scroll';
 import type { BlockOf } from '../../types';
 import { pointer } from '../../stage/film';
@@ -42,6 +42,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
   const [away, setAway] = useState(false);
   const [off, setOff] = useState(false); // the hero's close-up is gone
   const [live, setLive] = useState(false);
+  const [seen, setSeen] = useState(0); // in the plain list: the file on the screen
   const [stay, setStay] = useState(0); // the stop the camera rests at, 0 while it moves
   const [paused, setPaused] = useState(false);
   const [mine, setMine] = useState(0); // the visitor's own last Keep or Undo: it is theirs for a while
@@ -251,6 +252,23 @@ export function Follow({ block }: BlockProps<'follow'>) {
     }
     return () => { tl.kill(); gsap.killTweensOf(inside); gsap.set(arrow, { autoAlpha: 0, scale: 1 }); gsap.to(inside, { scale: 1, duration: 0.16, overwrite: true }); setShot(null); if (stay === 1) setPlan('changed'); };
   }, [stay, paused, mine, files]);
+  // where the files are a plain list (a phone), each window does what its headline says as it comes onto the screen, once
+  useEffect(() => {
+    if (live || reducedMotion()) return;
+    const wins = [...root.current?.querySelectorAll<HTMLElement>('.fl-win') ?? []], shown = wins.map(() => 0);
+    let on = 0, timers: number[] = [];
+    const io = new IntersectionObserver(es => {
+      for (const e of es) shown[wins.indexOf(e.target as HTMLElement)] = e.intersectionRatio;
+      const most = Math.max(...shown), next = most > 0.75 ? shown.indexOf(most) + 1 : on;
+      if (next === on) return;
+      on = next; setSeen(next); setShot(null);
+      for (const t of timers) clearTimeout(t);
+      timers = (files[next - 1].acts ?? []).filter(a => a.crop !== false).map((_, k) => window.setTimeout(() => setShot(k), 1300 + k * 1900));
+    }, { threshold: [0, 0.25, 0.5, 0.76, 1] });
+    for (const w of wins) io.observe(w);
+    return () => { io.disconnect(); for (const t of timers) clearTimeout(t); setSeen(0); setShot(null); };
+  }, [live, files]);
+
   useEffect(() => {
     if (!mine) return;
     const t = window.setTimeout(() => { setMine(0); setPlan('changed'); }, 8000);
@@ -271,7 +289,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
               {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
               <figure className="fl-win" onClick={at > n ? () => jump.current(i + 1) : undefined}>
                 {i === 0 ? <FollowPlan src={f.src} alt={f.alt} is={away ? 'changed' : plan} onPick={(to) => { setMine(m => m + 1); setPlan(to); }} /> : <img src={f.src} alt={f.alt} width={1920} height={1200} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
-                {live && Math.abs(at - i - 1) < 2 && f.acts?.map((a, k) => <img key={a.src} className="fl-act" data-on={(at === i + 1 && shot === k) || undefined} src={a.src} alt="" width={1920} height={1200} decoding="async" />)}
+                {(live ? Math.abs(at - i - 1) < 2 : seen === i + 1) && f.acts?.map((a, k) => <img key={a.src} className="fl-act" data-on={((live ? at : seen) === i + 1 && shot === k) || undefined} style={a.crop ? { '--x': a.crop[0], '--y': a.crop[1] } as CSSProperties : undefined} src={a.src} alt="" width={1920} height={1200} decoding="async" />)}
               </figure>
               <div className="fl-cap"><Head text={f.head} /></div>
             </li>

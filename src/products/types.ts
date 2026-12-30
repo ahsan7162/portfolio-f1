@@ -79,12 +79,13 @@ export type Block =
    * (1920 x 1200) with the mark at `at` (its middle, as shares of the picture, and its type size where the picture is 960
    * wide). `look` is the mark's type there, and `around` what that file writes before and after it. `acts` is what the
    * drawn pointer does in the window while it stands: it presses `press` (or drags on to `to`), both shares of the
-   * picture, and the window becomes `src`; `near` is how much closer the camera comes for it.
+   * picture, and the window becomes `src`; `near` is how much closer the camera comes for it. On a phone the window plays them
+   * without the pointer: `crop` is the middle of what it shows of that picture, `false` leaves it out.
    */
   | {
       type: 'follow'; label: string; ask: string; mark: string;
       near: { files: { file: string; kind: FileKind; src: [string, string]; w: number; h: number; x: number; y: number; digits: [number, number] }[]; marks: { src: string; alt: string } };
-      files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; acts?: { press: [number, number]; to?: [number, number]; near?: number; src: string }[] }[];
+      files: { file: string; kind: FileKind; src: string; alt: string; at: { x: number; y: number; size: number }; look: { wdth: number; wght: number; colour: string; mono?: boolean }; around: [string, string]; head: string; acts?: { press: [number, number]; to?: [number, number]; near?: number; src: string; crop?: [number, number] | false }[] }[];
       end: string;
     }
   /** One document, two hands, typing by themselves: in each of the `rounds` a line of yours (it can be typed in) and one of the agent's, then a line both changed (`both`: how it `was`, and the two new ones), to keep yours or use theirs. */

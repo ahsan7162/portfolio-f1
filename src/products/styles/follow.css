@@ -38,6 +38,7 @@
   .fl-win > img, .fl-held > .fl-plan { width: 190%; height: auto; max-width: none; aspect-ratio: 1.6; position: absolute; inset: auto; top: 0; left: 0; }
   .fl-win > img, .fl-plan { translate: calc(-1 * clamp(0%, (var(--x) * 190 - 50) * 1%, 90%) / 1.9) 0; }
   .fl-win > img { top: 50%; translate: calc(-1 * clamp(0%, (var(--x) * 190 - 50) * 1%, 90%) / 1.9) clamp(-50%, calc(var(--y) * -100%), 0%); }
+  .fl-win > img.fl-act { inset: auto; top: 50%; left: 0; }
   /* the picture's own buttons are out of the crop: they stand at its foot, large enough for a thumb */
   .fl-keep, .fl-undo { top: auto; bottom: var(--sp-14); height: 46px; width: 128px; border-radius: var(--r-pill); font-weight: var(--w-semibold); }
   .fl-keep::before, .fl-undo::before { content: none; }

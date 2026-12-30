@@ -81,7 +81,8 @@ export function useShow(root: RefObject<HTMLElement | null>, build: Build, { are
         if (on && place.contains(on) && on.matches(':focus-visible')) { again.restart(true); return; }
         busy = false; setMine(false); now.current.back?.(); tl.restart().pause(); apply.current();
       }).pause();
-      const use = (e: Event) => {
+      let touch = false, from = { x: 0, y: 0 };
+      const taken = (e: Event) => {
         if (!e.isTrusted || (e instanceof KeyboardEvent && (e.key === 'Tab' || e.metaKey || e.ctrlKey))) return;
         if (e.target instanceof Element && e.target.closest('.sh-pause')) return;
         again.restart(true);
@@ -90,12 +91,18 @@ export function useShow(root: RefObject<HTMLElement | null>, build: Build, { are
         gsap.set(arrow, { autoAlpha: 0 }); arrow.removeAttribute('data-turn');
         now.current.take?.();
       };
-      const events = ['pointerdown', 'keydown'] as const;
-      for (const n of events) place.addEventListener(n, use);
+      // a thumb that comes down here is mostly on its way down the page: with touch only a tap, or a swipe sideways, is using it
+      const down = (e: PointerEvent) => { touch = e.pointerType === 'touch'; if (!touch) taken(e); };
+      const tap = (e: MouseEvent) => { if (touch) taken(e); };
+      const start = (e: TouchEvent) => { from = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+      const swipe = (e: TouchEvent) => { const x = Math.abs(e.touches[0].clientX - from.x); if (x > 12 && x > Math.abs(e.touches[0].clientY - from.y) * 1.5) taken(e); };
+      const passive = { passive: true }, end = new AbortController(), { signal } = end;
+      place.addEventListener('pointerdown', down, { signal }); place.addEventListener('click', tap, { signal }); place.addEventListener('keydown', taken, { signal });
+      place.addEventListener('touchstart', start, { ...passive, signal }); place.addEventListener('touchmove', swipe, { ...passive, signal });
       const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting && (e.intersectionRatio > 0.5 || e.intersectionRect.height > innerHeight * 0.5); apply.current(); }, { threshold: [0, 0.25, 0.5, 0.52, 0.75, 1] });
       io.observe(place);
       const cancel = onReveal(contextSafe(() => { ready = true; setLive(true); apply.current(); }), el);
-      return () => { cancel(); io.disconnect(); for (const n of events) place.removeEventListener(n, use); again.kill(); tl.kill(); if (undo) undo(); apply.current = () => {}; arrow.removeAttribute('style'); arrow.removeAttribute('data-turn'); setLive(false); setMine(false); };
+      return () => { cancel(); io.disconnect(); end.abort(); again.kill(); tl.kill(); if (undo) undo(); apply.current = () => {}; arrow.removeAttribute('style'); arrow.removeAttribute('data-turn'); setLive(false); setMine(false); };
     });
     return () => mm.revert();
   }, { scope: root });
