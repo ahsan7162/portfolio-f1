@@ -1,4 +1,4 @@
-// The `/` menu: the plugin's 39 entries in its seven groups, with its own labels, glyphs, aliases and filter
+// The `/` menu: the plugin's 47 entries in its seven groups, with its own labels, glyphs, aliases and filter
 // (copied from Markwright's editor/catalog.ts, MIT, (c) Muhammad Ahsan). Each entry says which blocks it adds
 // to the demo's document; the words in a fresh block are filled in so the block shows and its line is visible.
 import { CALLOUTS, parse, type Callout, type MdBlock } from './md';
@@ -14,7 +14,7 @@ export interface Entry {
   group: Group;
   aliases: string[];
   hint?: string;
-  /** The blocks it adds. Without it the entry is shown but needs the real editor (Image needs a file). */
+  /** The blocks it adds. Without it the entry is shown but needs the real editor (Image needs a file, a formula its renderer). */
   make?: () => MdBlock[];
 }
 
@@ -47,6 +47,8 @@ export const CATALOG: Entry[] = [
   { id: 'checklist', label: 'Checklist', glyph: '☑', group: 'Lists', aliases: ['todo', 'task', 'checkbox'], hint: '[ ]', make: () => [{ t: 'list', ordered: false, items: [{ text: 'First task', done: false }] }] },
   { id: 'table', label: 'Table', glyph: '⊞', group: 'Advanced', aliases: ['grid', 'columns', 'rows'], make: () => [{ t: 'table', head: ['Column 1', 'Column 2', 'Column 3'], rows: [['', '', ''], ['', '', '']] }] },
   { id: 'code', label: 'Code block', glyph: '</>', group: 'Advanced', aliases: ['snippet', 'pre', 'fence'], hint: '```', make: () => [{ t: 'code', lang: 'ts', code: 'export const ready = true;' }] },
+  { id: 'footnote', label: 'Footnote', glyph: '¹', group: 'Advanced', aliases: ['note', 'reference', 'citation'] },
+  { id: 'formula', label: 'Formula', glyph: '∑', group: 'Advanced', aliases: ['math', 'latex', 'equation', 'katex'] },
   ...MERMAID_STARTERS.map<Entry>((m) => ({
     id: `mermaid-${m.id}`, label: m.label, glyph: '◇', group: 'Diagrams', aliases: ['mermaid', 'diagram', 'chart', 'graph', m.id],
     make: () => [{ t: 'code', lang: 'mermaid', code: m.code }],

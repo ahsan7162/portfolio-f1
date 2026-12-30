@@ -35,6 +35,12 @@ const LIVE: Record<Exclude<LiveName, OuiName | AcmeName | DashPartName>, Compone
   'md:tpl-pr-description': page('pr-description'),
   'md:tpl-postmortem': page('postmortem'),
   'md:tpl-weekly-status': page('weekly-status'),
+  'md:tpl-agents': page('agents'),
+  'md:tpl-skill': page('skill'),
+  'md:tpl-cursor-rule': page('cursor-rule'),
+  'md:tpl-spec-requirements': page('spec-requirements'),
+  'md:tpl-spec-design': page('spec-design'),
+  'md:tpl-spec-tasks': page('spec-tasks'),
   'jira:row': JiraRow,
   'dash-box:courts': DashCourts,
 };

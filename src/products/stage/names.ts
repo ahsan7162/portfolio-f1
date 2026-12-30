@@ -6,6 +6,7 @@ export const LIVE_NAMES = [
   // Markwright's document templates, each drawn as the page it starts
   'md:tpl-readme', 'md:tpl-meeting-notes', 'md:tpl-adr', 'md:tpl-prd', 'md:tpl-rfc', 'md:tpl-changelog',
   'md:tpl-bug-report', 'md:tpl-runbook', 'md:tpl-pr-description', 'md:tpl-postmortem', 'md:tpl-weekly-status',
+  'md:tpl-agents', 'md:tpl-skill', 'md:tpl-cursor-rule', 'md:tpl-spec-requirements', 'md:tpl-spec-design', 'md:tpl-spec-tasks',
   // Jira Board: one ticket row, drawn large, for the anatomy block
   'jira:row',
   // OpenUI Live Replies: the CI reply, and the replies the prompts block streams in
@@ -33,7 +34,7 @@ export type DashName = Extract<(typeof LIVE_NAMES)[number], `dash:${string}`>;
 export const DASH_NAMES = LIVE_NAMES.filter((n): n is DashName => n.startsWith('dash:'));
 
 /** How many scenes a live demo can play by itself, by stage. A `scenes` block must have exactly this many. */
-export const SCENES: Partial<Record<string, number>> = { 'dash-demo': 4, 'md-demo': 4, 'jira-demo': 4, 'openui-demo': 4, 'pr-demo': 4 };
+export const SCENES: Partial<Record<string, number>> = { 'dash-demo': 4, 'md-demo': 3, 'jira-demo': 4, 'openui-demo': 4, 'pr-demo': 4 };
 
 /** OpenUI Live Replies components the page does not draw (they need a file, an image or Mermaid): signature only. */
 export const OUI_UNDRAWN = ['Diagram', 'Snippet', 'FileImage', 'Transcript', 'ImageSearch'];

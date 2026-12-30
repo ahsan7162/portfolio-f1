@@ -75,12 +75,11 @@ void test('the demo writes exactly what the plugin writes for the same edits', (
   assert.equal(fileOf(insert(d, para.id, [{ t: 'quote', callout: 'WARNING', text: 'Do not enable sync for enterprise workspaces until the audit log ships.' }])), MW_DEMO.edits.callout);
   const flow = CATALOG.find((e) => e.id === 'mermaid-flowchart')!.make!();
   assert.equal(fileOf(insert(d, null, flow)), MW_DEMO.edits.flowchart);
-  // The plugin adds a blank line above an edited table (a known bug), so the demo leaves cell edits to the agent until it is fixed.
-  assert.equal(linesChanged(demo, MW_DEMO.edits.status), 2);
+  assert.equal(linesChanged(demo, MW_DEMO.edits.status), 1);
 });
 
-void test('the / menu holds the plugin\'s 39 entries', () => {
-  assert.equal(CATALOG.length, 39);
+void test('the / menu holds the plugin\'s 47 entries', () => {
+  assert.equal(CATALOG.length, 47);
 });
 
 void test('every template reads into blocks with nothing left as raw syntax', () => {
@@ -98,6 +97,4 @@ void test('each scene costs what its edit really changes in the file', () => {
     const n = Number(/^\d+/.exec(scenes[i].cost ?? '')?.[0]);
     assert.equal(linesChanged(fileOf(STORY[i].disk), fileOf(STORY[i + 1].disk)), n, `${scenes[i].tab}: ${scenes[i].cost}`);
   }
-  // Agents welcome: the agent's write while an edit waits is stopped, and the disk never holds a version nobody chose
-  assert.equal(STORY[4].theirs, null);
 });

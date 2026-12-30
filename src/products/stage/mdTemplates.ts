@@ -1,15 +1,20 @@
-// The plugin's eleven document templates, copied as they are from Markwright (templates/documents.ts,
+// The plugin's seventeen document templates, copied as they are from Markwright 0.6 (templates/documents.ts,
 // MIT, (c) Muhammad Ahsan) so the template deck shows the real text a file starts from.
 export interface DocumentTemplate {
   id: string;
+  /** Where it is on an empty page. */
+  group: "Write" | "Plan" | "When something breaks" | "For agents";
   label: string;
   description: string;
+  /** Fields for the top of the file. One with fields can only start a file. */
+  frontMatter?: string;
   markdown: string;
 }
 
 export const DOCUMENT_TEMPLATES: DocumentTemplate[] = [
   {
     id: "readme",
+    group: "Write",
     label: "README",
     description: "Overview, install, usage, configuration",
     markdown: `# Project name
@@ -45,6 +50,7 @@ MIT
   },
   {
     id: "meeting-notes",
+    group: "Write",
     label: "Meeting notes",
     description: "Attendees, agenda, decisions, action items",
     markdown: `# Meeting notes — {{date}}
@@ -69,6 +75,7 @@ MIT
   },
   {
     id: "adr",
+    group: "Plan",
     label: "Architecture decision record",
     description: "Status, context, decision, consequences",
     markdown: `# ADR: Title of the decision
@@ -97,6 +104,7 @@ What becomes easier, and what becomes harder.
   },
   {
     id: "prd",
+    group: "Plan",
     label: "PRD / feature spec",
     description: "Problem, goals, requirements, open questions",
     markdown: `# Feature name
@@ -130,6 +138,7 @@ Who has this problem, and how do we know?
   },
   {
     id: "rfc",
+    group: "Plan",
     label: "RFC / design doc",
     description: "Summary, motivation, design with diagram, rollout",
     markdown: `# RFC: Title
@@ -158,6 +167,7 @@ flowchart LR
   },
   {
     id: "changelog",
+    group: "Write",
     label: "Changelog entry",
     description: "Keep a Changelog sections",
     markdown: `## [x.y.z] - {{date}}
@@ -181,6 +191,7 @@ flowchart LR
   },
   {
     id: "bug-report",
+    group: "When something breaks",
     label: "Bug report",
     description: "Steps, expected, actual, environment",
     markdown: `# Bug: Short description
@@ -209,6 +220,7 @@ flowchart LR
   },
   {
     id: "runbook",
+    group: "When something breaks",
     label: "Runbook",
     description: "Prerequisites, steps, rollback, contacts",
     markdown: `# Runbook: Task name
@@ -237,6 +249,7 @@ flowchart LR
   },
   {
     id: "pr-description",
+    group: "Write",
     label: "PR description",
     description: "What, why, how to test",
     markdown: `## What
@@ -255,6 +268,7 @@ flowchart LR
   },
   {
     id: "postmortem",
+    group: "When something breaks",
     label: "Incident postmortem",
     description: "Impact, timeline, root cause, follow-ups",
     markdown: `# Incident postmortem: Title
@@ -282,6 +296,7 @@ flowchart LR
   },
   {
     id: "weekly-status",
+    group: "Write",
     label: "Weekly status",
     description: "Done, next, risks",
     markdown: `# Weekly status — {{date}}
@@ -298,6 +313,220 @@ flowchart LR
 
 > [!WARNING]
 >
+`,
+  },
+  {
+    id: "agents",
+    group: "For agents",
+    label: "AGENTS.md",
+    description: "Instructions for coding agents: commands, style, limits",
+    markdown: `# Project name
+
+What this project is and who uses it, in one or two sentences.
+
+## Commands
+
+- Install: \`npm install\`
+- Run: \`npm run dev\`
+- Test: \`npm test\`
+- Check before you finish: \`npm run lint\`
+
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| \`src/\` |  |
+| \`test/\` |  |
+
+## Code style
+
+-
+
+## Tests
+
+-
+
+## Limits
+
+- Never commit secrets or \`.env\` files.
+- Ask before you add a dependency.
+
+## Pull requests
+
+-
+`,
+  },
+  {
+    id: "skill",
+    group: "For agents",
+    label: "Agent skill (SKILL.md)",
+    description: "Name and description, steps, rules, example",
+    frontMatter: `---
+name: # the same as its folder, such as my-skill
+description: # what it does, and when to use it
+---
+`,
+    markdown: `# Skill name
+
+What this skill gets done, in one sentence.
+
+## Steps
+
+1. …
+2. …
+3. Check the result: …
+
+## Rules
+
+- Always …
+- Never …
+
+## Example
+
+**Request:** …
+
+**Result:** …
+`,
+  },
+  {
+    id: "cursor-rule",
+    group: "For agents",
+    label: "Cursor rule (.mdc)",
+    description: "When it applies, do and don't, example",
+    frontMatter: `---
+description:
+globs:
+alwaysApply: false
+---
+`,
+    markdown: `# Rule name
+
+What this rule is for, in one sentence.
+
+- Do …
+- Don't …
+
+## Example
+
+\`\`\`ts
+// Good
+
+// Bad
+\`\`\`
+`,
+  },
+  {
+    id: "spec-requirements",
+    group: "Plan",
+    label: "Spec: requirements",
+    description: "requirements.md: what is needed, and how to check it",
+    markdown: `# Requirements: Feature name
+
+**Status:** Draft · **Date:** {{date}} · **Next:** [Design](design.md)
+
+## Goal
+
+Who needs this, and what it changes for them.
+
+## Requirements
+
+### R1: Short name
+
+As a …, I want …, so that …
+
+- When …, the system shall …
+- If …, the system shall …
+
+### R2: Short name
+
+As a …, I want …, so that …
+
+- When …, the system shall …
+
+## Out of scope
+
+-
+
+## Open questions
+
+- [ ]
+`,
+  },
+  {
+    id: "spec-design",
+    group: "Plan",
+    label: "Spec: design",
+    description: "design.md: how it works, what changes, what can go wrong",
+    markdown: `# Design: Feature name
+
+**Status:** Draft · **Date:** {{date}} · **For:** [Requirements](requirements.md) · **Next:** [Tasks](tasks.md)
+
+## Summary
+
+## How it works
+
+\`\`\`mermaid
+flowchart LR
+  User --> API --> Store
+\`\`\`
+
+## What changes
+
+| Part | Change | Requirement |
+| --- | --- | --- |
+|  |  | R1 |
+
+## Data
+
+## When something goes wrong
+
+| Case | What happens |
+| --- | --- |
+|  |  |
+
+## Tests
+
+-
+
+## Decisions
+
+| Decision | Why | Instead of |
+| --- | --- | --- |
+|  |  |  |
+`,
+  },
+  {
+    id: "spec-tasks",
+    group: "Plan",
+    label: "Spec: tasks",
+    description: "tasks.md: a checklist an agent can work through",
+    markdown: `# Tasks: Feature name
+
+**For:** [Requirements](requirements.md) · [Design](design.md)
+
+> [!NOTE]
+> Do one task at a time, in this order. Tick it once its check passes.
+
+## Prepare
+
+- [ ] Task (R1)
+  - Files:
+  - Check:
+
+## Build
+
+- [ ] Task (R1)
+  - Files:
+  - Check:
+- [ ] Task (R2)
+  - Files:
+  - Check:
+
+## Finish
+
+- [ ] All tests pass
+- [ ] The docs are up to date
+- [ ] Every requirement was checked
 `,
   },
 ];

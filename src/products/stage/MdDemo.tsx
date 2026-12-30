@@ -1,12 +1,11 @@
 // Markwright, playable: the editor on one side, the file it writes on the other. Ticking a box, typing / for a
 // block, or a line with a Markdown shortcut changes the document; 800 ms later autosave writes, and the file shows
-// which lines changed since the commit. An agent can write the same file: with nothing unsaved its change appears
-// in place; with an edit waiting, the write is stopped and a banner asks which version to keep. Given a `scene`,
-// the demo plays it by itself (mdScenes.ts) through the same changes.
+// which lines changed since the commit. Given a `scene`, the demo plays it by itself (mdScenes.ts) through the same changes.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Toggle } from '@ui-sdk/react/toggle';
-import { diffRows, gutter, type Row } from '../lineDiff';
+import { FileTile } from '../detail/blocks/fileTiles';
+import { diffRows, gutter } from '../lineDiff';
 import { gsap, reducedMotion, useGSAP } from '../motion';
 import type { DemoProps } from '../types';
 import { fileOf } from './md';
@@ -14,60 +13,10 @@ import { CATALOG, filterCatalog, GROUP_ORDER, type Entry } from './mdCatalog';
 import { grow, rest } from './mdFilm';
 import { BlockView, SourceLine, type BlockHooks } from './mdRender';
 import { MD_SCENES } from './mdScenes';
-import {
-  add, AGENT, agentWrites, fresh, keepMine, onDisk, redo, SAVE_MS, save, tally, tick, typed, undo, useTheirs, type MdState,
-} from './mdState';
+import { add, fresh, redo, SAVE_MS, save, tally, tick, typed, undo, type MdState } from './mdState';
 import '../styles/md-demo.css';
 
 const FILE = 'launch-plan.md';
-
-const SHAS = new Map<string, string>();
-
-/** The first seven hex digits of a text's SHA-256, as the plugin's compare-and-swap checks it. */
-function useSha(texts: string[]) {
-  const [, bump] = useState(0);
-  useEffect(() => {
-    let live = true;
-    for (const t of texts) {
-      if (SHAS.has(t) || !globalThis.crypto?.subtle) continue;
-      SHAS.set(t, '');
-      void crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then((buf) => {
-        SHAS.set(t, [...new Uint8Array(buf)].slice(0, 4).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 7));
-        if (live) bump((n) => n + 1);
-      });
-    }
-    return () => { live = false; };
-  });
-  return (t: string) => SHAS.get(t) || '·······';
-}
-
-/** The compare view: your unsaved version against what is on disk now, unchanged runs folded. */
-function Compare({ rows }: { rows: Row[] }) {
-  const out: (Row | { fold: number })[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    if (rows[i].op !== 'eq') { out.push(rows[i]); continue; }
-    let j = i;
-    while (j < rows.length && rows[j].op === 'eq') j++;
-    const run = j - i;
-    const keepBefore = i > 0 ? 1 : 0, keepAfter = j < rows.length ? 1 : 0;
-    if (run > keepBefore + keepAfter + 1) {
-      for (let k = 0; k < keepBefore; k++) out.push(rows[i + k]);
-      out.push({ fold: run - keepBefore - keepAfter });
-      for (let k = keepAfter; k > 0; k--) out.push(rows[j - k]);
-    } else for (let k = i; k < j; k++) out.push(rows[k]);
-    i = j - 1;
-  }
-  return (
-    <div className="mwd-cmp">
-      <p className="mwd-cmp-note">Lines marked + are your unsaved version; − is what’s on disk now.</p>
-      {out.map((r, i) => ('fold' in r
-        // oxlint-disable-next-line react/no-array-index-key -- rows of a diff, by position
-        ? <p key={i} className="mwd-cmp-fold">{r.fold} unmodified lines</p>
-        // oxlint-disable-next-line react/no-array-index-key -- rows of a diff, by position
-        : <p key={i} className="mwd-cmp-row" data-op={r.op}><span>{r.op === 'add' ? '+' : r.op === 'del' ? '−' : ' '}</span><SourceLine text={r.text} /></p>))}
-    </div>
-  );
-}
 
 export function MdDemo({ active, onTally, scene }: DemoProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -115,14 +64,14 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
     setS(n);
   };
 
-  const disk = fileOf(onDisk(s));
+  const disk = fileOf(s.disk);
   const count = tally(s);
   useEffect(() => { onTally?.(count); }, [count, onTally]);
   useLayoutEffect(() => { now.current = s; });
 
-  // Autosave: 800 ms after the last edit, unless a scene is playing (it saves on its own beat) or the banner is up.
+  // Autosave: 800 ms after the last edit, unless a scene is playing (it saves on its own beat).
   useEffect(() => {
-    if (!s.saving || s.theirs || film) return;
+    if (!s.saving || film) return;
     const t = setTimeout(() => act(save), SAVE_MS);
     return () => clearTimeout(t);
   });
@@ -172,21 +121,19 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
       const was = new Map(p.doc.parts.map((x) => [x.id, x.src]));
       const touched = s.doc.parts.filter((x) => was.get(x.id) !== x.src).map((x) => el.querySelector<HTMLElement>(`.mwd-blk[data-id="${x.id}"]`)).filter((x) => x !== null);
       if (touched.length && !calm) track(gsap.fromTo(touched, { '--flash': 1 }, { '--flash': 0, duration: 1.6, ease: 'power2.in' }));
-      if (s.compare && !p.compare) scrollTo(page, el.querySelector<HTMLElement>('.mwd-cmp'));
-      else if (touched.length) scrollTo(page, touched[0]);
+      if (touched.length) scrollTo(page, touched[0]);
       else if (s.query !== null && p.query === null) scrollTo(page, lineEl.current?.closest<HTMLElement>('.mwd-blk') ?? null);
       // a Mermaid block the visitor just added grows in (a scene grows its own, slower, with its source)
       const added = s.doc.parts.filter((x) => !was.has(x.id) && x.b.t === 'code' && x.b.lang === 'mermaid');
       if (added.length && !film && !calm) track(grow(el, 0.18));
       // the file: lines that just landed on disk
-      const before = fileOf(onDisk(p));
+      const before = fileOf(p.disk);
       if (before !== disk) {
         const { marks } = gutter(diffRows(before, disk));
         const hot = marks.flatMap((m, i) => (m === 'same' ? [] : [lines.querySelector<HTMLElement>(`[data-ln="${i}"]`)])).filter((x) => x !== null);
         if (hot.length && !calm) track(gsap.fromTo(hot, { '--flash': 1 }, { '--flash': 0, duration: 1.8, ease: 'power2.in', stagger: 0.03 }));
         scrollTo(lines, hot[0] ?? null);
       }
-      if (s.theirs && !p.theirs && !calm) track(gsap.from(el.querySelector('.mwd-banner'), { height: 0, autoAlpha: 0, duration: 0.45, ease: 'power3.out', clearProps: 'height' }));
     })();
   });
 
@@ -251,7 +198,7 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
                       onPointerEnter={() => act((x) => ({ ...x, pick: i }))}>
                       <span className="mwd-glyph" aria-hidden="true">{r.glyph}</span>
                       <span className="mwd-menu-l">{r.label}</span>
-                      <span className="mwd-menu-h">{r.make ? r.hint : 'Needs a file in bb'}</span>
+                      <span className="mwd-menu-h">{r.make ? r.hint : 'In bb only'}</span>
                     </div>
                   );
                 })}
@@ -279,10 +226,8 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
   const rows = useMemo(() => diffRows(s.base, disk), [s.base, disk]);
   const marks = useMemo(() => gutter(rows), [rows]);
   const plus = rows.filter((r) => r.op === 'add').length, minus = rows.filter((r) => r.op === 'del').length;
-  const sha = useSha([fileOf(s.disk), ...(s.theirs ? [fileOf(s.theirs)] : [])]);
-  const next = AGENT[s.agent];
-  const state = s.theirs ? 'Changed on disk' : s.saving ? 'Saving…' : 'Saved';
-  const dirty = s.agent > 0 || disk !== s.base || s.doc !== s.disk;
+  const state = s.saving ? 'Saving…' : 'Saved';
+  const dirty = disk !== s.base || s.doc !== s.disk;
   const takeOver = () => { if (scene !== undefined) stop(); };
   const docLines = s.view === 'source' ? fileOf(s.doc).replace(/\n$/, '').split('\n') : [];
 
@@ -293,8 +238,8 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
           {/* Markwright, in bb's side panel */}
           <section className="mwd-doc" aria-label="Markwright">
             <div className="mwd-bar">
-              <p className="mwd-name">{FILE}</p>
-              <p className="mwd-state" data-state={s.theirs ? 'conflict' : s.saving ? 'saving' : 'saved'} aria-live="polite">{state}</p>
+              <p className="mwd-name"><FileTile kind="markdown" />{FILE}</p>
+              <p className="mwd-state" data-state={s.saving ? 'saving' : 'saved'} aria-live="polite">{state}</p>
               <div className="mwd-seg" role="group" aria-label="View">
                 <Toggle pressed={s.view === 'rich'} onPressedChange={() => act((x) => ({ ...x, view: 'rich' }))}>Rich</Toggle>
                 <Toggle pressed={s.view === 'source'} onPressedChange={() => act((x) => ({ ...x, view: 'source', query: null }))}>Source</Toggle>
@@ -305,22 +250,11 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
               <button type="button" onClick={() => act((x) => add(x, CATALOG.find((e) => e.id === 'table')!.make!()))}>⊞ Table</button>
               <button type="button" data-insert="" onClick={() => openMenu(s.slot)}>+ Insert</button>
               <span className="mwd-tools-end">
-                <button type="button" aria-label="Undo" disabled={!s.undo.length || !!s.theirs} onClick={() => act(undo)}>↶</button>
-                <button type="button" aria-label="Redo" disabled={!s.redo.length || !!s.theirs} onClick={() => act(redo)}>↷</button>
+                <button type="button" aria-label="Undo" disabled={!s.undo.length} onClick={() => act(undo)}>↶</button>
+                <button type="button" aria-label="Redo" disabled={!s.redo.length} onClick={() => act(redo)}>↷</button>
               </span>
             </div>
-            {s.theirs && (
-              <div className="mwd-banner" role="alert">
-                <p>This file changed on disk while you were editing.</p>
-                <div>
-                  <button type="button" data-compare="" aria-expanded={s.compare} onClick={() => act((x) => ({ ...x, compare: !x.compare }))}>{s.compare ? 'Hide changes' : 'Compare'}</button>
-                  <button type="button" onClick={() => act(useTheirs)}>Use theirs</button>
-                  <button type="button" data-keep="" onClick={() => act(keepMine)}>Keep mine</button>
-                </div>
-              </div>
-            )}
             <div className="mwd-page" ref={pageEl}>
-              {s.theirs && s.compare && <Compare rows={diffRows(fileOf(s.theirs), fileOf(s.doc))} />}
               {s.view === 'rich'
                 ? <div className="mwd-rich">{blocks}</div>
                 // oxlint-disable-next-line react/no-array-index-key -- lines of the file, by position
@@ -334,13 +268,7 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
               <span className="mwd-file-name">{FILE}</span>
               <span className="mwd-file-on">on disk</span>
               <span className="mwd-counts" aria-hidden="true"><b>+{plus}</b> <i>−{minus}</i></span>
-              <span className="pp-sr">{count} {count === 1 ? 'line' : 'lines'} changed since the last commit</span>
             </p>
-            <div className="mwd-agent">
-              <span className="mwd-agent-av" aria-hidden="true">A</span>
-              <p><b>Agent</b> <span>{next ? next.say : 'Done for now.'}</span></p>
-              <button type="button" className="mwd-mini" disabled={!next} onClick={() => act(agentWrites)}>Let it write</button>
-            </div>
             <div className="mwd-lines" ref={linesEl}>
               {disk.replace(/\n$/, '').split('\n').map((l, i) => (
                 // oxlint-disable-next-line react/no-array-index-key -- lines of the file, by position
@@ -351,9 +279,7 @@ export function MdDemo({ active, onTally, scene }: DemoProps) {
               ))}
             </div>
             <p className="mwd-file-foot">
-              {s.theirs
-                ? <span className="mwd-cas" data-stop=""><span>expected <b>{sha(fileOf(s.disk))}</b></span><span>on disk <b>{sha(fileOf(s.theirs))}</b></span><span>write stopped</span></span>
-                : <span className="mwd-cas"><span>sha-256 <b>{sha(fileOf(s.disk))}</b></span></span>}
+              <span>{count} {count === 1 ? 'line' : 'lines'} changed since the last commit</span>
               <button type="button" className="mwd-mini" disabled={!dirty} onClick={() => { setDraft(''); act(() => fresh()); }}>Start over</button>
             </p>
           </section>

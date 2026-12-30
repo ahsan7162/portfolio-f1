@@ -1,11 +1,11 @@
-// The four scenes the Markwright demo plays by itself: Tick it, Insert it, Draw it, Agents welcome. Each is a
+// The three scenes the Markwright demo plays by itself: Insert it, Draw it, Tick it. Each is a
 // start state, an end state (what reduced motion shows), and a beat sheet in seconds that moves the camera and
 // the pointer and makes the same changes the controls make (mdState.ts). The scenes follow on from each other.
 // Every one ends inside the block's hold (HOLD_SCENE, 8.5 s).
 import { gsap } from '../motion';
 import { camera, pointer, type FilmApi } from './film';
 import { grow } from './mdFilm';
-import { add, agentWrites, FLOWCHART, keepMine, paragraphOf, save, STORY, tasksOf, tick, WARNING, type MdState } from './mdState';
+import { add, FLOWCHART, paragraphOf, save, STORY, tasksOf, tick, WARNING, type MdState } from './mdState';
 
 export interface MdSceneApi extends FilmApi {
   /** Change the demo's state now (the DOM is updated before the next step). */
@@ -27,37 +27,17 @@ function type(tl: gsap.core.Timeline, api: MdSceneApi, word: string, t: number, 
   return t + word.length * per;
 }
 
-const [S0, S1, S2, S3, S4] = STORY;
+const [S0, S1, S2, S3] = STORY;
 
 /** When every scene's beats are done, inside the hold. */
 const SETTLED = 8.1;
 
 export const MD_SCENES: MdScene[] = [
   {
-    // Tick it. The camera settles from a tilt; the pointer ticks "Load test"; autosave writes 800 ms later and
-    // one line of the file lights; the camera eases over to the file. About 6 s.
-    start: S0,
-    end: S1,
-    play: (api) => {
-      const tl = gsap.timeline();
-      const cam = camera(tl, api);
-      const p = pointer(tl, api);
-      cam.set({ s: 0.9, rx: 10, ry: -9 }, 0);
-      cam.to({ s: 1 }, 0.05, 1.5, 'expo.out');
-      p.enter('.mwd-box[data-i="2"]', 0.5);
-      p.press('.mwd-box[data-i="2"]', 1.6, () => api.act((s) => tick(s, tasksOf(s.doc), 2)), 0.7);
-      tl.call(() => { api.act(save); api.cost(); }, [], 2.4);
-      cam.to({ s: 1.07, on: '.mwd-file' }, 2.45, 1.4, 'power2.inOut');
-      p.leave(3.1);
-      cam.to({ s: 0.975 }, 4.8, SETTLED - 4.8, 'sine.inOut');
-      return tl;
-    },
-  },
-  {
     // Insert it. + beside the paragraph opens the menu on a new line; "warn" narrows it to one entry; Enter drops
     // in a Warning callout; autosave writes its three lines (the callout, its text, a blank line). About 6.5 s.
-    start: S1,
-    end: S2,
+    start: S0,
+    end: S1,
     play: (api) => {
       const tl = gsap.timeline();
       const cam = camera(tl, api);
@@ -79,8 +59,8 @@ export const MD_SCENES: MdScene[] = [
   {
     // Draw it. + Insert, "flow", Enter: a flowchart lands under Rollout with its source open, and the diagram
     // grows one piece for each line of source as it types. Done; autosave writes the fence. About 7.5 s.
-    start: S2,
-    end: S3,
+    start: S1,
+    end: S2,
     play: (api) => {
       const tl = gsap.timeline();
       const cam = camera(tl, api);
@@ -109,25 +89,22 @@ export const MD_SCENES: MdScene[] = [
     },
   },
   {
-    // Agents welcome. The agent adds a row while the editor is clean: it appears in place. Then the visitor ticks a
-    // box and the agent writes again before autosave: the write is stopped (the file's hash no longer matches),
-    // the banner comes up, Compare shows both versions, Keep mine. Nothing was overwritten silently. About 7.5 s.
-    start: S3,
-    end: S4,
+    // Tick it. The camera settles from a tilt; the pointer ticks "Load test"; autosave writes 800 ms later and
+    // one line of the file lights; the camera eases over to the file. About 6 s.
+    start: S2,
+    end: S3,
     play: (api) => {
       const tl = gsap.timeline();
       const cam = camera(tl, api);
       const p = pointer(tl, api);
-      cam.set({ s: 1.06, on: '.mwd-file' }, 0);
-      tl.call(() => api.act(agentWrites), [], 0.7);
-      cam.to({ s: 1 }, 1.1, 1, 'power2.inOut');
-      p.enter('.mwd-box[data-i="3"]', 1.5);
-      p.press('.mwd-box[data-i="3"]', 2.4, () => api.act((s) => tick(s, tasksOf(s.doc), 3)), 0.7);
-      tl.call(() => api.act(agentWrites), [], 2.75);
-      p.press('[data-compare]', 4.0, () => api.act((s) => ({ ...s, compare: true })), 0.8);
-      p.press('[data-keep]', 6.0, () => { api.act(keepMine); api.cost(); }, 0.8);
-      p.leave(6.5);
-      cam.to({ s: 0.98 }, 6.4, SETTLED - 6.4, 'sine.inOut');
+      cam.set({ s: 0.9, rx: 10, ry: -9 }, 0);
+      cam.to({ s: 1 }, 0.05, 1.5, 'expo.out');
+      p.enter('.mwd-box[data-i="2"]', 0.5);
+      p.press('.mwd-box[data-i="2"]', 1.6, () => api.act((s) => tick(s, tasksOf(s.doc), 2)), 0.7);
+      tl.call(() => { api.act(save); api.cost(); }, [], 2.4);
+      cam.to({ s: 1.07, on: '.mwd-file' }, 2.45, 1.4, 'power2.inOut');
+      p.leave(3.1);
+      cam.to({ s: 0.975 }, 4.8, SETTLED - 4.8, 'sine.inOut');
       return tl;
     },
   },
