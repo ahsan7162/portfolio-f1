@@ -24,6 +24,8 @@ const runs = (look: string, alt: string) => shot(look ? `runs-${look}` : 'runs',
 /** A dashboard in the player's Style step, 1600 x 1008. */
 const styled = (name: string, alt: string) => shot(`style-${name}`, alt, 1008);
 const mw = '/products-media/markwright';
+/** 0.6's own windows, photographed in bb with one small project, Orbit 2.0 (motion-lab/products-directions/markwright/v06). */
+const mw6 = `${mw}/v06`;
 
 // PR Dashboard's replay: the morning in prSample.ts, and what the plugin's own code made of it for every setting
 // (prData.gen.ts). An event that never alerted says why, from the rules the plugin applied.
@@ -394,6 +396,50 @@ export const products: Product[] = [
       { label: 'bb', href: 'https://getbb.app' },
     ],
     blocks: [
+      {
+        type: 'follow',
+        label: 'Seven kinds of files',
+        ask: 'The launch moves to March 21. Update everything.',
+        mark: '21',
+        files: [
+          {
+            file: 'launch-plan.md', kind: 'markdown', src: `${mw6}/plan.avif`, alt: 'A launch plan open in Markwright. The old line, March 14, is red and struck through; the new one, March 21, is green, with Keep and Undo above them',
+            at: { x: 0.367, y: 0.6498, size: 15 }, look: { wdth: 100, wght: 700, colour: '#f3f2ee' }, around: ['March ', '. It brings'],
+            head: 'Your agent moved the launch.', body: 'The old line is red, the new one is green. Keep the change, or undo it, right where it is.',
+          },
+          {
+            file: 'launch-budget.xlsx', kind: 'sheet', src: `${mw6}/sheet.avif`, alt: 'A budget sheet in Markwright with the cell C7 selected: launch day, Mar 21. A bar says the file was changed, with See what changed and Undo',
+            at: { x: 0.3619, y: 0.5474, size: 14.7 }, look: { wdth: 92, wght: 440, colour: '#f3f2ee' }, around: ['Mar ', ''],
+            head: 'It is in the budget, too.', body: 'Formulas, formats and charts work as you expect. See what the agent changed, or take all of it back.',
+          },
+          {
+            file: 'press-release.docx', kind: 'word', src: `${mw6}/word.avif`, alt: 'A Word document in Markwright. In its first line 14 is struck out and 21 is added; beside the page both changes can be accepted or rejected',
+            at: { x: 0.2641, y: 0.5399, size: 16 }, look: { wdth: 96, wght: 380, colour: '#7fd6a0' }, around: ['March ', ', keeps'],
+            head: 'And in the press release.', body: 'Tracked changes, from an agent or from a colleague. Accept or reject each one, without opening Word.',
+          },
+          {
+            file: 'launch-deck.pptx', kind: 'slides', src: `${mw6}/slides.avif`, alt: 'A slide in Markwright: March 21 in large white letters on purple, selected, with the other slides at the left',
+            at: { x: 0.6263, y: 0.6242, size: 73.6 }, look: { wdth: 98, wght: 720, colour: '#ffffff' }, around: ['March ', ''],
+            head: 'On the last slide, in large letters.', body: 'Move it, retype it, recolour it. Then press Present and show it, full screen.',
+          },
+          {
+            file: 'orbit.config.json', kind: 'json', src: `${mw6}/json.avif`, alt: 'A JSON file in Markwright as a tree, with launch, date, 2027-03-21 picked',
+            at: { x: 0.2076, y: 0.4659, size: 13 }, look: { wdth: 92, wght: 460, colour: '#59b571', mono: true }, around: ['2027-03-', ''],
+            head: 'In the settings of the app.', body: 'JSON as a tree you can edit, a table or plain text. A change touches only its own place in the file.',
+          },
+          {
+            file: 'orbit.sqlite', kind: 'database', src: `${mw6}/database.avif`, alt: 'A SQLite database in Markwright: the table releases, with the cell 2027-03-21 of Orbit 2.0 picked, marked read-only',
+            at: { x: 0.7166, y: 0.5017, size: 12.5 }, look: { wdth: 100, wght: 430, colour: '#f3f2ee' }, around: ['2027-03-', ''],
+            head: 'In the database behind it.', body: 'Browse tables and ask with SQL. It only ever reads, so you can look around without breaking anything.',
+          },
+          {
+            file: 'launch-day.log', kind: 'log', src: `${mw6}/log.avif`, alt: 'A log in Markwright on launch day, 2027-03-21, with one error and one warning marked and the line Orbit 2.0 is out',
+            at: { x: 0.1267, y: 0.6025, size: 13 }, look: { wdth: 92, wght: 460, colour: '#a5a298', mono: true }, around: ['2027-03-', ' 09:00:00'],
+            head: 'And then it is the day.', body: 'Errors and warnings are counted and marked, and the view can follow a log as it grows.',
+          },
+        ],
+        end: { head: 'Seven kinds of files. One place to check them.', body: 'You never left bb, and you never opened Excel, Word or PowerPoint.' },
+      },
       {
         type: 'scenes',
         label: 'Demo',
