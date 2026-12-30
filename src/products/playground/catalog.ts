@@ -74,6 +74,7 @@ export const CATALOG: Entry[] = [
   { type: 'duet', name: 'Duet', use: 'You and an agent typing in one document', group: 'Let them try', glyph: [F(4, 5, 2, 7), L(8, 7, 24, 3), F(4, 16, 2, 7), L(8, 18, 18, 3)] },
   { type: 'ask', name: 'Ask', use: 'Cells to drag over, and their exact place in a chat', group: 'Let them try', glyph: [R(4, 4, 22, 14), F(12, 9, 8, 4), R(4, 20, 22, 5), R(29, 12, 8, 13)] },
   { type: 'tasks', name: 'Tasks', use: 'Open tasks sent to an agent, one press each', group: 'Let them try', glyph: [F(4, 5, 4, 4), L(11, 6, 16, 2), R(4, 12, 4, 4), L(11, 13, 16, 2), R(4, 19, 4, 4), L(11, 20, 16, 2), F(31, 12, 5, 5)] },
+  { type: 'saves', name: 'Saves', use: 'One edit, and how many lines each way of saving changes', group: 'Prove it', glyph: [F(4, 5, 7, 18), L(16, 5, 20, 1), L(16, 9, 20, 1), F(16, 13, 20, 3), L(16, 19, 20, 1), L(16, 23, 20, 1)] },
   { type: 'chapters', name: 'Chapters', use: 'One frame held still while the verb beside it changes', group: 'Tell it', glyph: [L(4, 8, 12, 4), L(4, 15, 9, 4), F(20, 4, 16, 18), L(4, 25, 32, 1)] },
   { type: 'run', name: 'Run', use: 'Small features as a marble run the scroll rolls through', group: 'Show it', glyph: [R(4, 4, 16, 6), R(20, 14, 16, 6), R(4, 24, 24, 4)] },
   { type: 'replay', name: 'Replay', use: 'A stretch of time on fast-forward', group: 'Let them try', glyph: [L(4, 6, 10, 2), L(4, 11, 8, 2), L(4, 16, 10, 2), R(17, 8, 7, 7), F(27, 4, 9, 20)] },

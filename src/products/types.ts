@@ -88,6 +88,8 @@ export type Block =
   | { type: 'ask'; label: string; head: string; body: string; file: string; sheet: string; rows: string[][]; start: [number, number, number, number]; question: string; before: [string, string]; empty: string }
   /** A plan whose open tasks go to an agent by a paper plane, one after another; `reply` is what it says when a task is done. */
   | { type: 'tasks'; label: string; head: string; body: string; file: string; items: { text: string; done?: boolean; reply?: string }[]; empty: string }
+  /** One edit, and what each way of saving it does to the file: a huge count of changed lines beside the file as git sees it. The first way is the product's. */
+  | { type: 'saves'; label: string; head: string; body: string; file: string; before: string; ways: { name: string; after: string }[]; note?: string }
   /** One big sentence (wrap the words to accent in *asterisks*), a paragraph beside it, and optional short points. */
   | { type: 'statement'; label: string; head: string; body: string; points?: string[]; chips?: HeadChipsName }
   /**
