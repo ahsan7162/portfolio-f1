@@ -455,7 +455,7 @@ export const products: Product[] = [
             acts: [{ press: [0.045, 0.9742], src: `${mw6}/log-error.avif` }],
           },
         ],
-        end: 'Seven kinds of files. One place to check them.',
+        end: 'Seven kinds of files, one place.',
       },
       {
         type: 'duet',

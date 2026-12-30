@@ -11,10 +11,11 @@ import { isJumping, scrollToY } from '../../scroll';
 import type { BlockOf } from '../../types';
 import { pointer } from '../../stage/film';
 import { bare } from '../../stop';
-import { FileTile } from './fileTiles';
+import { FollowFiles } from './FollowFiles';
 import { FollowLens } from './FollowLens';
+import { filePeek } from './followPeek';
 import { FollowPlan, type PlanState } from './FollowPlan';
-import { Label, Slide, type BlockProps } from './shared';
+import { Label, type BlockProps } from './shared';
 import { ShowHand, ShowPause } from './show';
 import { holdStops } from './stops';
 import '../../styles/follow.css';
@@ -36,13 +37,17 @@ const part = (n: number, a: number, b: number) => clamp((n - a) / (b - a));
 
 export function Follow({ block }: BlockProps<'follow'>) {
   const root = useRef<HTMLElement>(null);
-  const jump = useRef<(stop: number) => void>(() => {});
+  const pick = useRef<(file: number) => void>(() => {});
+  const show = useRef<(file: number, talk?: boolean) => void>(() => {});
   const id = useId();
   const [at, setAt] = useState(0);
   const [away, setAway] = useState(false);
   const [off, setOff] = useState(false); // the hero's close-up is gone
   const [live, setLive] = useState(false);
   const [seen, setSeen] = useState(0); // in the plain list: the file on the screen
+  const [stood, setStood] = useState<number[]>([]); // the files the camera has stood at
+  const [over, setOver] = useState(false); // the visitor is pointing at the list of files
+  const [knows, setKnows] = useState(false); // and has used it: no need to offer it any more
   const [stay, setStay] = useState(0); // the stop the camera rests at, 0 while it moves
   const [paused, setPaused] = useState(false);
   const [mine, setMine] = useState(0); // the visitor's own last Keep or Undo: it is theirs for a while
@@ -121,7 +126,12 @@ export function Follow({ block }: BlockProps<'follow'>) {
         });
       };
 
-      let shown = -1, left = false, last = 0, gone = false, rests = 0;
+      let shown = -1, left = false, last = 0, gone = false, rests = 0, picked = false;
+      const pile = (i: number) => {
+        const deep = n - 1 - i, s = back.s * (1 - deep * 0.028);
+        return { x: back.x + (R.w * (back.s - s)) / 2 - R.x, y: back.y - back.step * deep * 0.98 - R.y, s };
+      };
+      const peek = filePeek({ nav, wins, caps, says, rest: () => rests, pile, draw: () => render(last) });
       /** `p` counts stops: 0 the hero, 1 to n the files, n + 1 all of them. */
       const render = (p: number) => {
         const stop = Math.round(p);
@@ -131,8 +141,8 @@ export function Follow({ block }: BlockProps<'follow'>) {
         lens.style.opacity = String(near); lens.style.visibility = near > 0 ? '' : 'hidden';
         text.style.opacity = String(1 - part(p, 0.04, 0.3));
         if (gone !== near < 1) { gone = !gone; setOff(gone); }
-        const rest = Math.abs(p - stop) < 0.004 && stop > 0 && stop <= n ? stop : 0;
-        if (rest !== rests) { rests = rest; setStay(rest); }
+        const rest = Math.abs(p - stop) < 0.004 ? stop : 0;
+        if (rest !== rests) { if (!picked) peek.drop(); rests = rest; setStay(rest); if (rest && rest <= n) setStood(s => (s.includes(rest) ? s : [...s, rest])); }
         if (p <= 1) {
           // pulling back: the whole window, at first exactly as large as the close-up and cut to its frame
           const t = smooth(p), z = from.z ** (1 - t), s = spot(0), x = mix(from.x, s.x, t) - files[0].at.x * R.w * z, y = mix(from.y, s.y, t) - files[0].at.y * R.h * z;
@@ -146,9 +156,8 @@ export function Follow({ block }: BlockProps<'follow'>) {
           // the last file steps back, and the ones it hid stand up behind it
           const t = smooth(p - n);
           wins.forEach((w, i) => {
-            const deep = n - 1 - i, small = back.s * (1 - deep * 0.028);
-            const s = mix(1, small, t), y = back.y - back.step * deep * 0.98, x = back.x + (R.w * (back.s - small)) / 2;
-            place(w, mix(0, x - R.x, t), mix(0, y - R.y, i === n - 1 ? t : t * smooth(part(p - n, 0.1 + deep * 0.03, 1))), s, i === n - 1 ? 1 : part(p - n, 0.05, 0.3));
+            const deep = n - 1 - i, to = pile(i);
+            place(w, mix(0, to.x, t), mix(0, to.y, deep ? t * smooth(part(p - n, 0.1 + deep * 0.03, 1)) : t), mix(1, to.s, t), deep ? part(p - n, 0.05, 0.3) : 1);
           });
         }
         caps.forEach((c, i) => {
@@ -157,7 +166,9 @@ export function Follow({ block }: BlockProps<'follow'>) {
           c.style.visibility = far < 0.2 ? 'visible' : 'hidden';
           if (far < 0.24) says[i].forEach((w, k) => { const late = k * 0.012, o = 1 - part(far, 0.008 + late, 0.08 + late); w.style.opacity = String(o); w.style.transform = `translateY(${(1 - o) * (d < 0 ? 0.7 : -0.5)}em)`; });
         });
-        nav.style.opacity = String(part(p, 0.7, 0.95)); nav.style.visibility = p > 0.7 ? 'visible' : 'hidden';
+        nav.style.visibility = p > 0.6 ? 'visible' : 'hidden';
+        peek.list(p);
+        peek.over();
         glow.style.opacity = String(p <= 1 || p >= n ? 1 : 1 - part(Math.min(p % 1, 1 - (p % 1)), 0, DIVE) * 0.7);
         if (left !== p > 1.004) { left = !left; setAway(left); }
         if (stop !== shown) {
@@ -171,12 +182,12 @@ export function Follow({ block }: BlockProps<'follow'>) {
       measure();
       /** Crossed in a jump (a link, Home, the scrollbar), the files in between are not played: large numbers would flash by. The stage goes dark, and shows where it lands. */
       const follow = (p: number) => {
-        const far = isJumping() || Math.abs(p - last) > 0.3;
+        const far = !picked && (isJumping() || Math.abs(p - last) > 0.3);
         last = p;
         stage.style.opacity = far ? '0' : '';
         if (!far) render(p);
       };
-      const land = () => { last = trig.progress * (n + 1); render(last); stage.style.opacity = ''; };
+      const land = () => { picked = false; last = trig.progress * (n + 1); render(last); stage.style.opacity = ''; };
       const stops = holdStops(n + 2, GLIDE);
       const trig = ScrollTrigger.create({
         trigger: box, start: () => `top ${box.closest('.dt')?.querySelector<HTMLElement>('.dt-top')?.offsetHeight ?? 0}px`, end: () => `+=${box.offsetHeight - stage.offsetHeight}`,
@@ -186,17 +197,23 @@ export function Follow({ block }: BlockProps<'follow'>) {
       stops.hold(trig);
       render(trig.progress * (n + 1));
       ScrollTrigger.addEventListener('scrollEnd', land);
-      jump.current = stop => scrollToY(trig.start + ((trig.end - trig.start) * stop) / (n + 1), true, land);
+      const go = (stop: number) => scrollToY(trig.start + ((trig.end - trig.start) * stop) / (n + 1), true, land);
+      show.current = (i, talk) => peek.show(i, talk);
+      // a picked file is brought up first, and then the page goes to it underneath
+      pick.current = i => {
+        if (!rests) go(i + 1);
+        else if (rests !== i + 1) peek.show(i, true, () => { const piled = rests > n; picked = true; last = i + 1; peek.settle(i, piled); render(last); go(i + 1); });
+      };
 
       // the close-up comes up with the words beside it
       const up = gsap.from(q('.ln-win'), { yPercent: 14, opacity: 0, duration: 0.9, ease: 'expo.out', paused: true, clearProps: 'transform,opacity' });
       const cancel = onReveal(() => { if (window.scrollY > 4) up.progress(1); else up.delay(0.2).restart(true); });
       return () => {
-        cancel(); up.progress(1).kill(); stops.kill(); trig.kill(); ScrollTrigger.removeEventListener('scrollEnd', land);
+        cancel(); up.progress(1).kill(); stops.kill(); peek.kill(); trig.kill(); ScrollTrigger.removeEventListener('scrollEnd', land);
         delete box.dataset.live; box.removeAttribute('data-end'); setLive(false);
         for (const el of [stage, lens, text, ...wins, ...caps, ...says.flat(), ...words, num, sans, mono, nav, glow]) el.removeAttribute('style');
         items.forEach(it => { it.inert = false; });
-        setAt(0); setAway(false); setOff(false); setStay(0);
+        setAt(0); setAway(false); setOff(false); setStay(0); setStood([]); setOver(false);
       };
     });
     return () => mm.revert();
@@ -207,27 +224,46 @@ export function Follow({ block }: BlockProps<'follow'>) {
   // inside goes back in a moment instead of at once.)
   useEffect(() => {
     const stage = root.current?.querySelector<HTMLElement>('.fl-stage'), arrow = stage?.querySelector<HTMLElement>(':scope > [data-hand]'), win = stage?.querySelectorAll<HTMLElement>('.fl-win')[stay - 1];
-    if (!stay || paused || mine || !stage || !arrow || !win) return;
-    const acts = files[stay - 1].acts ?? [], keys: [number, number][] = [[0.744, 0.496], [0.813, 0.496]], inside = [...win.children];
+    if (paused && stay > files.length) show.current(-1, false);
+    if (!stay || paused || mine || over || !stage || !arrow) return;
+    const acts = files[stay - 1]?.acts ?? [], keys: [number, number][] = [[0.744, 0.496], [0.813, 0.496]], inside = [...win?.children ?? []], rows = [...stage.querySelectorAll<HTMLElement>('.fl-row')];
     let [ox, oy, near] = [0.5, 0.5, 1];
-    // the places it goes to, by name: a and b of an act, or the plan's two keys (k0 is Keep)
+    // the places it goes to, by name: a and b of an act, the plan's two keys (k0 is Keep), or a row of the list (r)
     const point = (name: string) => {
-      const i = Number(name.slice(1)), [x, y] = name[0] === 'k' ? keys[i] : name[0] === 'b' ? acts[i].to ?? acts[i].press : acts[i].press;
+      const i = Number(name.slice(1));
+      if (name[0] === 'r' || !win) { const nav = rows[i].parentElement!; return { x: nav.offsetLeft + rows[i].offsetWidth * 0.84, y: nav.offsetTop + rows[i].offsetTop + rows[i].offsetHeight * 0.5 }; }
+      const [x, y] = name[0] === 'k' ? keys[i] : name[0] === 'b' ? acts[i].to ?? acts[i].press : acts[i].press;
       return { x: win.offsetLeft + (ox + (x - ox) * near) * win.offsetWidth, y: win.offsetTop + (oy + (y - oy) * near) * win.offsetHeight };
     };
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.5, delay: 0.3 });
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.5, delay: 0.3 }), lens = { s: 1 };
     const hand = pointer(tl, { hand: arrow, win: stage, cam: stage, amp: 1, at: point });
-    const lens = { s: 1 };
     const closer = (to: [number, number], s: number, t: number) => {
       if (s > 1) tl.call(() => { [ox, oy] = to; near = s; gsap.set(inside, { transformOrigin: `${to[0] * 100}% ${to[1] * 100}%` }); }, undefined, t);
       tl.to(inside, { scale: s, duration: 0.7, ease: 'power2.inOut' }, t + 0.01);
       if (s === 1) tl.call(() => { near = 1; }, undefined, t + 0.7);
     };
-    if (stay === 1) {
+    /** The list is for the visitor to use: the pointer waits on a file of it, for `d` seconds. */
+    const offer = (i: number, t: number, d: number) => {
+      tl.call(() => { arrow.setAttribute('data-turn', ''); rows[i].setAttribute('data-ask', ''); }, undefined, t);
+      for (let k = 0; k < Math.floor(d); k++) hand.press(`r${i}`, t + 0.5 + k, () => {}, 0.3);
+      tl.call(() => { arrow.removeAttribute('data-turn'); rows[i].removeAttribute('data-ask'); }, undefined, t + d);
+      hand.leave(t + d);
+      tl.to(lens, { s: 1, duration: 0.6 }, t + d);
+    };
+    if (stay > files.length) {
+      // down the list: each file comes to the front of the pile as the pointer gets to its name
+      const each = 0.8, last = 1.6 + rows.length * each;
+      hand.enter('r0', 0.9);
+      rows.forEach((_, i) => { hand.move(`r${i}`, 1.1 + i * each, 0.4); tl.call(() => show.current(i, false), undefined, 1.4 + i * each); });
+      tl.call(() => show.current(-1, false), undefined, last + 0.3);
+      if (knows) { hand.leave(last + 0.4); tl.to(lens, { s: 1, duration: 3 }, last + 0.4); }
+      else { hand.move('r1', last + 0.2, 0.6); offer(1, last + 0.8, 3.4); }
+    } else if (stay === 1) {
       closer(keys[0], 1.45, 0.1); hand.enter('k0', 0.15); hand.press('k0', 1.1, () => setPlan('kept'), 0.8); hand.leave(1.9); closer(keys[0], 1, 2.3);
       tl.call(() => setPlan('changed'), undefined, 4);
       closer(keys[1], 1.45, 5.3); hand.enter('k1', 5.4); hand.press('k1', 6.3, () => setPlan('undone'), 0.8); hand.leave(7.1); closer(keys[1], 1, 7.5);
       tl.call(() => setPlan('changed'), undefined, 9.1).to(lens, { s: 1, duration: 1 }, 9.4);
+      if (!knows) { hand.enter('r1', 9.5); offer(1, 9.8, 3.4); }
     } else {
       let t = 0;
       acts.forEach((a, i) => {
@@ -249,9 +285,10 @@ export function Follow({ block }: BlockProps<'follow'>) {
         if (acts[i + 1]?.to) tl.call(() => setShot(null), undefined, t - 0.4);
       });
       tl.call(() => setShot(null), undefined, t).to(lens, { s: 1, duration: 1 }, t);
+      if (!knows) { const next = stay % files.length; hand.enter(`r${next}`, t + 0.1); offer(next, t + 0.4, 3.4); }
     }
-    return () => { tl.kill(); gsap.killTweensOf(inside); gsap.set(arrow, { autoAlpha: 0, scale: 1 }); gsap.to(inside, { scale: 1, duration: 0.16, overwrite: true }); setShot(null); if (stay === 1) setPlan('changed'); };
-  }, [stay, paused, mine, files]);
+    return () => { tl.kill(); gsap.killTweensOf(inside); gsap.set(arrow, { autoAlpha: 0, scale: 1 }); arrow.removeAttribute('data-turn'); for (const row of rows) row.removeAttribute('data-ask'); gsap.to(inside, { scale: 1, duration: 0.16, overwrite: true }); setShot(null); if (stay === 1) setPlan('changed'); };
+  }, [stay, paused, mine, over, knows, files]);
   // where the files are a plain list (a phone), each window does what its headline says as it comes onto the screen, once
   useEffect(() => {
     if (live || reducedMotion()) return;
@@ -287,7 +324,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
             <li className="fl-file" key={f.file} style={{ '--x': f.at.x, '--y': f.at.y } as CSSProperties}>
               {/* the row of files (fl-nav) is the keyboard's way to the same places */}
               {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
-              <figure className="fl-win" onClick={at > n ? () => jump.current(i + 1) : undefined}>
+              <figure className="fl-win" onClick={at > n ? () => pick.current(i) : undefined}>
                 {i === 0 ? <FollowPlan src={f.src} alt={f.alt} is={away ? 'changed' : plan} onPick={(to) => { setMine(m => m + 1); setPlan(to); }} /> : <img src={f.src} alt={f.alt} width={1920} height={1200} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
                 {(live ? Math.abs(at - i - 1) < 2 : seen === i + 1) && f.acts?.map((a, k) => <img key={a.src} className="fl-act" data-on={((live ? at : seen) === i + 1 && shot === k) || undefined} style={a.crop ? { '--x': a.crop[0], '--y': a.crop[1] } as CSSProperties : undefined} src={a.src} alt="" width={1920} height={1200} decoding="async" />)}
               </figure>
@@ -305,15 +342,9 @@ export function Follow({ block }: BlockProps<'follow'>) {
             </span>
           ))}
         </span>
-        {/* the files as one row: where you are, and a way to any of them */}
-        <nav className="fl-nav" aria-label={block.label}>
-          <Slide />
-          {files.map((f, i) => (
-            <button key={f.file} type="button" aria-current={at === i + 1 || undefined} aria-label={f.file} data-tip={f.file} onClick={() => jump.current(i + 1)}><FileTile kind={f.kind} /></button>
-          ))}
-        </nav>
-        <ShowPause show={{ live: live && at > 0 && at <= n, paused, toggle: () => setPaused(p => !p) }} />
-        <ShowHand />
+        <FollowFiles label={block.label} files={files} at={at} seen={stood} onShow={i => { setOver(i >= 0); if (i >= 0) setKnows(true); show.current(i); }} onPick={i => pick.current(i)} />
+        <ShowPause show={{ live: live && at > 0, paused, toggle: () => setPaused(p => !p) }} />
+        <ShowHand turn="Your turn: pick a file" />
       </div>
     </section>
   );

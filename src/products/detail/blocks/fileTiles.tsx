@@ -14,6 +14,6 @@ const PATHS: { [K in FileKind]: string } = {
 
 export const FileTile = ({ kind }: { kind: FileKind }) => (
   <span className="fl-tile" data-kind={kind} aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[kind]} /></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path pathLength={1} d={PATHS[kind]} /></svg>
   </span>
 );
