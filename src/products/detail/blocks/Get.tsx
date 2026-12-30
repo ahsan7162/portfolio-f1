@@ -3,7 +3,7 @@
 import { useId, useRef } from 'react';
 import { ME } from '../../home/hero/shared';
 import { gsap, ScrollTrigger } from '../../motion';
-import { findBlock, type Product } from '../../types';
+import type { Product } from '../../types';
 import { bounds, lettersOf, pen, PieceSvg } from '../../pieces/draw';
 import { inTurn, PIECES, rect } from '../../pieces/pieces';
 import { useFit } from '../fit';
@@ -29,7 +29,7 @@ function Command({ text }: { text: string }) {
 
 /** The credits under the ticket, from the product's own facts: its licence, the bb it needs, and who built it. */
 function credits(product: Product) {
-  const rows = findBlock(product, 'specs')?.rows ?? [];
+  const rows = product.blocks.flatMap(b => (b.type === 'specs' ? b.rows : []));
   const licence = rows.find(r => r.name === 'Licence')?.value ?? product.facts.find(f => /^(MIT|Apache|BSD|ISC|MPL|GPL)/.test(f));
   const bb = rows.find(r => r.name === 'bb')?.value;
   return [licence && 'Free and open source', licence, bb && `for bb ${bb}`, `built by ${ME.name}`].filter(Boolean);
