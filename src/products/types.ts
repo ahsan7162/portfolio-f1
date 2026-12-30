@@ -103,11 +103,6 @@ export type Block =
   /** Usage Explorer's own limits screen over its sample week, played a day at a time by the scroll (Week.tsx), in the stage's place. */
   | { type: 'week'; label: string }
   /**
-   * Markwright's editor taken apart by the scroll into the layers it is made of (Layers.tsx, stage/MdLayers.tsx):
-   * `layers` names them top down, the toolbar, the page, the ProseMirror tree and the Markdown, so exactly four.
-   */
-  | { type: 'layers'; label: string; head?: string; layers: { name: string; body: string }[] }
-  /**
    * Why it is worth keeping: the same question (`ask`) answered in a chat each day of `days`, its chart scrolling away
    * each time, until one chart stays and the dashboard builds round it, then answers its filters. `head` is one sentence
    * in four clauses and `counts` a number for each, one a stop. The drawing is bb Dashboards' own (stage/DashLift.tsx).
