@@ -338,6 +338,8 @@
   transform: translateX(calc(-50% + var(--k) * var(--spread))) translateY(calc(var(--k) * var(--k) * 32vw / ((var(--n) - 1) * (var(--n) - 1)))) rotate(calc(var(--k) * 40deg / (var(--n) - 1)));
   transform-origin: 50% 120%; transition: transform var(--t-450) var(--ease), box-shadow var(--t-450) var(--ease);
 }
+/* every slot's own box stays in the middle, under the fan: only the cards take the pointer */
+@media (min-width: 900px) { .bv-deck-slot { pointer-events: none; } .bv-deck-card { pointer-events: auto; } }
 .bv-deck-slot { --k: 0; }
 .bv-deck-slot .bv-deck-card { --k: inherit; }
 .bv-deck-card:is(:hover, :focus-visible) {
