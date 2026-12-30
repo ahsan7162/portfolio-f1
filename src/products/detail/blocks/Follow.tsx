@@ -7,7 +7,7 @@
 import { useId, useRef, useState, type CSSProperties } from 'react';
 import { onReveal } from '../../arrive';
 import { gsap, ScrollTrigger, useGSAP } from '../../motion';
-import { scrollToY } from '../../scroll';
+import { isJumping, scrollToY } from '../../scroll';
 import type { BlockOf } from '../../types';
 import { FileTile } from './fileTiles';
 import { FollowPlan } from './FollowPlan';
@@ -17,7 +17,7 @@ import '../../styles/follow.css';
 
 export const LIVE_QUERY = '(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 /** One push of the wheel, in seconds, and how far it scrolls, as a share of the screen's height. */
-const GLIDE = 1.7, UNIT = 0.95;
+const GLIDE = 1.3, UNIT = 0.95;
 /** The share of a move that goes into the number; it holds there, and the same share takes it out again. */
 const DIVE = 0.25;
 /** How far up a file's bar reaches in its picture: what shows of the ones standing behind. */
@@ -42,9 +42,9 @@ export function Follow({ block }: BlockProps<'follow'>) {
     const mm = gsap.matchMedia();
     mm.add(LIVE_QUERY, () => {
       const box = root.current, hero = box?.closest('.dt')?.querySelector<HTMLElement>('.dt-peek');
-      if (!box || !hero || document.documentElement.classList.contains('sy-view')) return;
+      if (!box || !hero || box !== box.parentElement?.firstElementChild) return;
       const q = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!, qa = <T extends HTMLElement>(s: string) => [...box.querySelectorAll<T>(s)];
-      const stage = q('.fl-stage'), slot = q('.fl-slot'), num = q('.fl-num'), sans = q('.fl-num b'), mono = q('.fl-num i'), ask = q('.fl-ask'), nav = q('.fl-nav'), glow = q('.fl-glow');
+      const stage = q('.fl-stage'), slot = q('.fl-slot'), num = q('.fl-num'), sans = q('.fl-roll b'), mono = q('.fl-roll i'), ask = q('.fl-ask'), nav = q('.fl-nav'), glow = q('.fl-glow');
       const items = qa('.fl-file'), wins = qa('.fl-win'), caps = qa('.fl-cap'), words = qa('.fl-words');
       box.dataset.live = '';
 
@@ -78,7 +78,10 @@ export function Follow({ block }: BlockProps<'follow'>) {
         sans.style.fontVariationSettings = `'wdth' ${mix(a.wdth, b.wdth, t)}, 'wght' ${mix(a.wght, b.wght, t)}`;
         num.style.color = t < 0.01 ? a.colour : t > 0.99 ? b.colour : gsap.utils.interpolate(a.colour, b.colour, t);
         const m = mix(a.mono ? 1 : 0, b.mono ? 1 : 0, t);
-        sans.style.opacity = String(1 - m); mono.style.opacity = String(m);
+        // from one face to the other the digits roll, as on a counter: one goes up out of its line as the next comes in
+        sans.style.transform = `translateY(${m * (b.mono ? -105 : 105)}%)`;
+        mono.style.transform = `translateY(${(1 - m) * (b.mono ? 105 : -105)}%)`;
+        mono.style.visibility = m > 0 ? 'inherit' : 'hidden';
       };
 
       /** On the way from file `a` to the next one, `t` of the way: file `i` with the camera `u` of the way (0 at rest, 1 all the way) into its number, and the number over it. */
@@ -102,7 +105,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
         });
       };
 
-      let shown = -1, left = false;
+      let shown = -1, left = false, last = 0;
       /** `p` counts stops: 0 the hero, 1 to n the files, n + 1 all of them. */
       const render = (p: number) => {
         const stop = Math.round(p);
@@ -124,13 +127,14 @@ export function Follow({ block }: BlockProps<'follow'>) {
           });
         }
         caps.forEach((c, i) => {
-          const d = p - (i + 1), o = 1 - part(Math.abs(d), 0.02, 0.16);
+          const d = p - (i + 1), o = 1 - part(Math.abs(d), 0.01, 0.075);
           c.style.opacity = String(o); c.style.visibility = o ? 'visible' : 'hidden';
           c.style.transform = `translateY(${d * -90}px)`;
         });
         ask.style.opacity = String(1 - part(p, 0.12, 0.45)); ask.style.visibility = p < 0.45 ? 'visible' : 'hidden';
         nav.style.opacity = String(part(p, 0.7, 0.95)); nav.style.visibility = p > 0.7 ? 'visible' : 'hidden';
         glow.style.opacity = String(p <= 1 || p >= n ? 1 : 1 - part(Math.min(p % 1, 1 - (p % 1)), 0, DIVE) * 0.7);
+        box.toggleAttribute('data-small', p < 0.2);
         if (left !== p > 1.004) { left = !left; setAway(left); }
         if (stop !== shown) {
           shown = stop;
@@ -141,23 +145,32 @@ export function Follow({ block }: BlockProps<'follow'>) {
       };
 
       measure();
+      /** Crossed in a jump (a link, Home, the scrollbar), the files in between are not played: large numbers would flash by. The stage goes dark, and shows where it lands. */
+      const follow = (p: number) => {
+        const far = isJumping() || Math.abs(p - last) > 0.3;
+        last = p;
+        stage.style.opacity = far ? '0' : '';
+        if (!far) render(p);
+      };
+      const land = () => { last = trig.progress * (n + 1); render(last); stage.style.opacity = ''; };
       const stops = holdStops(n + 2, GLIDE);
       const trig = ScrollTrigger.create({
         trigger: box, start: () => `top ${box.closest('.dt')?.querySelector<HTMLElement>('.dt-top')?.offsetHeight ?? 0}px`, end: () => `+=${box.offsetHeight - stage.offsetHeight}`,
-        onUpdate: self => { render(self.progress * (n + 1)); stops.moved(); },
-        onRefresh: self => { measure(); render(self.progress * (n + 1)); },
+        onUpdate: self => { follow(self.progress * (n + 1)); stops.moved(); },
+        onRefresh: self => { measure(); last = self.progress * (n + 1); render(last); },
       });
       stops.hold(trig);
       render(trig.progress * (n + 1));
-      jump.current = stop => scrollToY(trig.start + ((trig.end - trig.start) * stop) / (n + 1));
+      ScrollTrigger.addEventListener('scrollEnd', land);
+      jump.current = stop => scrollToY(trig.start + ((trig.end - trig.start) * stop) / (n + 1), true, land);
 
       // the hero's window comes up with the words beside it
       const up = gsap.from([q('.fl-files'), ask], { y: 36, autoAlpha: 0, duration: 0.7, ease: 'expo.out', stagger: 0.12, paused: true, clearProps: 'transform' });
       const cancel = onReveal(() => { if (window.scrollY > 4) up.progress(1); else up.delay(0.25).restart(true); });
       return () => {
-        cancel(); up.progress(1).kill(); stops.kill(); trig.kill();
-        delete box.dataset.live; box.removeAttribute('data-end');
-        for (const el of [...wins, ...caps, ...words, num, sans, mono, ask, nav, glow]) el.removeAttribute('style');
+        cancel(); up.progress(1).kill(); stops.kill(); trig.kill(); ScrollTrigger.removeEventListener('scrollEnd', land);
+        delete box.dataset.live; box.removeAttribute('data-end'); box.removeAttribute('data-small');
+        for (const el of [stage, ...wins, ...caps, ...words, num, sans, mono, ask, nav, glow]) el.removeAttribute('style');
         items.forEach(it => { it.inert = false; });
         setAt(0); setAway(false);
       };
@@ -192,7 +205,7 @@ export function Follow({ block }: BlockProps<'follow'>) {
           <h3 className="fl-head pp-lede">{end.head}</h3>
           <p className="fl-body">{end.body}</p>
         </div>
-        <span className="fl-num" aria-hidden="true"><b>{block.mark}</b><i>{block.mark}</i>
+        <span className="fl-num" aria-hidden="true"><span className="fl-roll"><b>{block.mark}</b><i>{block.mark}</i></span>
           {files.map(f => (
             <span key={f.file} className="fl-words" data-mono={f.look.mono || undefined} style={{ fontVariationSettings: f.look.mono ? undefined : `'wdth' ${f.look.wdth}, 'wght' ${f.look.wght}`, color: f.look.colour }}>
               <span>{f.around[0]}</span><span>{f.around[1]}</span>
